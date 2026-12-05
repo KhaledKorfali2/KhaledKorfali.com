@@ -44,6 +44,7 @@ Personal project site of Khaled Korfali: 32 interactive projects that run entire
 ## Arabic learning
 
 - [Arabic Foundations](https://khaledkorfali.com/projects/arabic-foundations/index.html): A 24-lesson course in Qur'anic Arabic grammar and vocabulary, built with the Course Kit.
+- [EPA 608 Prep](https://khaledkorfali.com/projects/epa-608/index.html): A 32-lesson course for the EPA Section 608 refrigerant certification, from refrigeration basics to four practice exams, built with the Course Kit.
 - [Lamha](https://khaledkorfali.com/projects/lamha/index.html): Flash drills for reading Arabic in chunks: every vowel mark, syllables, word shapes, whole words, and English words spelled in Arabic letters.
 - [Arabic Letter Quiz](https://khaledkorfali.com/projects/arabic-letter-quiz/index.html): Drill the 28 letters of the Arabic alphabet and their forms.
 - [Arabic Flashcards](https://khaledkorfali.com/projects/arabic-flashcards/index.html): Flip through Arabic letters and their isolated, initial, medial and final forms.

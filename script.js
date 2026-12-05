@@ -38,6 +38,13 @@ const projects = [
     category: "arabic"
   },
   {
+    name: "EPA 608 Prep",
+    description: "Study for the EPA Section 608 refrigerant certification from zero: 28 lessons from how refrigeration works through Core and Types I, II and III, practice after each one, and four 25-question practice exams.",
+    image: "screenshots/placeholder.png",
+    path: "./projects/epa-608/index.html",
+    category: "tools"
+  },
+  {
     name: "Babel",
     description: "A library of every page that could ever be written. Type anything and find the exact room, shelf and page where it has always been.",
     image: "screenshots/babel.webp",

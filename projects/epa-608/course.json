@@ -1,0 +1,25 @@
+{
+  "id": "epa-608",
+  "title": "EPA 608 Prep",
+  "description": "From zero to Universal: refrigeration basics, the Core rules, Types I, II and III, and four practice exams.",
+  "accent": "#0b6e8a",
+  "accentDark": "#7fd1e8",
+  "units": [
+    { "title": "Start here", "summary": "What the exam is and how to pass it.",
+      "lessons": ["01-how-the-exam-works"] },
+    { "title": "Refrigeration from zero", "summary": "Heat, pressure, the cycle and the tools. No experience assumed.",
+      "lessons": ["02-heat-and-temperature", "03-pressure-and-boiling", "04-the-refrigeration-cycle", "05-superheat-and-subcooling", "06-gauges-and-tools"] },
+    { "title": "Core: refrigerants and the law", "summary": "What refrigerants do to the atmosphere and the rules that followed.",
+      "lessons": ["07-refrigerant-families", "08-ozone-depletion", "09-global-warming-and-the-aim-act", "10-laws-and-phaseouts", "11-section-608-rules", "12-oils-and-blends"] },
+    { "title": "Core: working practice", "summary": "Recovery, leak checks, evacuation, safety and cylinders.",
+      "lessons": ["13-recover-recycle-reclaim", "14-recovery-basics", "15-leak-detection", "16-evacuation-and-dehydration", "17-safety", "18-cylinders-and-shipping"] },
+    { "title": "Type I: small appliances", "summary": "Sealed units holding 5 lb or less.",
+      "lessons": ["19-small-appliances-and-recovery-requirements", "20-type-1-recovery-techniques"] },
+    { "title": "Type II: high-pressure", "summary": "Split systems, heat pumps, commercial refrigeration.",
+      "lessons": ["21-type-2-leak-detection-and-repair-rules", "22-type-2-recovery-requirements", "23-type-2-recovery-techniques", "24-type-2-system-knowledge-and-safety"] },
+    { "title": "Type III: low-pressure", "summary": "Centrifugal chillers that run in a vacuum.",
+      "lessons": ["25-low-pressure-chillers", "26-type-3-leak-detection", "27-type-3-recovery-and-recharging", "28-type-3-requirements-and-safety"] },
+    { "title": "Practice exams", "summary": "25 questions each, like the real sections. Aim for 22 or better.",
+      "lessons": ["29-exam-core", "30-exam-type-1", "31-exam-type-2", "32-exam-type-3"] }
+  ]
+}
