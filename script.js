@@ -73,6 +73,13 @@ const projects = [
     category: "game"
   },
   {
+    name: "Lumen",
+    description: "A puzzle of light: place mirrors, splitters, prisms and filters on a grid to light every target in its colour. Twenty puzzles where every piece is needed.",
+    image: "screenshots/lumen.webp",
+    path: "./projects/lumen/index.html",
+    category: "game"
+  },
+  {
     name: "Ink",
     description: "A real fluid you stir with your finger. Drag through it and coloured dye curls into whirlpools, simulated live on your graphics card.",
     image: "screenshots/ink.webp",

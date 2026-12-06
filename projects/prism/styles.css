@@ -40,3 +40,5 @@
   transition: background-color 0.15s, color 0.15s;
 }
 #addMenu button:hover { background: var(--raised-2); color: var(--text); }
+
+#info a { color: var(--accent); }

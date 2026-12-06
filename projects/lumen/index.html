@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Lumen — A Puzzle of Light</title>
+  <meta name="description" content="Place mirrors, splitters, prisms and filters on a grid to light every target in its colour. Twenty puzzles, each with every piece needed.">
+  <meta name="theme-color" content="#07080c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles/playground-shared.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0c0c'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23e8541a'/%3E%3C/svg%3E">
+  <link rel="canonical" href="https://khaledkorfali.com/projects/lumen/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Khaled Korfali">
+  <meta property="og:title" content="Lumen — Khaled Korfali">
+  <meta property="og:description" content="Place mirrors, splitters, prisms and filters on a grid to light every target in its colour. Twenty puzzles, each with every piece needed.">
+  <meta property="og:url" content="https://khaledkorfali.com/projects/lumen/">
+  <meta property="og:image" content="https://khaledkorfali.com/screenshots/lumen.webp">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+
+  <canvas id="stage" role="img" aria-label="A grid with a lamp, targets and walls. Place mirrors and other pieces so every target is lit in its colour."></canvas>
+
+  <header id="topbar">
+    <a id="backLink" class="pill" href="/projects.html" aria-label="Back to projects">
+      <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+      <span class="back-text">Projects</span>
+    </a>
+    <div id="title" class="pill"><h1>Lumen</h1><span class="sub" id="sub"></span></div>
+    <button type="button" id="infoBtn" class="pill" aria-expanded="false" aria-controls="info" aria-label="How to play">
+      <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.3v3.6"/><circle cx="8" cy="5" r=".5" fill="currentColor"/></svg>
+      <span>How to play</span>
+    </button>
+  </header>
+
+  <aside id="info" aria-label="How to play">
+    <h2>Light every target in its colour</h2>
+    <p><strong>Drag pieces</strong> from the tray onto the board. <strong>Tap</strong> a mirror or splitter to turn it. Drag a piece off the board to take it back. Every piece in the tray is needed.</p>
+    <p>A target is lit when the light crossing it is <strong>exactly</strong> its colour. White light on a red target doesn't count, and neither does red plus a stray blue.</p>
+    <ul class="pieces">
+      <li><strong>Mirror</strong> turns the beam a quarter turn.</li>
+      <li><strong>Splitter</strong> lets the beam through and reflects a copy.</li>
+      <li><strong>Prism</strong> splits white light: red turns left, green carries straight on, blue turns right.</li>
+      <li><strong>Filter</strong> lets only its own colour through.</li>
+    </ul>
+    <p>Colours add like light, not paint: red and green make <strong>yellow</strong>, red and blue make <strong>magenta</strong>, green and blue make <strong>cyan</strong>, and all three make white.</p>
+  </aside>
+
+  <aside id="levels" aria-label="Levels">
+    <div class="lv-head">
+      <h2>Levels</h2>
+      <button type="button" class="lv-x" id="levelsClose" aria-label="Close levels">
+        <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+    <div id="levelGrid"></div>
+    <p class="lv-more">Want to play with light freely? <a href="/projects/prism/">Open Prism</a>, the sandbox with real lenses and rainbows.</p>
+  </aside>
+
+  <div id="result" role="status" aria-live="polite" hidden>
+    <p class="res-eyebrow" id="resEyebrow"></p>
+    <p class="res-big">Solved</p>
+    <p class="res-line" id="resLine"></p>
+    <div class="res-actions">
+      <button type="button" class="dock-btn" id="stayBtn">Look again</button>
+      <button type="button" class="dock-btn primary" id="nextBtn">Next level</button>
+    </div>
+  </div>
+
+  <div id="dock" role="toolbar" aria-label="Controls">
+    <button type="button" class="dock-btn keep-label" id="levelsBtn" aria-expanded="false" aria-controls="levels">
+      <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+      <span class="dock-label">Levels</span>
+    </button>
+    <button type="button" class="dock-btn" id="clearBtn" aria-label="Take every piece off the board">
+      <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.7"/><path d="M2.6 2.6v2.9h2.9"/></svg>
+      <span class="dock-label">Clear</span>
+    </button>
+    <button type="button" class="dock-btn" id="hintBtn" aria-label="Place one piece for me">
+      <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 10.200A4 4 0 1 1 10.5 10.200V11.500h-5zM6.2 13.500h3.6"/></svg>
+      <span class="dock-label">Hint</span>
+    </button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="dock-btn" id="soundBtn" aria-pressed="true" aria-label="Sound">
+      <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2v3.6h2.3L8 12.5v-9L4.8 6.2z"/><path d="M10.5 5.8a3 3 0 0 1 0 4.4M12.3 4a5.5 5.5 0 0 1 0 8"/></svg>
+      <span class="dock-label">Sound</span>
+    </button>
+  </div>
+
+  <div id="hint" aria-hidden="true"></div>
+  <script src="model.js"></script>
+  <script src="levels.js"></script>
+
+  <script src="script.js"></script>
+</body>
+</html>
