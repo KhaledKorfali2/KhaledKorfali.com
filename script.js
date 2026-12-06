@@ -12,7 +12,7 @@ const projects = [
   {
     name: "Breakpoint",
     description: "Learn debugging by fixing real programs: download a broken Python or C file, find the bug with pdb, gdb, VS Code or Neovim, and the fixed program prints your flag. Seventeen challenges from tracebacks to watchpoints and AddressSanitizer.",
-    image: "screenshots/placeholder.png",
+    image: "screenshots/breakpoint.webp",
     path: "./projects/breakpoint/index.html",
     category: "programming"
   },
@@ -47,7 +47,7 @@ const projects = [
   {
     name: "EPA 608 Prep",
     description: "Study for the EPA Section 608 refrigerant certification from zero: 28 lessons from how refrigeration works through Core and Types I, II and III, practice after each one, and four 25-question practice exams.",
-    image: "screenshots/placeholder.png",
+    image: "screenshots/epa-608.webp",
     path: "./projects/epa-608/index.html",
     category: "tools"
   },
