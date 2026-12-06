@@ -10,6 +10,13 @@ const projects = [
     category: "security"
   },
   {
+    name: "Breakpoint",
+    description: "Learn debugging by fixing real programs: download a broken Python or C file, find the bug with pdb, gdb, VS Code or Neovim, and the fixed program prints your flag. Seventeen challenges from tracebacks to watchpoints and AddressSanitizer.",
+    image: "screenshots/placeholder.png",
+    path: "./projects/breakpoint/index.html",
+    category: "programming"
+  },
+  {
     name: "Quarry",
     description: "Learn databases by doing: write real queries in live consoles and capture a flag for every skill. A full MySQL course from your first SELECT to production data fixes, plus PostgreSQL, SQLite, pandas, document databases and vector search.",
     image: "screenshots/quarry.webp",

@@ -5,6 +5,7 @@ Personal project site of Khaled Korfali: 32 interactive projects that run entire
 ## Security
 
 - [Breach](https://khaledkorfali.com/projects/breach/index.html): Learn cybersecurity by doing: capture flags from simulated websites, packet captures, logs and code, across 17 tracks mapped to ten certifications from ISC2 CC and Security+ up to CISSP.
+- [Breakpoint](https://khaledkorfali.com/projects/breakpoint/index.html): A debugging course: download a broken Python or C program, fix it with pdb, gdb, VS Code or Neovim, and submit the flag it prints.
 
 ## Programming and courses
 

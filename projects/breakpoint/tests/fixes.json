@@ -1,0 +1,19 @@
+{
+  "py-hello": [],
+  "py-traceback": [["order[\"quanity\"]", "order[\"quantity\"]"]],
+  "py-breakpoint": [["range(len(values) - 1)", "range(len(values))"]],
+  "py-stack": [["def tag_readings(readings, flagged=[]):", "def tag_readings(readings, flagged=None):\n    if flagged is None:\n        flagged = []"]],
+  "py-alias": [["return [[0] * width] * height", "return [[0] * width for _ in range(height)]"]],
+  "py-conditional": [["        return balance - amount\n    return balance - amount", "        return balance - amount\n    return max(0, balance - amount)"]],
+  "py-postmortem": [["    return sum(values) // len(values)", "    if not values:\n        return 0\n    return sum(values) // len(values)"]],
+  "py-swallow": [["PRICES[fields[\"sku\"]]", "PRICES[fields[\"sku\"].upper()]"]],
+  "py-pipeline": [["return sorted(tokens)", "return sorted(tokens, key=int)"]],
+  "c-warnings": [["flags[i] & FLAG_LOCKED == 0", "(flags[i] & FLAG_LOCKED) == 0"]],
+  "c-segfault": [["return e->rate;", "return e ? e->rate : 1;"]],
+  "c-step": [["for (int i = 1; i < n; i++)", "for (int i = 0; i < n; i++)"]],
+  "c-hang": [["    while (a != b) {", "    if (a == 0 || b == 0) {\n        return a + b;\n    }\n    while (a != b) {"]],
+  "c-watch": [["reading_no % (KEEP + 1)", "reading_no % KEEP"]],
+  "c-conditional": [["while (i + run < n && in[i + run] == in[i]) {", "while (run < 255 && i + run < n && in[i + run] == in[i]) {"]],
+  "c-memory": [["char tag[TAG_LEN];", "char tag[TAG_LEN + 1];"], ["strncpy(it->tag, name, sizeof it->tag);", "strncpy(it->tag, name, TAG_LEN);\n    it->tag[TAG_LEN] = '\\0';"]],
+  "c-asan": [["malloc(n);", "malloc((size_t)n * sizeof *v);"]]
+}
