@@ -18,7 +18,7 @@ const projects = [
   },
   {
     name: "Quarry",
-    description: "Learn databases by doing: write real queries in live consoles and capture a flag for every skill. A full MySQL course from your first SELECT to production data fixes, plus PostgreSQL, SQLite, pandas, document databases and vector search.",
+    description: "Learn databases by doing: write real queries in live consoles and capture a flag for every skill. A full MySQL course from your first SELECT to production data fixes, plus PostgreSQL, SQLite, pandas, document databases, key-value caching, data warehousing, application code and vector search.",
     image: "screenshots/quarry.webp",
     path: "./projects/quarry/index.html",
     category: "programming"

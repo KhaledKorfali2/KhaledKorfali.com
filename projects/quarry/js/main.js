@@ -44,7 +44,7 @@ function viewHome() {
     el("div", { class: "hero-copy" },
       el("p", { class: "eyebrow", text: "> hands-on databases" }),
       el("h1", {}, "Learn databases", el("br"), el("span", { class: "accent", text: "by querying a real one." })),
-      el("p", { class: "lead", text: "Every lesson puts you in a live console on a working shop database. Write the query, change the data, design the table, fix the incident, and capture the flag that proves it. Start with MySQL and no experience at all; then take the same skills to PostgreSQL, SQLite, pandas, document databases and vector search." }),
+      el("p", { class: "lead", text: "Every lesson puts you in a live console on a working shop database. Write the query, change the data, design the table, fix the incident, and capture the flag that proves it. Start with MySQL and no experience at all; then take the same skills to PostgreSQL, SQLite, pandas, document and key-value stores, data warehousing, application code and vector search." }),
       el("div", { class: "hero-cta" },
         resume ? el("a", { class: "btn btn-primary", href: `#/c/${resume.id}` }, solved ? `Continue: ${resume.title}` : "Start with your first query", icon(ICONS.next, 16)) : el("span", { class: "btn btn-primary", text: "Every flag captured. Well done." }),
         el("a", { class: "btn", href: "#/reference", text: "SQL reference" }))),
@@ -182,7 +182,7 @@ async function viewChallenge(c) {
   const reveal = el("div", { class: "reveal", hidden: true, role: "status", "aria-live": "polite" });
   const ws = el("div", { class: "ws-body" });
   const wsHead = el("div", { class: "ws-head" },
-    el("span", { class: "ws-title" }, icon(ICONS.db, 15), `${course.title} console`),
+    el("span", { class: "ws-title" }, icon(ICONS.db, 15), `${course.console || course.title} console`),
     el("span", { class: "ws-actions" },
       el("button", { type: "button", class: "btn btn-sm", title: "Throw away your changes and restore the original data", on: { click: () => restart() } }, icon(ICONS.refresh, 14), "Reset database")));
   const workspace = el("section", { class: "workspace", "aria-label": "Database console" }, wsHead, reveal, el("div", { class: "ws-stage" }, ws));
@@ -269,16 +269,32 @@ function viewReference() {
 function viewRoadmap() {
   main.replaceChildren(el("div", { class: "page narrow" },
     el("header", { class: "page-head" }, el("h1", { text: "Roadmap" }),
-      el("p", { class: "lead", text: "Six courses are live: MySQL, PostgreSQL, SQLite, pandas, NoSQL and vector search. The first is complete; the other five are first editions that cover the essentials. These are planned next." })),
+      el("p", { class: "lead", text: `${COURSES.length} courses and ${ALL.length} challenges are live. The MySQL course is the complete beginner path; the others assume you know SQL and go deep on one tool or one kind of work.` })),
+    el("div", { class: "prose" }, md(`### Recently added
+- **PostgreSQL in Depth:** recursive CTEs, LATERAL joins, window frames, materialized views, partitioning, MVCC and row locks, row-level security, and full-text search.
+- **Data Warehousing:** facts and dimensions, star-schema queries, ROLLUP, slowly changing dimensions, and loads that are safe to re-run.
+- **Application Code:** drivers and cursors, parameterised queries, transactions in code, the N+1 trap, migrations, and a connection pool, in real Python.
+- **Key-Value & Caching:** Redis-style keys, expiry, counters and locks, hashes, sorted sets, cache-aside, and cache invalidation.
+- **pandas:** reading and writing files, working with SQL, and performance.
+- **NoSQL:** schema validation and multi-document transactions.
+- **Vector:** hybrid keyword-plus-vector search, re-ranking, and measuring recall.
+
+### Planned next`)),
     el("div", { class: "soon-grid one" }, UPCOMING.map((u, i) => el("article", { class: "soon-card" },
       el("h3", {}, icon(ICONS[u.icon] || ICONS.db, 16), `${i + 1}. ${u.title}`, el("span", { class: "soon-tag", text: "planned" })),
-      el("p", { text: u.blurb })))),
-    el("div", { class: "prose" }, md(`### Also planned for the existing courses
-- **PostgreSQL:** recursive CTEs, lateral joins, materialized views and window frames.
-- **pandas:** reading and writing files and SQL, plotting, and performance.
-- **NoSQL:** schema validation, transactions, and a key-value track.
-- **Vector:** hybrid keyword-plus-vector search, re-ranking, and measuring recall.`))));
+      el("p", { text: u.blurb }))))));
 }
+
+/* ───────────── Blank-editor switch (top bar) ───────────── */
+const blankBtn = document.querySelector("[data-blank]");
+const syncBlank = () => blankBtn.setAttribute("aria-pressed", String(store.blankEditor()));
+blankBtn.addEventListener("click", () => {
+  store.setBlankEditor(!store.blankEditor());
+  syncBlank();
+  window.dispatchEvent(new Event("quarry:blank-editor"));
+  toast(store.blankEditor() ? "Blank editor on: lessons open with an empty editor" : "Blank editor off: lessons open with their starter");
+});
+syncBlank();
 
 route();
 

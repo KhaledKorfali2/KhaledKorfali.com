@@ -1,7 +1,8 @@
 # Adding challenges to Quarry
 
-Quarry is organised as **courses** (MySQL, PostgreSQL, SQLite, pandas, NoSQL,
-vector search), each made of **tracks**, each a list of **challenges**. Every
+Quarry is organised as **courses** (MySQL, PostgreSQL, SQLite, pandas,
+Application Code, Data Warehousing, NoSQL, Key-Value & Caching, vector search),
+each made of **tracks**, each a list of **challenges**. Every
 challenge runs on a real engine in the browser and ends with a flag.
 
 ## Where things are
@@ -11,7 +12,7 @@ challenge runs on a real engine in the browser and ends with a flag.
 | `js/challenges/<track>.js` | One file per track, exporting an array of challenges |
 | `js/challenges/index.js` | `TRACKS`, `COURSE_TRACKS` and `COURSES` |
 | `js/data/shop.js` | Builds each learner's sample database from their seed |
-| `js/engine/e-<engine>.js` | One adapter per engine: mysql, sqlite, postgres, mongo, pandas |
+| `js/engine/e-<engine>.js` | One adapter per engine: mysql, sqlite, postgres, mongo, pandas, redis |
 | `js/reference.js` | The Reference page, including the honest list of engine differences |
 | `test/` | The test suites described below |
 
@@ -46,6 +47,18 @@ The three modes decide how an answer is checked:
 Copy an existing challenge of the same mode from the same course. `verify`
 checks have several forms and the existing ones show each.
 
+Each engine has its own check vocabulary:
+
+| Engine | Check forms |
+|--------|-------------|
+| mysql, sqlite, postgres | `{ sql, is }` or `{ sql, expect }`, `{ rejects }`, `{ plan, uses }`, `{ stat, min, max }`, optional `pre` |
+| pandas (also the Application Code course) | `{ py }`: a Python expression; `sol` is the namespace where the reference solution ran |
+| mongo | `{ js, is }` or `{ js, expect }`, `{ js, min }`, `{ rejects }` / `{ accepts }` (tried, then undone) |
+| redis | `{ cmd, is }` or `{ cmd, expect }`, `{ cmd, min, max }`, `{ same: [cmdA, cmdB], orNil }` |
+
+Checks must never change the learner's data. In the Application Code course
+they call the learner's function on a copy made by `_copy()`.
+
 ## Things that will catch you out
 
 - **Inline code is `~like this~` and code blocks use `~~~`**, not backticks,
@@ -58,6 +71,15 @@ checks have several forms and the existing ones show each.
   If a challenge depends on behaviour that differs from real MySQL, say so in
   the lesson and add it to the table in `js/reference.js`.
 - **SQLite has foreign keys off by default**, and one lesson relies on that.
+- **Every starter is optional to the learner.** The top bar has a "Blank editor"
+  switch that opens lessons with an empty editor, so the lesson text and hints
+  must be enough to solve the challenge without reading the starter. A buggy
+  function the learner is asked to fix should also be described in the lesson.
+- **Python namespaces share one interpreter.** A pandas or Application Code
+  challenge that writes files should set `_cwd` to a fresh temp folder in its
+  `setup`, so the reference solution's files don't satisfy the learner's checks.
+- **PGlite can crash** on a join against an HNSW index scan inside `INSERT` or
+  `EXPLAIN`. Keep such queries out of solutions and check SQL.
 - **`id` is permanent.** Progress and review cards are stored under it.
 
 ## Adding a track or a course

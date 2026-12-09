@@ -294,6 +294,6 @@ Build and check one CTE at a time. The starter query gives you step 1's joins.`,
 
 **Take it to a real server.** Everything here used a MySQL-compatible sandbox in your browser. The next step is a real one: install MySQL Community Server or run ~docker run -e MYSQL_ROOT_PASSWORD=dev -p 3306:3306 mysql:8~, connect with the ~mysql~ client or MySQL Workbench, and load a sample database such as *Sakila* or *employees*. Your queries will work unchanged. The Reference page lists the handful of places where the sandbox differs.
 
-**What's next in Quarry:** PostgreSQL, SQLite, pandas, NoSQL document stores and vector databases are on the roadmap. Most of what you learned transfers directly, which is the best argument for having learned SQL properly first.`,
+**What's next in Quarry:** the other courses pick up from here. PostgreSQL, SQLite and pandas show the same ideas in other tools; Data Warehousing and Application Code cover how SQL is used for analysis and from programs; and the NoSQL, Key-Value and Vector courses cover the databases that aren't relational. Most of what you learned transfers directly, which is the best argument for having learned SQL properly first.`,
   },
 ];

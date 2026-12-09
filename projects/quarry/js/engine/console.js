@@ -4,6 +4,7 @@
 import { el, icon, ICONS, copy } from "../ui.js";
 import { compareResult } from "./common.js";
 import { drag, loadPrefs, savePrefs } from "../layout.js";
+import { blankEditor } from "../store.js";
 
 export const ENGINES = {
   mysql: () => import("./e-mysql.js"),
@@ -11,6 +12,7 @@ export const ENGINES = {
   postgres: () => import("./e-postgres.js"),
   mongo: () => import("./e-mongo.js"),
   pandas: () => import("./e-pandas.js"),
+  redis: () => import("./e-redis.js"),
 };
 
 // Console preferences (panel sizes), unsaved queries per challenge, and run history.
@@ -38,7 +40,7 @@ export async function mount(host, { challenge: c, ctx, seed }, api) {
   if (c.mode === "verify") checks = await sess.resolve(c.checks);
 
   const editor = el("textarea", { class: "sq-editor", spellcheck: "false", autocapitalize: "off", autocomplete: "off", autocorrect: "off", rows: "6",
-    "aria-label": "Editor", placeholder: meta.placeholder, value: loadPrefs(DRAFTS_KEY, {})[c.id] || c.starter || "" });
+    "aria-label": "Editor", placeholder: meta.placeholder, value: loadPrefs(DRAFTS_KEY, {})[c.id] || (blankEditor() ? "" : c.starter) || "" });
   const output = el("div", { class: "sq-result", "aria-live": "polite" });
   const goal = el("div", { class: "sq-goal" });
   const schema = el("div", { class: "sq-schema", "aria-label": "Schema" });
@@ -46,7 +48,7 @@ export async function mount(host, { challenge: c, ctx, seed }, api) {
 
   async function renderSchema() {
     const tables = await sess.tables();
-    schema.replaceChildren(el("div", { class: "sq-h", text: meta.sidebar }),
+    schema.replaceChildren(el("div", { class: "sq-h", text: sess.sidebar || meta.sidebar }),
       ...tables.map((t) => el("details", { class: "sq-table" },
         el("summary", {}, el("b", { text: t.name }), el("span", { class: "sq-dim", text: ` ${t.note}` })),
         el("ul", {}, t.cols.map((col) => el("li", {}, el("span", { text: col.name }), el("span", { class: "sq-dim", text: col.type })))),
@@ -176,14 +178,21 @@ export async function mount(host, { challenge: c, ctx, seed }, api) {
     el("div", { class: "sq-main" },
       el("div", { class: "sq-top" }, editor,
         el("div", { class: "sq-bar" }, runBtn, schemaBtn,
-          c.starter ? el("button", { class: "sq-btn", type: "button", title: "Put the starter text back in the editor", on: { click: () => { setEditor(c.starter); editor.focus(); } } }, "Starter") : null,
+          c.starter ? el("button", { class: "sq-btn", type: "button", title: "Put this lesson's starter text in the editor", on: { click: () => { setEditor(c.starter); editor.focus(); } } }, "Starter") : null,
           el("span", { class: "sq-dim sq-keys", text: `${meta.note} · Ctrl+Enter runs · select text to run part · Alt+↑/↓ history` }))),
       gutterY, goal, output));
+  // The global "Blank editor" switch: when it flips, swap an untouched starter for an empty editor, or back.
+  const onBlank = () => {
+    const text = editor.value.trim();
+    if (blankEditor() && text === (c.starter || "").trim()) setEditor("");
+    else if (!blankEditor() && !text && c.starter) setEditor(c.starter);
+  };
+  window.addEventListener("quarry:blank-editor", onBlank);
   host.append(root);
   applyPrefs();
   await renderSchema();
   await renderGoal(null);
   output.append(el("p", { class: "sq-empty", text: meta.whole ? "Output appears here. The value of the last line is shown, like a notebook cell." : "Results appear here. You can run several commands at once." }));
   root._console = { run: (s) => { editor.value = s; editor.setSelectionRange(s.length, s.length); return run(); }, sess };
-  return () => { clearTimeout(draftTimer); saveDraft(c.id, editor.value, c.starter); sess.close(); root.remove(); };
+  return () => { window.removeEventListener("quarry:blank-editor", onBlank); clearTimeout(draftTimer); saveDraft(c.id, editor.value, c.starter); sess.close(); root.remove(); };
 }

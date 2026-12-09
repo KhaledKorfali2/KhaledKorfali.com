@@ -25,7 +25,7 @@ for (const c of ALL) {
   if (!document.querySelector(".reveal").hidden) { log.push(`FAIL ${c.id}: flag revealed by starter`); continue; }
   await sq._console.run(c.solution);
   if (c.mode === "find") {
-    const flag = [...document.querySelectorAll(".sq-grid td")].map((t) => t.textContent.match(/QUARRY\{[^}]+\}/)?.[0]).find(Boolean);
+    const flag = [...document.querySelectorAll(".sq-grid td, .sq-pre")].map((t) => t.textContent.match(/QUARRY\{[^}]+\}/)?.[0]).find(Boolean);
     document.querySelector(".answer").value = flag || "";
     document.querySelector("form.submit button").click();
   } else {
@@ -35,6 +35,25 @@ for (const c of ALL) {
   }
   const ok = await until(() => !document.querySelector(".debrief").hidden, 1500);
   log.push(`${ok ? "ok  " : "FAIL"} ${c.id} | ${goalBefore}`);
+}
+// The global "Blank editor" switch: lessons open empty, the Starter button still works, and switching back refills an empty editor.
+{
+  const c = ALL[1], sw = document.querySelector("[data-blank]"), check = (name, cond) => log.push(`${cond ? "ok  " : "FAIL"} blank-editor: ${name}`);
+  const openIt = async () => { location.hash = "#/"; await sleep(100); localStorage.removeItem("quarry.drafts"); location.hash = `#/c/${c.id}`; await until(() => { const h = document.querySelector(".brief h1"); return h && h.textContent === c.title && document.querySelector(".sq-editor"); }); return document.querySelector(".sq-editor"); };
+  let ed = await openIt();
+  ed.value = c.starter; ed.dispatchEvent(new Event("input")); await sleep(500);
+  check("starts off, editor holds the starter", sw.getAttribute("aria-pressed") === "false" && ed.value === c.starter);
+  sw.click();
+  check("switching on empties an untouched starter", sw.getAttribute("aria-pressed") === "true" && ed.value === "");
+  check("the choice is saved", JSON.parse(localStorage.getItem("quarry.v1")).blankEditor === true);
+  ed = await openIt();
+  check("a lesson opens with an empty editor", ed.value === "");
+  [...document.querySelectorAll(".sq-btn")].find((b) => b.textContent === "Starter").click();
+  check("the Starter button still brings the starter back", ed.value === c.starter);
+  ed.value = "SELECT 42;"; sw.click();
+  check("switching off leaves typed work alone", ed.value === "SELECT 42;" && sw.getAttribute("aria-pressed") === "false");
+  sw.click(); ed.value = ""; sw.click();
+  check("switching off refills an empty editor", ed.value === c.starter);
 }
 location.hash = "#/reference"; await sleep(200);
 const refLen = document.querySelector(".prose").textContent.length, tables = document.querySelectorAll(".md-table").length, codes = document.querySelectorAll("pre.code").length;

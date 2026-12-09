@@ -7,7 +7,7 @@ import { shopTables } from "../data/shop.js";
 export const meta = { id: "pandas", name: "pandas", prompt: "In [ ]: ", note: "Python 3.14 · pandas 3.0 · real interpreter (Pyodide)", placeholder: "orders.head()", sidebar: "DataFrames", whole: true };
 
 const BOOT = `
-import json, io, sys, ast, traceback
+import json, io, os, sys, ast, traceback, sqlite3
 import pandas as pd, numpy as np
 pd.set_option("display.width", 110); pd.set_option("display.max_columns", 20); pd.set_option("display.max_rows", 30)
 
@@ -34,7 +34,15 @@ def _table(v):
             d[c] = d[c].astype(str)
     return json.loads(d.to_json(orient="split", date_format="iso", default_handler=str))
 
+def _home(ns):
+    # A challenge that works with files gives its namespace a private folder (_cwd), so the
+    # learner's files and the reference solution's never meet.
+    d = ns.get("_cwd")
+    if d:
+        os.chdir(d)
+
 def _run(ns, code):
+    _home(ns)
     out, old = io.StringIO(), sys.stdout
     sys.stdout = out
     res = {}
@@ -75,10 +83,23 @@ def _frames(ns):
     for k, v in ns.items():
         if isinstance(v, pd.DataFrame) and not k.startswith("_"):
             out.append({"name": k, "rows": int(len(v)), "cols": [[str(c), str(t)] for c, t in v.dtypes.items()]})
+    # The application-code course works through a sqlite3 connection called conn: list its tables too.
+    c = ns.get("conn")
+    if isinstance(c, sqlite3.Connection):
+        try:
+            cur = c.cursor()
+            cur.row_factory = None
+            for (name,) in cur.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall():
+                cols = [[r[1], (r[2] or "").lower() + (" · pk" if r[5] else "")] for r in cur.execute(f'PRAGMA table_info("{name}")').fetchall()]
+                n = cur.execute(f'SELECT count(*) FROM "{name}"').fetchone()[0]
+                out.append({"name": name, "rows": int(n), "cols": cols, "sql": True})
+        except Exception:
+            pass
     return json.dumps(out)
 
 def _check(ns, sol, expr):
     try:
+        _home(ns)
         return bool(eval(expr, {**ns, "sol": sol}))
     except Exception:
         return False
@@ -117,7 +138,7 @@ export async function open({ seed, challenge: c, ctx }, py) {
   const made = [];
   const fresh = () => { const ns = mk(tables); made.push(ns); for (const code of c.setup ? c.setup(ctx) : []) runPy(ns, code); return ns; };
   const ns = fresh();
-  let sol = null, solLast = null;
+  let sol = null, solLast = null, viaSql = false;
   const solved = () => { if (!sol) { sol = fresh(); solLast = JSON.parse(runPy(sol, c.solution)); if (solLast.error) throw new Error(`reference solution failed: ${solLast.error}`); } return sol; };
 
   const asRows = (r) => (r.table ? { columns: r.table.columns, rows: r.table.data.map((row) => row.map(tidy)) } : "scalar" in r ? { columns: ["value"], rows: [[r.scalar]] } : null);
@@ -135,7 +156,8 @@ export async function open({ seed, challenge: c, ctx }, py) {
   }
   return {
     run(text) { const out = exec(ns, text); out[0].stmt = text.trim().split("\n").filter((l) => l.trim()).pop() || ""; out.slice(1).forEach((o) => { o.stmt = ""; }); return out; },
-    tables: () => JSON.parse(frames(ns)).map((f) => ({ name: f.name, note: String(f.rows), preview: `${f.name}.head(10)`, cols: f.cols.map(([name, type]) => ({ name, type })) })),
+    tables() { const list = JSON.parse(frames(ns)); viaSql = list.some((f) => f.sql); return list.map((f) => ({ name: f.name, note: String(f.rows), preview: f.sql ? `pd.read_sql("SELECT * FROM ${f.name} LIMIT 10", conn)` : `${f.name}.head(10)`, cols: f.cols.map(([name, type]) => ({ name, type })) })); },
+    get sidebar() { return viaSql ? "Tables in conn" : undefined; },
     expected() { solved(); const rows = asRows(solLast); if (!rows) throw new Error("reference solution has no table or value"); return rows; },
     compare: (mine, exp, ordered) => compareResult(mine, exp, ordered),
     resolve(checks) { solved(); return checks; },

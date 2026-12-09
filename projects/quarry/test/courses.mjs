@@ -28,9 +28,9 @@ for (const course of COURSES) {
       if (c.mode === "match") {
         const exp = await s.expected(c.solution);
         if (!exp) { fail(c.id, "no expected result"); continue; }
-        const size = exp.docs ? exp.docs.length : exp.rows.length;
+        const size = exp.docs ? exp.docs.length : exp.rows ? exp.rows.length : Array.isArray(exp.reply) ? exp.reply.length : exp.reply == null ? 0 : 1;
         if (!size) fail(c.id, "expected result is empty");
-        info = exp.docs ? `${size} docs` : `${size}×${exp.columns.length}`;
+        info = exp.docs ? `${size} docs` : exp.rows ? `${size}×${exp.columns.length}` : `reply of ${size}`;
         if (c.starter) { const st = await s.run(c.starter); if (errOf(st)) fail(c.id, `starter: ${errOf(st).message}`); const m = last(st); if (m && cmp(m, exp).ok && !c.mustUse) fail(c.id, "starter already matches"); }
         const rs = await s.run(c.solution);
         if (errOf(rs)) { fail(c.id, errOf(rs).message); continue; }
@@ -48,6 +48,13 @@ for (const course of COURSES) {
         const after = []; for (const k of checks) after.push(await s.check(k));
         after.forEach((ok, i) => { if (!ok) fail(c.id, `check fails after solution: ${checks[i].label}`); });
         info = `before ${before.map((b) => (b ? "Y" : "n")).join("")} after ${after.map((b) => (b ? "Y" : "n")).join("")}`;
+      } else if (c.mode === "find") {
+        const flag = makeCtx(seed, c).flag, text = (rs) => JSON.stringify(rs);
+        if (c.starter) { const st = await s.run(c.starter); if (errOf(st)) fail(c.id, `starter: ${errOf(st).message}`); if (text(st).includes(flag)) fail(c.id, "starter reveals the flag"); }
+        const rs = await s.run(c.solution);
+        if (errOf(rs)) { fail(c.id, errOf(rs).message); continue; }
+        if (!text(rs).includes(flag)) fail(c.id, "solution does not reveal the flag");
+        info = "flag found";
       } else fail(c.id, `unsupported mode ${c.mode}`);
       const tables = await s.tables();
       if (!tables.length) fail(c.id, "no tables in the sidebar");

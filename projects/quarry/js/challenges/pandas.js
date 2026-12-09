@@ -525,4 +525,195 @@ result.plot(kind="bar")                          # a chart, via matplotlib
 
 That's the working core of pandas: DataFrames, boolean filtering, new columns, missing data, ~groupby~, ~merge~, dates and pivots. Everything maps onto SQL you already know, which is the fastest way to learn either one.`,
   },
+
+  {
+    id: "d-files",
+    title: "Reading and Writing Files",
+    level: 3, time: 15, slug: "csv_in_csv_out",
+    tags: ["read_csv", "to_csv", "parse_dates", "na_values"],
+    mode: "verify",
+    objective: 'The file returns.csv is in the working folder. Read it into a DataFrame called returns so that returned_on is a real date and the "n/a" refunds are missing values. Then save the number of returns per reason to returns_by_reason.csv with the columns reason and returns, and no index column.',
+    lesson: `Until now the DataFrames were waiting for you. In real work the first line of almost every analysis is reading a file, and the first hour is discovering what is wrong with it.
+
+Look at the raw text before parsing it:${code('print(open("returns.csv").read())')}
+Three things stand out: the separator is a **semicolon**, missing refunds are written **n/a**, and the dates are text.
+
+### read_csv
+~pd.read_csv~ guesses a great deal and takes an option for everything it can't guess:
+
+| Option | For |
+|---|---|
+| ~sep=";"~ | a separator that isn't a comma (~"\\t"~ for tabs) |
+| ~na_values=["n/a"]~ | extra spellings of "missing" |
+| ~parse_dates=["col"]~ | turn these columns into datetimes |
+| ~dtype={"zip": "string"}~ | stop a column being guessed as a number |
+| ~usecols=[…]~, ~nrows=1000~ | read only some columns, or only the start of a big file |
+
+Without ~sep~, the whole line lands in one column. Without ~na_values~, the refund column contains the text "n/a", so pandas makes the **whole column** text and ~.sum()~ stops working. Always check the result:${code('returns.dtypes')}
+
+### Writing
+~df.to_csv("out.csv", index=False)~ writes a file. Leave out ~index=False~ and the row numbers are written as an unnamed first column, which then comes back as ~Unnamed: 0~ when someone reads the file. It is the most common CSV mistake there is.
+
+To save a count per group, turn the groupby result into a tidy DataFrame first:${code('counts = df.groupby("reason").size().reset_index(name="returns")')}
+
+### Other formats
+~read_excel~ and ~to_excel~ for spreadsheets, ~read_json~, and ~read_parquet~ / ~to_parquet~. Parquet is the one to prefer between programs: it is compressed, fast, and remembers every column's type, so none of the options above are needed.
+
+Files in this console live in a small in-memory folder that is recreated when you reset.`,
+    hints: ['~returns = pd.read_csv("returns.csv", sep=";", na_values=["n/a"], parse_dates=["returned_on"])~', 'Count per reason as a DataFrame: ~returns.groupby("reason").size().reset_index(name="returns")~', `All together:${code('returns = pd.read_csv("returns.csv", sep=";", na_values=["n/a"], parse_dates=["returned_on"])\nby_reason = returns.groupby("reason").size().reset_index(name="returns")\nby_reason.to_csv("returns_by_reason.csv", index=False)\nby_reason')}`],
+    starter: 'returns = pd.read_csv("returns.csv")\nreturns.head()',
+    setup: () => [`import os, tempfile
+_cwd = tempfile.mkdtemp()
+os.chdir(_cwd)
+with open("returns.csv", "w") as _f:
+    _f.write("""return_id;order_id;returned_on;reason;refund
+1;14;2025-03-02;wrong size;89.00
+2;22;2025-03-05;damaged;n/a
+3;41;2025-03-09;wrong size;45.50
+4;57;2025-03-11;changed mind;120.00
+5;63;2025-03-15;damaged;64.90
+6;78;2025-03-20;wrong size;n/a
+7;90;2025-03-21;late delivery;30.00
+8;97;2025-03-28;damaged;210.00
+""")
+del _f`],
+    checks: [
+      { label: "returns has 8 rows and 5 columns", py: "returns.shape == (8, 5)" },
+      { label: "returned_on is a datetime column", py: "pd.api.types.is_datetime64_any_dtype(returns.returned_on)" },
+      { label: "refund is numeric, with the two n/a values missing", py: "pd.api.types.is_float_dtype(returns.refund) and int(returns.refund.isna().sum()) == 2 and abs(float(returns.refund.sum()) - 559.4) < 0.005" },
+      { label: "returns_by_reason.csv exists", py: "os.path.exists('returns_by_reason.csv')" },
+      { label: "It has exactly the columns reason and returns (no index column)", py: "list(pd.read_csv('returns_by_reason.csv').columns) == ['reason', 'returns']" },
+      { label: "It has the right count for each reason", py: "dict(pd.read_csv('returns_by_reason.csv').set_index('reason').returns) == {'changed mind': 1, 'damaged': 3, 'late delivery': 1, 'wrong size': 3}" },
+    ],
+    solution: 'returns = pd.read_csv("returns.csv", sep=";", na_values=["n/a"], parse_dates=["returned_on"])\nby_reason = returns.groupby("reason").size().reset_index(name="returns")\nby_reason.to_csv("returns_by_reason.csv", index=False)\nby_reason',
+    debrief: `~read_csv~ needs to be told what it can't guess: the separator, how missing values are spelled, and which columns are dates. Check ~dtypes~ straight after reading, and write with ~index=False~.
+
+**A CSV has no types.** Everything in it is text, and every reader guesses again. That is how a zip code loses its leading zero, an id turns into a float because one row was blank, and 03/04/2025 becomes March or April depending on who opened it. Say what you mean with ~dtype~ and ~parse_dates~, and prefer ISO dates (2025-03-04).
+
+**Big files.** ~usecols~ and ~dtype~ cut memory a great deal; ~chunksize=100_000~ makes ~read_csv~ return pieces you can process one at a time. Past a few gigabytes, use Parquet, or let a database do the work, which the next lesson is about.
+
+**Encoding.** If a read fails with a UnicodeDecodeError, the file isn't UTF-8: try ~encoding="latin-1"~ or ~"cp1252"~ (files exported from Excel on Windows).`,
+  },
+
+  {
+    id: "d-sql",
+    title: "pandas and SQL Together",
+    level: 3, time: 15, slug: "query_then_frame",
+    tags: ["read_sql", "to_sql", "params"],
+    mode: "verify",
+    objective: "The shop is in a SQLite database this time, reached through conn. (1) With pd.read_sql, build a DataFrame called revenue with one row per category: category (its name) and revenue (quantity × unit_price over orders that aren't cancelled). (2) Add a column share: each category's fraction of the total, rounded to 3 decimals. (3) Save it to a new table category_revenue in the database, without the index.",
+    lesson: `You know two tools that answer the same questions. In practice they are used **together**, and the skill is deciding which does what.
+
+### Reading a query into a DataFrame
+There are no DataFrames in the sidebar this time. The data is in a database, and ~conn~ is an open connection to it.${code('pd.read_sql("SELECT name, price FROM products WHERE price < 30", conn)')}
+The result of any SELECT arrives as a DataFrame with the query's column names.
+
+Values go in as parameters, never pasted into the string:${code('pd.read_sql("SELECT * FROM orders WHERE status = ?", conn, params=("paid",))')}
+(The Application Code course explains why. The placeholder is ~?~ for SQLite and ~%s~ for most PostgreSQL and MySQL drivers.)
+
+### Let the database do the heavy part
+A beginner's instinct is ~pd.read_sql("SELECT * FROM order_items", conn)~ and then a merge and a groupby in pandas. That drags every row over the connection into memory to do work the database does better.
+
+**Filter, join and aggregate in SQL. Bring back the small result. Reshape, compute and present in pandas.** Here: one query joining four tables and grouping by category returns six rows. The share of the total is then a one-liner in pandas:${code('df["share"] = (df.revenue / df.revenue.sum()).round(3)')}
+
+### Writing a DataFrame to a table
+${code('df.to_sql("table_name", conn, index=False, if_exists="replace")')}
+- ~index=False~ for the same reason as with CSV files.
+- ~if_exists~ is ~"fail"~ (the default), ~"replace"~ (drop and recreate) or ~"append"~.
+
+pandas creates the table and picks column types from the dtypes. Check your work the SQL way:${code('pd.read_sql("SELECT * FROM category_revenue", conn)')}`,
+    hints: ["The query: join categories to products to order_items to orders, ~WHERE o.status <> 'cancelled'~, ~GROUP BY c.name~, selecting ~c.name AS category~ and ~SUM(oi.quantity * oi.unit_price) AS revenue~.", '~revenue["share"] = (revenue.revenue / revenue.revenue.sum()).round(3)~', `All together:${code('revenue = pd.read_sql("""\n    SELECT c.name AS category, SUM(oi.quantity * oi.unit_price) AS revenue\n    FROM categories c\n    JOIN products p USING (category_id)\n    JOIN order_items oi USING (product_id)\n    JOIN orders o USING (order_id)\n    WHERE o.status <> \'cancelled\'\n    GROUP BY c.name\n""", conn)\nrevenue["share"] = (revenue.revenue / revenue.revenue.sum()).round(3)\nrevenue.to_sql("category_revenue", conn, index=False, if_exists="replace")\nrevenue')}`],
+    starter: 'pd.read_sql("SELECT name, price FROM products ORDER BY price LIMIT 5", conn)',
+    setup: () => [`import sqlite3
+conn = sqlite3.connect(":memory:")
+for _n in ["categories", "customers", "products", "employees", "orders", "order_items"]:
+    globals()[_n].to_sql(_n, conn, index=False)
+conn.commit()
+del categories, customers, products, employees, orders, order_items, _n`],
+    checks: [
+      { label: "revenue is a DataFrame with one row per category", py: "isinstance(revenue, pd.DataFrame) and len(revenue) == 6 and {'category', 'revenue', 'share'} <= set(revenue.columns)" },
+      { label: "Each category's revenue is right", py: "(lambda a, b: list(a.category) == list(b.category) and bool(((a.revenue - b.revenue).abs() < 0.01).all()))(revenue.sort_values('category').reset_index(drop=True), sol['revenue'].sort_values('category').reset_index(drop=True))" },
+      { label: "share is each category's fraction of the total, to 3 decimals", py: "bool(((revenue.share - (revenue.revenue / revenue.revenue.sum()).round(3)).abs() < 1e-9).all())" },
+      { label: "The table category_revenue exists with the columns category, revenue, share", py: "[r[1] for r in conn.execute('PRAGMA table_info(category_revenue)').fetchall()] == ['category', 'revenue', 'share']" },
+      { label: "It holds the six rows", py: "conn.execute('SELECT count(*), round(sum(revenue), 2) FROM category_revenue').fetchone() == (6, round(float(sol['revenue'].revenue.sum()), 2))" },
+    ],
+    solution: 'revenue = pd.read_sql("""\n    SELECT c.name AS category, SUM(oi.quantity * oi.unit_price) AS revenue\n    FROM categories c\n    JOIN products p USING (category_id)\n    JOIN order_items oi USING (product_id)\n    JOIN orders o USING (order_id)\n    WHERE o.status <> \'cancelled\'\n    GROUP BY c.name\n""", conn)\nrevenue["share"] = (revenue.revenue / revenue.revenue.sum()).round(3)\nrevenue.to_sql("category_revenue", conn, index=False, if_exists="replace")\nrevenue',
+    debrief: `~pd.read_sql~ turns a query's result into a DataFrame and ~to_sql~ writes one back as a table. Do the filtering, joining and aggregating in the database and bring pandas the small result.
+
+**Why that split.** The database has indexes, a query planner and the data already on its disks. pandas has to pull every row across the network and hold it in memory first. Six rows travel better than six hundred thousand.
+
+**Other databases.** With SQLite a plain ~sqlite3~ connection works. For PostgreSQL, MySQL and the rest, pandas expects an SQLAlchemy engine: ~create_engine("postgresql+psycopg://…")~, and the same two functions.
+
+**to_sql is for convenience, not bulk loading.** It guesses types, creates no keys or indexes, and inserts row by row unless you pass ~method="multi"~ and a ~chunksize~. For a table that matters, create it properly with SQL and append to it; for millions of rows use the database's own loader (~COPY~ in PostgreSQL).
+
+**Dates** come back from SQLite as text, because SQLite has no date type: pass ~parse_dates=["order_date"]~ to ~read_sql~.`,
+  },
+
+  {
+    id: "d-fast",
+    title: "Making pandas Fast",
+    level: 4, time: 15, slug: "think_in_columns",
+    tags: ["vectorization", "np.where", "category", "memory_usage"],
+    mode: "verify",
+    objective: "Two fixes. (1) add_totals(items) computes line_total = quantity × unit_price, with 10% off when quantity is 3 or more, by calling a Python function on every row. Rewrite it to give the same result with column arithmetic and no apply or loops. (2) Convert orders.status to the category dtype.",
+    lesson: `pandas is fast when it works on whole **columns** at once and slow when it is made to visit rows one by one. The same calculation can differ by a factor of a hundred depending on how it is written.
+
+### Why
+A column is stored as one compact array of numbers. ~a * b~ on two columns is a single loop in compiled code. ~df.apply(f, axis=1)~ builds a Python object for **every row**, calls your Python function on it, and collects the answers. On 600 rows nobody notices. On 6 million it is the difference between a second and several minutes.
+
+### Slowest to fastest
+| Way | Roughly |
+|---|---|
+| ~for i, row in df.iterrows()~ | slowest |
+| ~df.apply(f, axis=1)~ | slow |
+| ~df.itertuples()~ | tolerable when you truly need a loop |
+| column arithmetic, ~np.where~, ~.str~ and ~.dt~ methods | fast |
+
+### Replacing the if
+Row-wise code usually exists because of a condition. Conditions vectorize:${code('np.where(df.quantity >= 3, 0.9, 1.0)')}
+gives an array with 0.9 where the condition is true and 1.0 elsewhere, which you can multiply by. For several branches use ~np.select([cond1, cond2], [value1, value2], default=…)~, and for a lookup use ~.map(a_dict)~.
+
+### Memory: the category dtype
+${code('orders.memory_usage(deep=True)')}
+The ~status~ column stores the full text of one of five words on every row. As a **category** it stores each distinct word once and a small integer per row:${code('orders["status"] = orders["status"].astype("category")')}
+Use it for text columns with few distinct values (status, country, category). It also speeds up groupby on that column. For a column where nearly every value is different, such as an email, it makes things worse.
+
+### Measure
+Guessing which line is slow is usually wrong. In a notebook, ~%timeit expression~ runs it many times and reports the average. Find the slow line, then fix that one.`,
+    hints: ["Inside the function, multiply three columns: ~out.quantity * out.unit_price * np.where(out.quantity >= 3, 0.9, 1.0)~.", '~orders["status"] = orders["status"].astype("category")~', `All together:${code('def add_totals(items):\n    out = items.copy()\n    out["line_total"] = out.quantity * out.unit_price * np.where(out.quantity >= 3, 0.9, 1.0)\n    return out\n\norders["status"] = orders["status"].astype("category")\nadd_totals(order_items).head()')}`],
+    starter: 'def add_totals(items):\n    out = items.copy()\n    out["line_total"] = out.apply(lambda r: r.quantity * r.unit_price * (0.9 if r.quantity >= 3 else 1.0), axis=1)\n    return out\n\nadd_totals(order_items).head()',
+    setup: () => [`def _rowwise(fn):
+    # How many times fn falls back to row-at-a-time work (apply / iterrows / itertuples).
+    n = [0]
+    saved = (pd.DataFrame.apply, pd.DataFrame.iterrows, pd.DataFrame.itertuples, pd.Series.apply)
+    def wrap(f):
+        def g(*a, **k):
+            n[0] += 1
+            return f(*a, **k)
+        return g
+    pd.DataFrame.apply, pd.DataFrame.iterrows, pd.DataFrame.itertuples, pd.Series.apply = [wrap(x) for x in saved]
+    try:
+        fn(order_items.head(40).copy())
+    finally:
+        pd.DataFrame.apply, pd.DataFrame.iterrows, pd.DataFrame.itertuples, pd.Series.apply = saved
+    return n[0]`],
+    checks: [
+      { label: "add_totals returns the same line_total as before, for every row", py: "(lambda a, b: len(a) == len(b) and bool(np.allclose(a.line_total.astype(float), b.line_total.astype(float))))(add_totals(order_items), sol['add_totals'](sol['order_items']))" },
+      { label: "It doesn't change the DataFrame it is given", py: "'line_total' not in order_items.columns or 'line_total' in sol['order_items'].columns" },
+      { label: "It uses no apply, iterrows or itertuples", py: "_rowwise(add_totals) == 0" },
+      { label: "orders.status is a category column with the same values", py: "str(orders.status.dtype) == 'category' and list(orders.status.astype(str)) == list(sol['orders'].status.astype(str))" },
+    ],
+    solution: 'def add_totals(items):\n    out = items.copy()\n    out["line_total"] = out.quantity * out.unit_price * np.where(out.quantity >= 3, 0.9, 1.0)\n    return out\n\norders["status"] = orders["status"].astype("category")\nadd_totals(order_items).head()',
+    debrief: `Work on whole columns: arithmetic, ~np.where~ and the ~.str~ / ~.dt~ methods run in compiled code, while ~apply(axis=1)~ and ~iterrows~ run your Python once per row. Use the category dtype for text columns with few distinct values.
+
+**A checklist for a slow or memory-hungry notebook:**
+- Read less: ~usecols~, a WHERE clause in the SQL, the right ~dtype~ from the start.
+- Look for ~apply(axis=1)~ and loops over rows, and replace them with column operations.
+- Convert repetitive text to ~category~; downcast wide numeric columns (~pd.to_numeric(s, downcast="integer")~).
+- Avoid building a DataFrame by appending rows in a loop. Collect a list and build it once.
+
+**When apply is fine.** On a groupby with a few hundred groups, or on a small frame, clarity wins. The problem is only ever row-wise Python over many rows.
+
+**When pandas isn't enough.** If the data doesn't fit in memory even after all that, the next tools are a database (push the work into SQL, as in the last lesson), DuckDB or Polars on one machine, and Spark beyond that. The habit you just practised, thinking in columns, is what all of them want from you.`,
+  },
 ];

@@ -46,7 +46,7 @@ export async function open({ seed, challenge: c, ctx }, lib) {
   await db.exec("SET enable_seqscan = on");   // PGlite ships with it off; use PostgreSQL's normal planner defaults
   for (const s of [...POSTGRES_SCHEMA, ...insertsFor(shopTables(seed), { bool: ["discontinued"] }), ...(c.setup ? c.setup(ctx) : [])]) await db.exec(embedInSql(s));
 
-  const stats = { begins: 0, commits: 0, rollbacks: 0, open: 0 };
+  const stats = { begins: 0, commits: 0, rollbacks: 0, open: 0, rowlocks: 0 };
   let inTx = false, aborted = false, wrote = false, lastTables = [];
   const query = (sql) => db.query(embedInSql(sql), [], { rowMode: "array", parsers: PARSERS });
   const scalar = async (sql) => { const r = await query(sql); return r.rows.length ? cmp(r.rows[0][0], r.fields[0].dataTypeID) : null; };
@@ -90,7 +90,8 @@ export async function open({ seed, challenge: c, ctx }, lib) {
         inTx = false; stats.open = 0;
         if (aborted && (head === "COMMIT" || head === "END")) { aborted = false; return [{ kind: "ok", message: "ROLLBACK   (the transaction had failed, so COMMIT rolled it back)" }]; }
         aborted = false;
-      } else if (inTx && /^(INSERT|UPDATE|DELETE|MERGE|TRUNCATE)$/.test(head)) wrote = true;
+      } else if (inTx && (/^(INSERT|UPDATE|DELETE|MERGE|TRUNCATE)$/.test(head) || (head === "WITH" && /\b(INSERT\s+INTO|UPDATE|DELETE\s+FROM|MERGE\s+INTO)\b/i.test(stmt)))) wrote = true;
+      if (inTx && /\bFOR\s+(NO\s+KEY\s+)?(UPDATE|SHARE)\b/i.test(stmt) && /^(SELECT|WITH)$/.test(head)) stats.rowlocks++;   // a row lock only lasts inside a transaction
       return [result(stmt, r)];
     } catch (e) {
       if (inTx) aborted = true;
@@ -153,7 +154,7 @@ export async function open({ seed, challenge: c, ctx }, lib) {
       return probe(async () => {
         for (const s of k.pre || []) await db.exec(embedInSql(s));
         if (k.plan) { const p = await plan(k.plan); return new RegExp(k.uses, "i").test(p) && !(k.avoids && new RegExp(k.avoids, "i").test(p)); }
-        if (k.rejects) { try { await db.exec("SAVEPOINT _rej"); await db.exec(embedInSql(k.rejects)); return false; } catch (e) { return /^(23|22)/.test(String(e.code || "")) || /permission denied/.test(e.message); } }
+        if (k.rejects) { try { await db.exec("SAVEPOINT _rej"); await db.exec(embedInSql(k.rejects)); return false; } catch (e) { return /^(23|22)/.test(String(e.code || "")) || /permission denied|row-level security/.test(e.message); } }
         if (k.sql) return normCell(await scalar(k.sql)) === normCell(k.is);
         return true;
       });

@@ -300,4 +300,187 @@ Now try a question the help centre doesn't cover, such as ~embed('what is the ca
 
 That's the vector toolkit: embeddings, distance metrics, top-k search, filtering, approximate indexes, and the retrieval step of RAG. All of it in a database you already knew.`,
   },
+
+  {
+    id: "v-hybrid",
+    title: "Hybrid Search",
+    level: 4, time: 18, slug: "two_rankings_one_list",
+    tags: ["hybrid search", "full-text", "RRF", "FULL JOIN"],
+    mode: "match", ordered: true,
+    objective: "Search articles two ways and fuse the rankings. Keyword list: every article whose body matches the full-text query 'tent', ranked by ts_rank (highest first, ties by article_id). Vector list: the 5 articles nearest by cosine distance to embed('how do I stay dry in a storm'). Score each article as the sum of 1.0 / (60 + rank) over the lists it appears in. Return article_id, title and the score rounded to 4 decimals for the top 4, best first.",
+    lesson: `Vector search finds meaning and misses exact words. Ask for a part number, a surname or a product code and the nearest vectors may be about the right topic and still not contain the term. Keyword search is the opposite: exact on words, blind to meaning. **Hybrid search** runs both and merges the results.
+
+### Two ranked lists
+You already have both halves. From the PostgreSQL course, full-text search:
+~~~sql
+SELECT article_id
+FROM articles
+WHERE to_tsvector('english', body) @@ to_tsquery('english', 'tent')
+ORDER BY ts_rank(to_tsvector('english', body), to_tsquery('english', 'tent')) DESC;
+~~~
+and from this course, nearest neighbours with ~ORDER BY embedding <=> embed('…') LIMIT 5~.
+
+### The scores can't be added
+~ts_rank~ might be 0.06 and a cosine distance 0.29. They are different units on different scales, and one of them is "bigger is better" while the other is "smaller is better". Adding them is meaningless.
+
+### Reciprocal Rank Fusion
+RRF ignores the scores and uses only each item's **position** in each list:
+
+~~~
+score = 1 / (k + rank_in_list_1) + 1 / (k + rank_in_list_2)
+~~~
+An item missing from a list contributes nothing for that list. ~k~ is a constant, conventionally 60, that stops the very top positions from dominating. Something ranked well by both searches beats something ranked first by only one.
+
+### In SQL
+1. One CTE per search, each producing ~article_id~ and its rank with ~row_number() OVER (ORDER BY …)~.
+2. ~FULL JOIN~ the two on ~article_id~, so an article found by either search survives.
+3. Add the two terms, with ~coalesce(…, 0)~ for the missing side.
+
+~~~sql
+SELECT coalesce(1.0 / (60 + kw.r), 0) + coalesce(1.0 / (60 + vec.r), 0) AS score
+FROM kw FULL JOIN vec USING (article_id)
+~~~
+Write ~1.0~, not ~1~: integer division would give 0.`,
+    hints: ["Keyword CTE: ~SELECT article_id, row_number() OVER (ORDER BY ts_rank(to_tsvector('english', body), to_tsquery('english', 'tent')) DESC, article_id) AS r FROM articles WHERE to_tsvector('english', body) @@ to_tsquery('english', 'tent')~.", "Vector CTE: ~SELECT article_id, row_number() OVER (ORDER BY embedding <=> embed('how do I stay dry in a storm')) AS r FROM articles ORDER BY r LIMIT 5~.", "~WITH kw AS (…), vec AS (…) SELECT article_id, a.title, round(coalesce(1.0 / (60 + kw.r), 0) + coalesce(1.0 / (60 + vec.r), 0), 4) AS score FROM kw FULL JOIN vec USING (article_id) JOIN articles a USING (article_id) ORDER BY score DESC, article_id LIMIT 4;~"],
+    starter: "SELECT article_id, title, body\nFROM articles\nORDER BY embedding <=> embed('how do I stay dry in a storm')\nLIMIT 5;",
+    setup: () => HELP,
+    solution: "WITH kw AS (SELECT article_id, row_number() OVER (ORDER BY ts_rank(to_tsvector('english', body), to_tsquery('english', 'tent')) DESC, article_id) AS r FROM articles WHERE to_tsvector('english', body) @@ to_tsquery('english', 'tent')), vec AS (SELECT article_id, row_number() OVER (ORDER BY embedding <=> embed('how do I stay dry in a storm')) AS r FROM articles ORDER BY r LIMIT 5) SELECT article_id, a.title, round(coalesce(1.0 / (60 + kw.r), 0) + coalesce(1.0 / (60 + vec.r), 0), 4) AS score FROM kw FULL JOIN vec USING (article_id) JOIN articles a USING (article_id) ORDER BY score DESC, article_id LIMIT 4;",
+    debrief: `Hybrid search runs a keyword search and a vector search and merges them. Reciprocal Rank Fusion merges by position, 1 / (k + rank) summed over the lists, so it needs no tuning of incompatible scores.
+
+Look at what each search contributed. The two tent articles were found by both and lead. Third is the shipping article about a family tent: it says nothing about staying dry, and only the keyword search found it. Fourth is boot care, which never says "tent" or "storm" and came from the vector search alone.
+
+**Why RRF is the usual default:** it has one constant, it never needs the scores to be comparable, and adding a third list (say, a search over titles) is one more term.
+
+**Alternatives:** a weighted sum of normalised scores gives finer control and needs tuning for each data set. Many dedicated vector databases offer hybrid search as a built-in; under the hood it is this.
+
+**Speed:** both halves can be indexed, a GIN index for the text search and HNSW for the vectors, and each CTE is limited before the join.`,
+  },
+
+  {
+    id: "v-rerank",
+    title: "Retrieve, Then Re-rank",
+    level: 4, time: 15, slug: "second_opinion",
+    tags: ["re-ranking", "two-stage retrieval", "candidates"],
+    mode: "match", ordered: true,
+    objective: "A customer asks 'how do I clean my jacket'. Stage one: take the 5 articles nearest to embed('how do I clean my jacket') by cosine distance. Stage two: order those five by their score in rerank_scores, highest first, and return the top 3 as title and score.",
+    lesson: `Run the starter. The nearest article to *how do I clean my jacket* is about fitting a backpack, and the one that answers the question, down care, is fourth. Nearest is not the same as best.
+
+### Why embeddings get this wrong
+An embedding squeezes a whole passage into one vector **before** it has seen any question. Comparing two such summaries is fast and rough. (The toy model here is rougher than a real one, but real ones make the same kind of mistake.)
+
+### The re-ranker
+A **re-ranker** is a second model, usually a *cross-encoder*, that reads the question and one passage **together** and outputs a relevance score. It is far more accurate, and far too slow to run over a whole collection: it needs one model call per passage.
+
+So retrieval is done in two stages:
+
+| Stage | Tool | Looks at | Cost |
+|---|---|---|---|
+| 1. Retrieve | vector index | everything | milliseconds |
+| 2. Re-rank | cross-encoder | the 20 to 100 candidates from stage 1 | one model call each |
+
+The application sends the candidates to the re-ranker, gets scores back, and keeps the top few.
+
+### In this lesson
+There is no second model in your browser, so the scores a re-ranker returned for this question have been saved in a table:
+
+~~~sql
+SELECT * FROM rerank_scores ORDER BY score DESC;
+~~~
+In a real system only the candidates would ever be scored. The table holds a score for every article so you can see what the candidate cut-off does.
+
+Your query has the two-stage shape: a subquery or CTE that takes the 5 nearest, then a join to the scores and a new ORDER BY.`,
+    hints: ["Stage one as a CTE: ~WITH candidates AS (SELECT article_id, title FROM articles ORDER BY embedding <=> embed('how do I clean my jacket') LIMIT 5)~.", "Stage two: ~JOIN rerank_scores USING (article_id) ORDER BY score DESC LIMIT 3~.", "~WITH candidates AS (SELECT article_id, title FROM articles ORDER BY embedding <=> embed('how do I clean my jacket') LIMIT 5) SELECT c.title, r.score FROM candidates c JOIN rerank_scores r USING (article_id) ORDER BY r.score DESC LIMIT 3;~"],
+    starter: "SELECT article_id, title, body\nFROM articles\nORDER BY embedding <=> embed('how do I clean my jacket')\nLIMIT 5;",
+    setup: () => [...HELP,
+      "CREATE TABLE rerank_scores (article_id integer PRIMARY KEY REFERENCES articles, score numeric(3,2) NOT NULL)",
+      "INSERT INTO rerank_scores VALUES (1, 0.02), (2, 0.03), (3, 0.01), (4, 0.01), (5, 0.38), (6, 0.04), (7, 0.22), (8, 0.02), (9, 0.94), (10, 0.41), (11, 0.09), (12, 0.03), (13, 0.02), (14, 0.05), (15, 0.12), (16, 0.08), (17, 0.01), (18, 0.01)"],
+    solution: "WITH candidates AS (SELECT article_id, title FROM articles ORDER BY embedding <=> embed('how do I clean my jacket') LIMIT 5) SELECT c.title, r.score FROM candidates c JOIN rerank_scores r USING (article_id) ORDER BY r.score DESC LIMIT 3;",
+    debrief: `Two-stage retrieval uses a fast vector search to gather candidates and a slower, more accurate re-ranker to order them. Down care went from fourth to first.
+
+**A re-ranker can only promote what stage one found.** Boot care scores 0.38, which would have placed third, but it was sixth by vector distance and your cut-off was five, so it never reached the re-ranker. That is the trade in choosing how many candidates to fetch: more candidates cost more re-ranker calls and miss less. Typical systems retrieve 50 to 100 and keep 3 to 10.
+
+**Where it sits in RAG:** retrieve (often hybrid), re-rank, then pass only the top few passages to the language model. Fewer, better passages give better answers than many mediocre ones, and cost less.
+
+**Cheaper re-rankers** exist too: boosting by recency or popularity, or removing near-duplicates so the top three aren't the same paragraph three times.`,
+  },
+
+  {
+    id: "v-recall",
+    title: "Measuring Recall",
+    level: 5, time: 20, slug: "how_approximate",
+    tags: ["recall", "hnsw.ef_search", "evaluation"],
+    mode: "verify",
+    objective: "Measure how approximate an HNSW index is, for the probe vector in the starter. (1) Save the exact 10 nearest chunk_ids (cosine) in a table truth(chunk_id). (2) Create an HNSW index on chunks.embedding with vector_cosine_ops. (3) In a table approx(ef_search integer, chunk_id integer), save the index's 10 results with hnsw.ef_search = 10 and again with hnsw.ef_search = 100. (4) In recall_log(ef_search integer, recall numeric), record recall@10 for each setting: the fraction of its 10 results that are in truth.",
+    lesson: `An HNSW index is **approximate**: it returns ten near neighbours, not always *the* ten nearest. How often it is right is a number you can and should measure.
+
+### Recall@k
+~~~
+recall@10 = (how many of the index's 10 results are in the true 10) / 10
+~~~
+1.0 means the index found exactly what a full scan would have. 0.8 means it missed two.
+
+### Step 1: the ground truth
+Without an index, PostgreSQL compares the probe with every row, which is exact. Save that answer before the index exists:
+~~~sql
+CREATE TABLE truth AS
+SELECT chunk_id FROM chunks
+ORDER BY embedding <=> '[…]' LIMIT 10;
+~~~
+(If the index already exists, ~SET enable_indexscan = off;~ forces the exact scan; turn it back ~on~ afterwards.)
+
+### Step 2: the index
+As in the indexing lesson: ~USING hnsw (embedding vector_cosine_ops)~.
+
+### Step 3: the knob
+~hnsw.ef_search~ is how many candidates the search keeps in hand while it walks the graph (default 40). Higher explores more: better recall, slower query. It is a session setting:
+~~~sql
+SET hnsw.ef_search = 10;
+~~~
+
+### Step 4: save what the index returns
+Run the same nearest-neighbour query at each setting and keep the answers, labelled with the setting:
+~~~sql
+CREATE TABLE approx (ef_search integer, chunk_id integer);
+
+SET hnsw.ef_search = 10;
+INSERT INTO approx
+SELECT 10, chunk_id FROM chunks
+ORDER BY embedding <=> '[…]' LIMIT 10;
+~~~
+Then the same with 100 in both places.
+
+### Step 5: compare
+Now it is ordinary SQL over two small tables. A LEFT JOIN keeps every result, and ~count(t.chunk_id)~ counts only the ones that matched the truth:
+~~~sql
+SELECT a.ef_search, count(t.chunk_id) / 10.0 AS recall
+FROM approx a
+LEFT JOIN truth t USING (chunk_id)
+GROUP BY a.ef_search;
+~~~
+Put that into ~recall_log~ with ~CREATE TABLE recall_log AS …~ or an INSERT.
+
+Saving the results first is also how real evaluations are run: the answers are logged, then scored. (In this in-browser PostgreSQL there is a second reason: joining straight onto the index query inside an INSERT or EXPLAIN can crash the server. If the console stops responding, press Reset database.)
+
+The chunks are random, so your numbers are your own. The checklist recomputes them from your tables.`,
+    hints: ["Start with ~CREATE TABLE truth AS SELECT chunk_id FROM chunks ORDER BY embedding <=> '…' LIMIT 10;~ using the probe vector from the starter, then ~CREATE INDEX ON chunks USING hnsw (embedding vector_cosine_ops);~", "~CREATE TABLE approx (ef_search integer, chunk_id integer); SET hnsw.ef_search = 10; INSERT INTO approx SELECT 10, chunk_id FROM chunks ORDER BY embedding <=> '…' LIMIT 10;~ and the same again with 100.", "~CREATE TABLE recall_log AS SELECT a.ef_search, count(t.chunk_id) / 10.0 AS recall FROM approx a LEFT JOIN truth t USING (chunk_id) GROUP BY a.ef_search;~"],
+    starter: `SELECT chunk_id, embedding <=> '${PROBE}' AS distance\nFROM chunks\nORDER BY embedding <=> '${PROBE}'\nLIMIT 10;`,
+    setup: () => [EXT, `CREATE TABLE chunks (chunk_id integer PRIMARY KEY, embedding vector(${DIMS}) NOT NULL)`,
+      `INSERT INTO chunks SELECT g, (SELECT array_agg(random()) FROM generate_series(1, ${DIMS}) WHERE g > 0)::vector FROM generate_series(1, 3000) AS g`, "ANALYZE chunks"],
+    checks: [
+      { label: "truth holds the exact 10 nearest chunks", pre: ["SET LOCAL enable_indexscan = off"], sql: `SELECT (SELECT count(*) FROM truth) || '/' || (SELECT count(*) FROM truth WHERE chunk_id IN (SELECT chunk_id FROM chunks ORDER BY embedding <=> '${PROBE}' LIMIT 10))`, is: "10/10" },
+      { label: "chunks.embedding has an HNSW index for cosine distance", plan: `SELECT chunk_id FROM chunks ORDER BY embedding <=> '${PROBE}' LIMIT 10`, uses: "Index Scan using \\S+ on chunks", avoids: "Seq Scan" },
+      { label: "approx holds 10 results for ef_search = 10 and 10 for ef_search = 100", sql: "SELECT count(DISTINCT chunk_id) FILTER (WHERE ef_search = 10) || '/' || count(DISTINCT chunk_id) FILTER (WHERE ef_search = 100) || '/' || count(*) FROM approx", is: "10/10/20" },
+      { label: "recall_log has the recall for both settings, matching approx and truth", sql: "SELECT count(*) FROM recall_log r WHERE r.ef_search IN (10, 100) AND round(r.recall, 1) = (SELECT round(count(t.chunk_id) / 10.0, 1) FROM approx a LEFT JOIN truth t USING (chunk_id) WHERE a.ef_search = r.ef_search)", is: 2 },
+    ],
+    solution: `CREATE TABLE truth AS SELECT chunk_id FROM chunks ORDER BY embedding <=> '${PROBE}' LIMIT 10; CREATE INDEX idx_chunks_hnsw ON chunks USING hnsw (embedding vector_cosine_ops); CREATE TABLE approx (ef_search integer, chunk_id integer); SET hnsw.ef_search = 10; INSERT INTO approx SELECT 10, chunk_id FROM chunks ORDER BY embedding <=> '${PROBE}' LIMIT 10; SET hnsw.ef_search = 100; INSERT INTO approx SELECT 100, chunk_id FROM chunks ORDER BY embedding <=> '${PROBE}' LIMIT 10; CREATE TABLE recall_log AS SELECT a.ef_search, count(t.chunk_id) / 10.0 AS recall FROM approx a LEFT JOIN truth t USING (chunk_id) GROUP BY a.ef_search;`,
+    debrief: `Recall@k is the share of the true k nearest neighbours that an approximate index returns. You measure it by saving the exact answer from a full scan and comparing the index's answer with it.
+
+Compare your two rows. With ~ef_search = 10~ the search gives up early and usually misses some of the true neighbours; at 100 it rarely does. The cost of the higher setting is time per query, which is invisible on 3,000 rows and decisive on 30 million.
+
+**One probe is an anecdote.** A real evaluation uses a few hundred representative queries and reports the average recall, alongside the latency at each setting. That curve, recall against latency, is how index settings are chosen.
+
+**The other knobs** are set when the index is built: ~m~ (links per node) and ~ef_construction~ (effort while building). Higher values give a better graph, a bigger index and a slower build: ~CREATE INDEX … USING hnsw (…) WITH (m = 24, ef_construction = 128)~.
+
+**Recall is not relevance.** It only says the index agrees with the exact search over the same embeddings. Whether those nearest neighbours answer the user's question depends on the embedding model, and is measured separately, with judged question and answer pairs.`,
+  },
 ];

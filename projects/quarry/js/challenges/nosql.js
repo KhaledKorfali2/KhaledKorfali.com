@@ -530,4 +530,139 @@ Everything from the MySQL course's Performance track applies unchanged: index th
 
 That's the working core of a document database: documents and collections, filters and operators, nested fields and arrays, atomic updates, the aggregation pipeline, ~$lookup~, and indexes, plus the judgement about when this model fits.`,
   },
+
+  {
+    id: "n-schema",
+    title: "Schema Validation",
+    level: 3, time: 15, slug: "rules_for_documents",
+    tags: ["$jsonSchema", "validator", "collMod"],
+    mode: "verify",
+    objective: 'Add a validator to the products collection. Every product written from now on must have: name (a non-empty string), category (one of "Tents", "Footwear", "Climbing", "Packs", "Apparel", "Cooking"), price (a number, 0 or more) and stock (a whole number, 0 or more). Other fields stay optional.',
+    lesson: `"Schemaless" means the database doesn't **require** a schema. It doesn't mean your data has none. The application still expects every product to have a name and a non-negative price, and the only thing enforcing that is every piece of code that ever writes a product getting it right.
+
+Run the starter: a product with a negative price and no name goes straight in. Delete it again with ~db.products.deleteOne({ _id: 900 })~.
+
+### Validators
+A collection can carry a **validator**: a description of what a document must look like, written in JSON Schema. The server checks every insert and update against it and rejects the ones that fail.
+
+~~~js
+db.runCommand({
+  collMod: "customers",
+  validator: { $jsonSchema: {
+    bsonType: "object",
+    required: ["email"],
+    properties: {
+      email: { bsonType: "string", pattern: "@" },
+      age:   { bsonType: "int", minimum: 0 }
+    }
+  } }
+})
+~~~
+~collMod~ changes an existing collection. For a new one, pass the same ~validator~ to ~db.createCollection("name", { validator: … })~.
+
+### The vocabulary
+| Keyword | Meaning |
+|---|---|
+| ~required: [ … ]~ | fields that must be present |
+| ~properties: { field: { … } }~ | rules for a field, applied only if it is present |
+| ~bsonType~ | "string", "int", "double", "number", "bool", "array", "object" |
+| ~minimum~, ~maximum~ | bounds for numbers |
+| ~enum: [ … ]~ | the only values allowed |
+| ~minLength~, ~pattern~ | for strings |
+| ~items: { … }~ | a rule for every element of an array |
+
+Two things to know:
+- A field listed only under ~properties~ is still **optional**. It must also be in ~required~ to be mandatory.
+- The shell stores ~49~ as an **int** and ~49.5~ as a **double**. A price declared ~bsonType: "double"~ would reject 49. Use ~"number"~ for anything that might be whole or fractional, and ~"int"~ where fractions are wrong.
+
+### What it leaves alone
+Fields you didn't mention are still allowed, so ~tags~ and ~discontinued~ keep working. And adding a validator does **not** check the documents already in the collection; it applies to writes from now on.
+
+~db.getCollectionInfos({ name: "products" })~ shows the validator a collection has.`,
+    hints: ['Start from ~db.runCommand({ collMod: "products", validator: { $jsonSchema: { bsonType: "object", required: [ … ], properties: { … } } } })~.', 'The properties: ~name: { bsonType: "string", minLength: 1 }~, ~category: { enum: ["Tents", "Footwear", "Climbing", "Packs", "Apparel", "Cooking"] }~, ~price: { bsonType: "number", minimum: 0 }~, ~stock: { bsonType: "int", minimum: 0 }~.', '~db.runCommand({ collMod: "products", validator: { $jsonSchema: { bsonType: "object", required: ["name", "category", "price", "stock"], properties: { name: { bsonType: "string", minLength: 1 }, category: { enum: ["Tents", "Footwear", "Climbing", "Packs", "Apparel", "Cooking"] }, price: { bsonType: "number", minimum: 0 }, stock: { bsonType: "int", minimum: 0 } } } } })~'],
+    starter: 'db.products.insertOne({ _id: 900, price: -5, stock: "plenty" })',
+    checks: [
+      { label: "A product with a negative price is rejected", rejects: 'db.products.insertOne({ _id: 901, name: "Camp Lantern", category: "Cooking", price: -5, stock: 12 })' },
+      { label: "A product with no name is rejected", rejects: 'db.products.insertMany([{ _id: 901, category: "Cooking", price: 29.5, stock: 12 }])' },
+      { label: "An empty name is rejected", rejects: 'db.products.insertOne({ _id: 901, name: "", category: "Cooking", price: 29.5, stock: 12 })' },
+      { label: "A category outside the list is rejected", rejects: 'db.products.insertOne({ _id: 901, name: "Camp Lantern", category: "Gadgets", price: 29.5, stock: 12 })' },
+      { label: "A missing category is rejected", rejects: 'db.products.insertOne({ _id: 901, name: "Camp Lantern", price: 29.5, stock: 12 })' },
+      { label: 'Stock given as text is rejected', rejects: 'db.products.insertOne({ _id: 901, name: "Camp Lantern", category: "Cooking", price: 29.5, stock: "plenty" })' },
+      { label: "Fractional stock (2.5) is rejected", rejects: 'db.products.insertOne({ _id: 901, name: "Camp Lantern", category: "Cooking", price: 29.5, stock: 2.5 })' },
+      { label: "Negative stock is rejected", rejects: 'db.products.insertOne({ _id: 901, name: "Camp Lantern", category: "Cooking", price: 29.5, stock: -1 })' },
+      { label: "A missing price is rejected", rejects: 'db.products.insertOne({ _id: 901, name: "Camp Lantern", category: "Cooking", stock: 3 })' },
+      { label: "Updates are checked too: setting a price to -1 is rejected", rejects: "db.products.updateOne({ _id: 1 }, { $set: { price: -1 } })" },
+      { label: "A valid product, with whole or fractional price and extra fields, is accepted", accepts: 'db.products.insertMany([{ _id: 901, name: "Camp Lantern", category: "Cooking", price: 29.5, stock: 12, discontinued: false, tags: ["cooking"] }, { _id: 902, name: "Tent Peg Set", category: "Tents", price: 9, stock: 0 }])' },
+    ],
+    solution: 'db.runCommand({ collMod: "products", validator: { $jsonSchema: { bsonType: "object", required: ["name", "category", "price", "stock"], properties: { name: { bsonType: "string", minLength: 1 }, category: { enum: ["Tents", "Footwear", "Climbing", "Packs", "Apparel", "Cooking"] }, price: { bsonType: "number", minimum: 0 }, stock: { bsonType: "int", minimum: 0 } } } } })',
+    debrief: `A validator is a JSON Schema attached to a collection; the server rejects inserts and updates that don't match it. ~required~ makes fields mandatory, ~properties~ constrains them, and unlisted fields stay free.
+
+It is the document-database version of NOT NULL, CHECK and column types, with one difference: you choose how much to enforce. Lock down the fields every reader depends on and leave the rest flexible.
+
+**Existing data.** The validator didn't touch documents already stored, including any bad one you inserted before adding it. Find those yourself with a query for the opposite, for example ~db.products.find({ price: { $lt: 0 } })~. In real MongoDB, ~validationLevel: "moderate"~ also lets existing invalid documents be updated without being fixed, and ~validationAction: "warn"~ logs failures without rejecting them, which is how a rule is introduced on a live system: warn, clean up, then enforce.
+
+**What it can't do.** There is still no foreign key: nothing stops an order pointing at a product that doesn't exist. And a rule that spans documents ("stock can't go below the quantity on open orders") stays in the application, or in a transaction.
+
+**Emulator note.** This console implements the common keywords listed above and reports failures as a short list; real MongoDB supports more of JSON Schema and returns a detailed ~errInfo~ document.`,
+  },
+
+  {
+    id: "n-tx",
+    title: "Multi-Document Transactions",
+    level: 4, time: 18, slug: "two_writes_one_outcome",
+    tags: ["transactions", "session", "atomicity"],
+    mode: "verify",
+    objective: 'Place an order atomically. In ONE transaction: insert an order with _id 9001 for customer_id 5, status "paid", with items containing { product_id: 3, quantity: 2 }; and take 2 off product 3\'s stock (it starts at 40). Commit it.',
+    lesson: `A write to **one document** is always atomic in MongoDB: an ~updateOne~ with three operators either applies all three or none. That is the main reason to embed related data in one document, as orders embed their items.
+
+Some changes span documents all the same. Placing an order inserts into ~orders~ **and** decrements stock in ~products~. If the first succeeds and the second doesn't, you have sold something without taking it off the shelf.
+
+### Transactions
+MongoDB has had multi-document transactions since version 4.0. They belong to a **session**:
+
+~~~js
+session = db.getMongo().startSession()
+session.startTransaction()
+
+session.getDatabase("shop").orders.insertOne({ … })
+session.getDatabase("shop").products.updateOne({ … }, { … })
+
+session.commitTransaction()
+~~~
+- Writes must go **through the session**. ~session.getDatabase("shop")~ is the same database, seen from inside the transaction.
+- ~session.commitTransaction()~ makes everything permanent at once.
+- ~session.abortTransaction()~ throws all of it away.
+
+### Isolation
+Until the commit, nobody else sees your changes. Try it: after a write inside the transaction, compare
+~~~js
+session.getDatabase("shop").products.findOne({ _id: 3 })
+db.products.findOne({ _id: 3 })
+~~~
+The first shows the new stock. The second is a plain ~db.~ read from outside the transaction and still shows the old value.
+
+### About this console
+This is a single-client emulator, so it models the outcome, not the concurrency: it keeps a copy of the data as it was when the transaction started, and puts it back on abort. A plain ~db.~ **write** while a transaction is open is refused with a message, where a real server would let it proceed and possibly make your transaction fail with a write conflict. ~session = …~ is the only assignment the console understands. Real transactions also need a replica set, which every hosted MongoDB is.
+
+~db.serverStatus().transactions~ shows how many have been started, committed and aborted.`,
+    hints: ["Three lines to begin: ~session = db.getMongo().startSession()~, then ~session.startTransaction()~.", 'The two writes: ~session.getDatabase("shop").orders.insertOne({ _id: 9001, customer_id: 5, order_date: "2025-07-01", status: "paid", items: [{ product_id: 3, quantity: 2 }] })~ and ~session.getDatabase("shop").products.updateOne({ _id: 3 }, { $inc: { stock: -2 } })~.', "Finish with ~session.commitTransaction()~. If something went wrong part-way, ~session.abortTransaction()~ and start again."],
+    starter: "db.products.findOne({ _id: 3 }, { name: 1, stock: 1 })\ndb.serverStatus().transactions",
+    setup: () => ["db.products.updateOne({ _id: 3 }, { $set: { stock: 40 } })"],
+    checks: [
+      { label: "A transaction was committed", js: "db.serverStatus().transactions.totalCommitted", min: 1 },
+      { label: "No transaction is still open", js: "db.serverStatus().transactions.currentOpen", is: 0 },
+      { label: "Order 9001 exists for customer 5, paid, with 2 of product 3", js: 'db.orders.countDocuments({ _id: 9001, customer_id: 5, status: "paid", items: { $elemMatch: { product_id: 3, quantity: 2 } } })', is: 1 },
+      { label: "Product 3's stock went from 40 to 38", js: "db.products.findOne({ _id: 3 }).stock", is: 38 },
+    ],
+    solution: 'session = db.getMongo().startSession()\nsession.startTransaction()\nsession.getDatabase("shop").orders.insertOne({ _id: 9001, customer_id: 5, order_date: "2025-07-01", status: "paid", items: [{ product_id: 3, quantity: 2 }] })\nsession.getDatabase("shop").products.updateOne({ _id: 3 }, { $inc: { stock: -2 } })\nsession.commitTransaction()',
+    debrief: `A single-document write is atomic by itself. When a change spans documents or collections, a transaction on a session makes the writes commit or abort together, and hides them from other clients until the commit.
+
+**Design first, transact second.** MongoDB's own advice is that needing transactions often is a sign the data should be modelled differently. If two things always change together, consider putting them in one document, where the atomicity is free. Stock and orders are a fair case for a transaction: they are read separately and belong in separate collections.
+
+**A guard in the filter** removes a whole class of bugs without any transaction: ~db.products.updateOne({ _id: 3, stock: { $gte: 2 } }, { $inc: { stock: -2 } })~ only matches if there is enough stock, and ~modifiedCount~ tells you whether it did.
+
+**Costs on a real cluster.** Transactions hold locks, have a time limit (60 seconds by default), can fail with a write conflict and need to be retried, and are slower across shards. In application code the driver's ~withTransaction()~ helper does the retrying for you.
+
+**The key-value course** shows the far end of this spectrum: Redis's MULTI/EXEC groups commands with no rollback at all.`,
+  },
 ];

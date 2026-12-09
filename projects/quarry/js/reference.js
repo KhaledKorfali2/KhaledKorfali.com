@@ -154,10 +154,13 @@ export const CONSOLES = `Each course runs on the most faithful engine that can r
 | Course | What runs | How real is it? |
 |---|---|---|
 | MySQL | SQLite (WebAssembly) behind a MySQL dialect layer | An emulation of MySQL's syntax, commands and errors on a real SQL engine. Differences are listed below. |
-| PostgreSQL | PGlite: PostgreSQL 17 compiled to WebAssembly | The real server. Single connection, so nothing about concurrency or replication can be shown. psql's backslash commands are re-implemented by the console. |
+| PostgreSQL | PGlite: PostgreSQL 17 compiled to WebAssembly | The real server. Single connection, so a second session waiting on a lock, and replication, can't be shown; the row-locks lesson checks that a lock was taken inside a transaction. psql's backslash commands are re-implemented by the console. |
+| Data Warehousing | The same PGlite server | Real PostgreSQL, which stores rows. The modelling is what a warehouse uses; column storage, the thing that makes warehouse engines fast, is described and not demonstrated. |
 | SQLite | sql.js: SQLite 3.49 compiled to WebAssembly | The real engine. The dot-commands (~.tables~, ~.schema~, ~.indexes~) are re-implemented by the console. |
-| pandas | Pyodide: CPython 3.14 with pandas 3.0 and numpy | The real interpreter and library. No file system or network, and no plotting. |
+| pandas | Pyodide: CPython 3.14 with pandas 3.0 and numpy | The real interpreter and library. Files live in a small in-memory folder that is recreated on reset. No network and no plotting. |
+| Application Code | The same Python, with its built-in ~sqlite3~ driver | Real Python and real SQLite (3.39, in memory). One connection in one process, so pools and round trips are counted, not timed. No ORM library is installed; the N+1 lesson uses plain queries and a query counter. |
 | NoSQL | A document store written for Quarry | An **emulator** of MongoDB's shell language, not MongoDB. It supports the commands the lessons use (see below); anything else reports an error. |
+| Key-Value & Caching | A key-value store written for Quarry | An **emulator** of Redis commands with ~redis-cli~ style replies, not Redis. It supports the commands listed below. Time only moves when you say so. |
 | Vector | PGlite with the pgvector extension | Real PostgreSQL and real pgvector, including HNSW indexes. The embeddings come from a hand-built 16-dimension toy model, not a neural network. |
 
 ### What the document-store emulator supports
@@ -166,7 +169,21 @@ export const CONSOLES = `Each course runs on the most faithful engine that can r
 - **Writes:** ~insertOne~, ~insertMany~, ~updateOne~, ~updateMany~ (~$set $unset $inc $mul $push $addToSet $pull~, ~upsert~), ~deleteOne~, ~deleteMany~.
 - **Aggregation:** ~$match $group $sort $limit $skip $project $addFields $unwind $lookup $count~ with the common expression operators.
 - **Indexes:** ~createIndex~ (including ~unique~), ~getIndexes~, ~dropIndex~. ~explain()~ reports a simplified plan.
-- Dates are ISO strings; there are no ObjectId or date types, no transactions, and no replication or sharding.
+- **Validation:** ~db.createCollection(name, { validator })~ and ~db.runCommand({ collMod, validator })~ with ~$jsonSchema~: ~bsonType~, ~required~, ~properties~, ~enum~, ~minimum~ / ~maximum~, ~minLength~ / ~maxLength~ / ~pattern~, ~items~, ~minItems~ / ~maxItems~, ~additionalProperties: false~. Failures are reported as a short list, not MongoDB's ~errInfo~ document.
+- **Transactions:** ~session = db.getMongo().startSession()~, then ~session.startTransaction()~, ~session.getDatabase("shop")…~, ~session.commitTransaction()~ / ~abortTransaction()~. This is one client: the emulator keeps a copy of the data from when the transaction began, shows that copy to plain ~db.~ reads, and restores it on abort. A plain ~db.~ write while a transaction is open is refused, where a real server would allow it and might report a write conflict. ~session~ is the only variable the console understands.
+- Dates are ISO strings; there are no ObjectId or date types, and no replication or sharding.
+
+### What the key-value emulator supports
+- **Strings and keys:** ~SET~ (with ~EX PX NX XX KEEPTTL~), ~GET~, ~GETDEL~, ~SETNX~, ~SETEX~, ~MSET~, ~MGET~, ~INCR~, ~DECR~, ~INCRBY~, ~DECRBY~, ~APPEND~, ~STRLEN~, ~DEL~, ~EXISTS~, ~TYPE~, ~KEYS~, ~SCAN~, ~RENAME~, ~DBSIZE~, ~FLUSHDB~.
+- **Expiry:** ~EXPIRE~, ~PEXPIRE~, ~TTL~, ~PTTL~, ~PERSIST~.
+- **Hashes, lists, sets:** ~HSET HSETNX HGET HMGET HGETALL HKEYS HVALS HLEN HEXISTS HDEL HINCRBY~, ~LPUSH RPUSH LPOP RPOP LLEN LRANGE LINDEX LTRIM~, ~SADD SREM SMEMBERS SISMEMBER SCARD SINTER SUNION SDIFF~.
+- **Sorted sets:** ~ZADD~ (~NX XX CH~), ~ZINCRBY~, ~ZSCORE~, ~ZCARD~, ~ZREM~, ~ZRANK~, ~ZREVRANK~, ~ZCOUNT~, ~ZRANGE~ (by index or ~BYSCORE~, with ~REV~ and ~WITHSCORES~), ~ZREVRANGE~, ~ZRANGEBYSCORE~.
+- ~MULTI~ / ~EXEC~ / ~DISCARD~. ~SCAN~ returns everything in one pass, since the data is small. Set members are returned sorted, where Redis returns them in no particular order.
+- **Three lesson-only commands that are not Redis:** ~TICK seconds~ moves the console's clock so you can watch keys expire; ~DB.GET table id~ and ~DB.SET table id column value~ stand in for the SQL database an application would have behind its cache.
+- Not included: pub/sub, streams, Lua scripts, persistence, replication and clustering.
+
+### PostgreSQL in the browser: one known crash
+In the vector course, joining directly onto an HNSW index scan inside an ~INSERT~ or an ~EXPLAIN~ can crash the WebAssembly build of the server (the error is *memory access out of bounds*). The recall lesson avoids it by saving the index's results in a table first. If a console stops responding, **Reset database** starts a fresh server.
 
 ### The toy embedding model
 ~embed('text')~ in the vector course maps a few hundred outdoor-gear words onto 16 concept dimensions (shelter, feet, warmth, waterproofing and so on) and normalises the result. It makes similar product descriptions land close together, which is all the lessons need. Words it doesn't know carry almost no meaning to it, so don't expect it to understand general English.`;

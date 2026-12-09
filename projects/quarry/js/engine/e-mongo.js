@@ -103,7 +103,7 @@ function commands(src) {
     if (c === "/" && text[i + 1] === "/") { while (i < text.length && text[i] !== "\n") i++; i--; continue; }
     if ("([{".includes(c)) depth++;
     if (")]}".includes(c)) depth--;
-    if (depth === 0 && (c === ";" || (c === "\n" && /^\s*(db\b|show\b)/.test(text.slice(i + 1))))) { if (cur.trim()) out.push(cur.trim()); cur = ""; continue; }
+    if (depth === 0 && (c === ";" || (c === "\n" && /^\s*(db\b|show\b|session\b|(const|let|var)\s)/.test(text.slice(i + 1))))) { if (cur.trim()) out.push(cur.trim()); cur = ""; continue; }
     cur += c;
   }
   if (cur.trim()) out.push(cur.trim());
@@ -305,9 +305,49 @@ function applyUpdate(doc, upd) {
 }
 
 /* ── the database ────────────────────────────────────────────────── */
+/* ── $jsonSchema (the subset the validation lesson uses) ──────────── */
+const bsonTypeOf = (v) => (v === null || v === undefined ? "null" : typeof v === "boolean" ? "bool" : typeof v === "string" ? "string" : Array.isArray(v) ? "array" : typeof v === "object" ? "object" : Number.isInteger(v) ? "int" : "double");
+function schemaErrors(v, s, path = "") {
+  const out = [], at = path || "the document";
+  if (!isObj(s)) return out;
+  if (s.bsonType !== undefined) {
+    const want = [].concat(s.bsonType), got = bsonTypeOf(v);
+    // mongosh stores a whole number such as 49 as an int and 49.5 as a double; "number" accepts both.
+    const ok = want.some((t) => t === got || (t === "number" && (got === "int" || got === "double")) || ((t === "long" || t === "decimal") && got === "int") || (t === "date" && got === "string" && /^\d{4}-\d\d-\d\d/.test(v)));
+    if (!ok) { out.push(`${at}: expected bsonType ${want.join(" or ")}, found ${got}`); return out; }
+  }
+  if (s.enum && !s.enum.some((e) => eq(e, v))) out.push(`${at}: ${show(v)} is not one of the allowed values`);
+  if (typeof v === "number") {
+    if (s.minimum !== undefined && v < s.minimum) out.push(`${at}: ${v} is less than the minimum ${s.minimum}`);
+    if (s.maximum !== undefined && v > s.maximum) out.push(`${at}: ${v} is more than the maximum ${s.maximum}`);
+  }
+  if (typeof v === "string") {
+    if (s.minLength !== undefined && v.length < s.minLength) out.push(`${at}: shorter than minLength ${s.minLength}`);
+    if (s.maxLength !== undefined && v.length > s.maxLength) out.push(`${at}: longer than maxLength ${s.maxLength}`);
+    if (s.pattern !== undefined && !new RegExp(s.pattern).test(v)) out.push(`${at}: does not match the pattern ${s.pattern}`);
+  }
+  if (Array.isArray(v)) {
+    if (s.minItems !== undefined && v.length < s.minItems) out.push(`${at}: fewer than ${s.minItems} items`);
+    if (s.maxItems !== undefined && v.length > s.maxItems) out.push(`${at}: more than ${s.maxItems} items`);
+    if (s.items) v.forEach((e, i) => out.push(...schemaErrors(e, s.items, `${path}[${i}]`)));
+  }
+  if (isObj(v)) {
+    for (const f of s.required || []) if (!(f in v)) out.push(`${path ? `${path}.` : ""}${f}: required field is missing`);
+    for (const [f, sub] of Object.entries(s.properties || {})) if (f in v) out.push(...schemaErrors(v[f], sub, path ? `${path}.${f}` : f));
+    if (s.additionalProperties === false) for (const f of Object.keys(v)) if (!(f in (s.properties || {})) && f !== "_id") out.push(`${path ? `${path}.` : ""}${f}: field is not allowed (additionalProperties: false)`);
+  }
+  return out;
+}
+
 function makeDb(collections) {
-  const db = new Map(Object.entries(collections).map(([k, v]) => [k, v.map(clone)]));
-  const indexes = new Map();
+  let db = new Map(Object.entries(collections).map(([k, v]) => [k, v.map(clone)]));
+  let indexes = new Map();
+  const validators = new Map();   // collection → $jsonSchema
+  const txStats = { totalStarted: 0, totalCommitted: 0, totalAborted: 0 };
+  let hasSession = false, tx = null;   // tx: { outside } = what every other client still sees
+  const cloneState = () => ({ db: new Map([...db].map(([k, v]) => [k, v.map(clone)])), indexes: new Map([...indexes].map(([k, v]) => [k, v.map((x) => ({ ...x }))])) });
+  const validate = (name, doc) => { const s = validators.get(name); if (!s) return; const errs = schemaErrors(doc, s); if (errs.length) throw new Error(`MongoServerError: Document failed validation\n  ${errs.slice(0, 6).join("\n  ")}`); };
+  const setValidator = (name, v) => { if (v === undefined) return; if (!isObj(v) || (Object.keys(v).length && !isObj(v.$jsonSchema))) throw new Error("MongoServerError: this emulator supports validators of the form { $jsonSchema: { … } }"); if (Object.keys(v).length) validators.set(name, v.$jsonSchema); else validators.delete(name); };
   let oid = 0x65f1a2b3;
   const idx = (name) => { if (!indexes.has(name)) indexes.set(name, [{ name: "_id_", key: { _id: 1 }, unique: true }]); return indexes.get(name); };
   const coll = (name) => { if (!db.has(name)) db.set(name, []); return db.get(name); };
@@ -316,6 +356,7 @@ function makeDb(collections) {
     if (!isObj(doc)) throw new Error("MongoInvalidArgumentError: a document must be an object: { field: value }");
     const d = clone(doc);
     if (!("_id" in d)) d._id = `ObjectId("${(oid++).toString(16)}${"a1b2c3d4e5f60718".slice(0, 16)}")`;
+    validate(name, d);
     dupe(name, d, null);
     coll(name).push(d);
     return d._id;
@@ -355,12 +396,52 @@ function makeDb(collections) {
   function update(name, f, u, o = {}, many) {
     const hits = coll(name).filter((d) => matches(d, f)).slice(0, many ? undefined : 1);
     let modified = 0;
-    for (const d of hits) { const copy = clone(d); if (applyUpdate(copy, u)) { dupe(name, copy, d); Object.keys(d).forEach((k) => delete d[k]); Object.assign(d, copy); modified++; } }
+    for (const d of hits) { const copy = clone(d); if (applyUpdate(copy, u)) { validate(name, copy); dupe(name, copy, d); Object.keys(d).forEach((k) => delete d[k]); Object.assign(d, copy); modified++; } }
     if (!hits.length && o && o.upsert) { const d = {}; for (const [k, v] of Object.entries(f || {})) if (!k.startsWith("$") && !isOps(v) && !(v instanceof RegExp)) setPath(d, k, clone(v)); applyUpdate(d, u); return { acknowledged: true, matchedCount: 0, modifiedCount: 0, upsertedCount: 1, upsertedId: insert(name, d) }; }
     return { acknowledged: true, matchedCount: hits.length, modifiedCount: modified, upsertedCount: 0 };
   }
-  /** Evaluate one command → a plain value, or { __cursor, docs() }. */
+  const WRITES = /^(insertOne|insertMany|updateOne|updateMany|deleteOne|deleteMany|drop|createIndex|dropIndex)$/;
+  /**
+   * Evaluate one command → a plain value, or { __cursor, docs() }. Sessions and
+   * transactions are emulated for one client: startTransaction keeps a copy of
+   * the data as everyone else sees it; commands sent through the session work
+   * on the live copy; commit keeps it and abort puts the outside copy back.
+   */
   function evaluate(src) {
+    const text = src.trim().replace(/;\s*$/, "");
+    if (/^(?:(?:const|let|var)\s+)?session\s*=\s*db\s*\.\s*getMongo\s*\(\s*\)\s*\.\s*startSession\s*\(\s*\)$/.test(text)) { hasSession = true; return { id: "session-1", note: "emulated client session" }; }
+    if (/^(const|let|var)\s|^\w+\s*=/.test(text)) throw new Error("SyntaxError: this console has no variables, except: session = db.getMongo().startSession()");
+    if (/^session\b/.test(text)) {
+      if (!hasSession) throw new Error("ReferenceError: session is not defined. Start one with: session = db.getMongo().startSession()");
+      const m = text.match(/^session\s*\.\s*(\w+)\s*\(\s*\)$/);
+      if (m && m[1] === "startTransaction") { if (tx) throw new Error("MongoTransactionError: Transaction already in progress"); tx = { outside: cloneState() }; txStats.totalStarted++; return { ok: 1 }; }
+      if (m && (m[1] === "commitTransaction" || m[1] === "abortTransaction")) {
+        if (!tx) throw new Error("MongoTransactionError: No transaction started");
+        if (m[1] === "abortTransaction") { ({ db, indexes } = tx.outside); txStats.totalAborted++; } else txStats.totalCommitted++;
+        tx = null; return { ok: 1 };
+      }
+      if (m && m[1] === "endSession") { if (tx) { ({ db, indexes } = tx.outside); txStats.totalAborted++; tx = null; } hasSession = false; return { ok: 1 }; }
+      const viaDb = text.match(/^session\s*\.\s*getDatabase\s*\(\s*["'](\w+)["']\s*\)\s*([\s\S]*)$/);
+      if (!viaDb) throw new Error("TypeError: this emulator's session supports startTransaction(), commitTransaction(), abortTransaction(), endSession() and getDatabase(\"shop\")");
+      if (viaDb[1] !== "shop") throw new Error(`MongoServerError: this console only has the "shop" database`);
+      return run1(`db${viaDb[2]}`);
+    }
+    if (!tx) return run1(src);
+    // A plain db.… command while a transaction is open comes from "outside" it: it sees the data as it was.
+    const ast = parse(src), call = ast.chain && ast.chain[1];
+    if ((call && WRITES.test(call.name)) || (ast.chain && ast.chain[0] && /^(createCollection|runCommand)$/.test(ast.chain[0].name))) throw new Error('MongoServerError: a transaction is open. Send its writes through the session: session.getDatabase("shop").collection.method(…), then session.commitTransaction(). (This emulator has a single client, so a write from outside the transaction is refused.)');
+    const mine = { db, indexes };
+    ({ db, indexes } = tx.outside);
+    try { const v = run1(src); if (v && v.__cursor) { const docs = v.docs(); return { __cursor: true, docs: () => docs }; } return v; }
+    finally { ({ db, indexes } = mine); }
+  }
+  /** Run a command, report whether it was accepted, and put everything back. For checks. */
+  function dryRun(src) {
+    const saved = cloneState();
+    try { run1(src); return { ok: true }; } catch (e) { return { ok: false, message: String(e.message || e) }; }
+    finally { ({ db, indexes } = saved); }
+  }
+  function run1(src) {
     const ast = parse(src);
     if (ast.show !== undefined) { if (/^(collections|tables)$/.test(ast.show)) return [...db.keys()].sort(); if (/^dbs|databases$/.test(ast.show)) return ["admin", "shop"]; throw new Error(`MongoshInvalidInputError: '${ast.show}' is not a valid argument for "show"`); }
     const [first, ...rest] = ast.chain;
@@ -368,7 +449,15 @@ function makeDb(collections) {
     let v;
     if (first.args) {
       if (first.name === "getCollectionNames") v = [...db.keys()].sort();
-      else if (first.name === "createCollection") { coll(first.args[0]); v = { ok: 1 }; }
+      else if (first.name === "createCollection") { if (typeof first.args[0] !== "string") throw new Error("MongoInvalidArgumentError: createCollection() takes a name"); coll(first.args[0]); setValidator(first.args[0], (first.args[1] || {}).validator); v = { ok: 1 }; }
+      else if (first.name === "runCommand") {
+        const cmd = first.args[0];
+        if (!isObj(cmd) || typeof cmd.collMod !== "string") throw new Error("MongoServerError: this emulator's runCommand supports only { collMod: \"collection\", validator: { $jsonSchema: … } }");
+        if (!db.has(cmd.collMod)) throw new Error(`MongoServerError: ns does not exist: shop.${cmd.collMod}`);
+        setValidator(cmd.collMod, cmd.validator); v = { ok: 1 };
+      }
+      else if (first.name === "getCollectionInfos") v = [...db.keys()].sort().filter((n) => !first.args[0] || first.args[0].name === undefined || first.args[0].name === n).map((n) => ({ name: n, type: "collection", options: validators.has(n) ? { validator: { $jsonSchema: clone(validators.get(n)) }, validationLevel: "strict", validationAction: "error" } : {} }));
+      else if (first.name === "serverStatus") v = { transactions: { currentOpen: tx ? 1 : 0, ...txStats } };
       else if (first.name === "getName") v = "shop";
       else throw new Error(`TypeError: db.${first.name} is not a function`);
     } else {
@@ -383,7 +472,7 @@ function makeDb(collections) {
     }
     return v;
   }
-  return { db, evaluate, snapshot: () => Object.fromEntries([...db.entries()].map(([k, v]) => [k, v.map(clone)])), indexNames: (n) => idx(n).map((x) => x.name) };
+  return { get db() { return db; }, evaluate, dryRun, snapshot: () => Object.fromEntries([...db.entries()].map(([k, v]) => [k, v.map(clone)])), indexNames: (n) => idx(n).map((x) => x.name) };
 }
 
 /* ── shop data as documents ──────────────────────────────────────── */
@@ -455,7 +544,16 @@ export async function open({ seed, challenge: c, ctx }) {
     compare: (mine, exp, ordered) => compareDocs(mine.docs, exp.docs, ordered),
     shape: (exp) => `${exp.docs.length} document${exp.docs.length === 1 ? "" : "s"}`,
     resolve: (checks) => checks.map((k) => ("expect" in k ? { ...k, is: value(makeDb(pristine), k.expect) } : k)),
-    check(k) { try { return canon(value(session, k.js)) === canon(k.is); } catch { return false; } },
+    /** Forms: { js, is } (or expect), { js, min }, { rejects: command }, { accepts: command }. The last two try the command and undo it. */
+    check(k) {
+      try {
+        if (k.rejects) { const r = session.dryRun(k.rejects); return !r.ok && /failed validation/.test(r.message); }
+        if (k.accepts) return session.dryRun(k.accepts).ok;
+        const v = value(session, k.js);
+        if ("min" in k) return typeof v === "number" && v >= k.min;
+        return canon(v) === canon(k.is);
+      } catch { return false; }
+    },
     close() {},
   };
 }

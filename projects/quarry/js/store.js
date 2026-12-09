@@ -6,7 +6,7 @@ const newSeed = () => {
   crypto.getRandomValues(b);
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 };
-const blank = () => ({ seed: newSeed(), solved: {}, hints: {}, attempts: {}, last: null });
+const blank = () => ({ seed: newSeed(), solved: {}, hints: {}, attempts: {}, last: null, blankEditor: false });
 
 let state = load();
 const listeners = new Set();
@@ -23,6 +23,7 @@ function load() {
     s.seed = raw.seed;
     for (const k of ["solved", "hints", "attempts"]) if (raw[k] && typeof raw[k] === "object") s[k] = raw[k];
     if (typeof raw.last === "string") s.last = raw.last;
+    s.blankEditor = raw.blankEditor === true;
     return s;
   } catch { return blank(); }
 }
@@ -47,5 +48,9 @@ export function useHint(id) { state.hints[id] = (state.hints[id] || 0) + 1; save
 export function addAttempt(id) { state.attempts[id] = (state.attempts[id] || 0) + 1; save(); }
 export function visit(id) { if (state.last !== id) { state.last = id; save(); } }
 
-/** Wipe progress. A new seed means new flags everywhere. */
-export function reset() { state = blank(); save(); }
+/** "Blank editor" mode: lessons open with an empty editor, so every query is typed from scratch. */
+export const blankEditor = () => state.blankEditor === true;
+export function setBlankEditor(on) { state.blankEditor = !!on; save(); }
+
+/** Wipe progress. A new seed means new flags everywhere. The blank-editor choice is a preference, so it stays. */
+export function reset() { const keep = state.blankEditor; state = blank(); state.blankEditor = keep; save(); }
