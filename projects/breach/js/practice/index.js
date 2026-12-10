@@ -15,6 +15,8 @@ import crypto from "./crypto.js";
 import wire from "./wire.js";
 import parse from "./parse.js";
 import db from "./db.js";
+import memory from "./memory.js";
+import asm from "./asm.js";
 
 const order = new Map(ALL.map((c, i) => [c.id, i]));
 
@@ -30,7 +32,7 @@ function build(p) {
   };
 }
 
-export const PRACTICE = [...crypto, ...wire, ...parse, ...db].map(build).sort((a, b) => order.get(a.after) - order.get(b.after));
+export const PRACTICE = [...crypto, ...wire, ...parse, ...db, ...memory, ...asm].map(build).sort((a, b) => order.get(a.after) - order.get(b.after));
 const ids = new Set();
 for (const p of PRACTICE) { if (!/^x-/.test(p.id) || ids.has(p.id) || byId(p.id)) throw new Error(`practice id "${p.id}" must be unique and start with x-`); ids.add(p.id); }
 

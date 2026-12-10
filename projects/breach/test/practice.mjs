@@ -33,6 +33,6 @@ for (const p of PRACTICE) {
   }
   if (answers.size < 2) fail(p.id, "the answer is the same for every seed");
 }
-const uncovered = ["crypto", "pkt", "parse", "db"].flatMap((t) => ALL.filter((c) => c.track === t && !practiceFor(c.id).length).map((c) => c.id));
+const uncovered = ["crypto", "pkt", "parse", "db", "mem", "asm"].flatMap((t) => ALL.filter((c) => c.track === t && !practiceFor(c.id).length).map((c) => c.id));
 console.log(`${PRACTICE.length} problems, ${runs} runs, ${bad} failures${uncovered.length ? `; lessons without practice in the covered tracks: ${uncovered.join(", ")}` : ""}`);
 process.exit(bad ? 1 : 0);

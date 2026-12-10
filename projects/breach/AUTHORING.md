@@ -114,7 +114,7 @@ as a summary that stands on its own.
   solve(env, ctx) { … } }      // reference solver that reads only the target
 ```
 
-- Add the problem to the file for its track (`crypto.js`, `wire.js`, `parse.js`, `db.js`); a new file must be imported in `practice/index.js` and preloaded in `index.html`.
+- Add the problem to the file for its track (`crypto.js`, `wire.js`, `parse.js`, `db.js`, `memory.js`, `asm.js`); a new file must be imported in `practice/index.js` and preloaded in `index.html`.
 - The ground rules are unchanged: read, identify, prevent. No working exploit, nothing injectable, flags from `ctx.flag`.
 - Ids starting `x-` are kept out of the "N / M flags" score and out of Review; `store.practiceCount()` counts them.
 - Decoy flags in a target should use the problem's own slug (`BREACH{practice_<id with underscores>_<hex>}`) so they look real.
