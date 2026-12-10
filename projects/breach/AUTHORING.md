@@ -77,7 +77,7 @@ Look at an existing challenge with the same `workspace.type` to see what
 
 ## Testing
 
-There is no automated suite for Breach, so play each new challenge through:
+The lessons have no automated suite (practice problems do, see below), so play each new challenge through:
 
 ```bash
 python3 -m http.server 8000
@@ -98,3 +98,26 @@ When a challenge is solved, `remember()` at the bottom of `js/main.js` sends a
 flashcard to the site's Review page: the title as the question and the start
 of the `debrief` as the answer. So write the first paragraph of each debrief
 as a summary that stands on its own.
+
+## Practice problems
+
+`js/practice/` holds extra problems that open once a lesson is solved (`#/practice`, `#/p/<id>`). Each is a challenge with a new target and no walkthrough:
+
+```js
+{ id: "x-crypto-b64-cookie",   // must start with x-
+  after: "crypto-base64",      // the lesson that unlocks it; track, certs and level come from it
+  title, objective, workspace: { type: "files" },
+  setup(ctx) { … },            // same as a lesson; may be async
+  check(input, ctx, env) { … },// optional, with answerLabel / answerPlaceholder
+  hints: ["…"],                // nudges; a pointer back to the lesson is added in front
+  explain: `…`,                // shown once solved: the method, then a "Defender's point"
+  solve(env, ctx) { … } }      // reference solver that reads only the target
+```
+
+- Add the problem to the file for its track (`crypto.js`, `wire.js`, `parse.js`, `db.js`); a new file must be imported in `practice/index.js` and preloaded in `index.html`.
+- The ground rules are unchanged: read, identify, prevent. No working exploit, nothing injectable, flags from `ctx.flag`.
+- Ids starting `x-` are kept out of the "N / M flags" score and out of Review; `store.practiceCount()` counts them.
+- Decoy flags in a target should use the problem's own slug (`BREACH{practice_<id with underscores>_<hex>}`) so they look real.
+- A check that accepts a letter must compare the whole answer, not strip to the allowed letters ("definitely wrong" contains a d).
+
+Test with `node test/practice.mjs`: every problem is set up on four seeds, its `solve` must produce an answer the check accepts, junk must be rejected, and the answer must vary by seed. `test/e2e.js` (instructions at its top) solves them all through the real page in headless Chrome and exercises the Practice page.

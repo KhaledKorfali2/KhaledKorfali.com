@@ -14,7 +14,7 @@ function checksum(bytes) {
   return ~sum & 0xffff;
 }
 /** A real Ethernet + IPv4 + TCP frame (no options), with valid checksums. */
-function tcpFrame({ smac, dmac, src, dst, sport, dport, seq = 1, ack = 0, flags = 0x18, ttl = 64, payload = "" }) {
+export function tcpFrame({ smac, dmac, src, dst, sport, dport, seq = 1, ack = 0, flags = 0x18, ttl = 64, payload = "" }) {
   const data = [...payload].map((c) => c.charCodeAt(0) & 255);
   const tcp = [...be16(sport), ...be16(dport), ...be32(seq), ...be32(ack), 0x50, flags, 0xfa, 0xf0, 0, 0, 0, 0];
   const pseudo = [...ipBytes(src), ...ipBytes(dst), 0, 6, ...be16(tcp.length + data.length)];
@@ -25,7 +25,7 @@ function tcpFrame({ smac, dmac, src, dst, sport, dport, seq = 1, ack = 0, flags 
   ip[10] = isum >> 8; ip[11] = isum & 255;
   return new Uint8Array([...macBytes(dmac), ...macBytes(smac), 0x08, 0x00, ...ip, ...tcp, ...data]);
 }
-const mac = (ctx, oui = "52:54:00") => `${oui}:${ctx.hex(2)}:${ctx.hex(2)}:${ctx.hex(2)}`;
+export const mac = (ctx, oui = "52:54:00") => `${oui}:${ctx.hex(2)}:${ctx.hex(2)}:${ctx.hex(2)}`;
 const two = (n) => String(n).padStart(2, "0");
 
 const HEADER_MAP = `### Where things are in a TCP/IPv4 frame

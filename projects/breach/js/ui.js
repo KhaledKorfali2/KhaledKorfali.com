@@ -47,6 +47,7 @@ export function icon(d, size = 16) {
 export const ICONS = {
   check: "M5 12.5l4.5 4.5L19 7.5",
   lock: ["M6 11h12v9H6z", "M8.5 11V8a3.5 3.5 0 017 0v3"],
+  edit: ["M4 20h4L19 9l-4-4L4 16z", "M13.5 6.5l4 4"],
   flag: ["M5 21V4", "M5 4h11l-2 4 2 4H5"],
   bulb: ["M9 18h6", "M10 21h4", "M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z"],
   back: "M15 5l-7 7 7 7",

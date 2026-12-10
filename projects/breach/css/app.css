@@ -256,3 +256,61 @@ a.node:hover { border-color: var(--line-2); background: var(--panel-3); text-dec
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; } }
 
 .engine-stage { height: 100%; min-height: 0; overflow: hidden; }
+
+/* ── practice ── */
+.practice-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 18px; color: var(--text-2); font-size: 14.5px; }
+.practice-stats b { color: var(--text); font: 600 18px var(--mono); margin-right: 4px; }
+.practice-stats .btn { margin-left: auto; }
+.practice-note { margin-left: auto; color: var(--text-3); font-size: 13.5px; }
+.pnav { position: sticky; top: var(--top); z-index: 5; background: var(--bg); padding: 10px 0 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.ptabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.ptab { flex: 0 0 auto; display: grid; grid-template-columns: auto auto; gap: 4px 10px; align-items: baseline; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); font: inherit; font-size: 13px; cursor: pointer; text-align: left; }
+.ptab:hover { border-color: var(--line-2); color: var(--text); }
+.ptab[aria-selected="true"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--text); }
+.ptab-name { font-weight: 600; white-space: nowrap; }
+.ptab-count { font-size: 12px; color: var(--text-3); justify-self: end; }
+.ptab .pbar { grid-column: 1 / 3; width: 100%; }
+.pbar { display: flex; height: 4px; min-width: 60px; border-radius: 2px; background: var(--line-2); overflow: hidden; }
+.pbar i { display: block; flex: none; height: 100%; }
+.pbar-done { background: var(--accent); }
+.pbar-todo { background: var(--amber); opacity: .7; }
+.ptools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+.pfilters { display: flex; gap: 4px; flex-wrap: wrap; }
+.pfilter { display: inline-flex; gap: 7px; align-items: center; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--text-2); font: inherit; font-size: 13px; cursor: pointer; }
+.pfilter span { font-size: 11.5px; color: var(--text-3); }
+.pfilter:hover { color: var(--text); border-color: var(--line-2); }
+.pfilter[aria-pressed="true"] { background: var(--panel-3); color: var(--text); border-color: var(--line-2); }
+.psearch { margin-left: auto; flex: 0 1 260px; min-width: 160px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 13.5px; }
+.psearch:focus { outline: none; border-color: var(--accent); }
+.pcourse { display: flex; align-items: center; gap: 8px; font-size: 17px; margin: 26px 0 10px; }
+.pcourse .ico { color: var(--accent); }
+.ptrack { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); margin-bottom: 10px; }
+.ptrack > summary { display: grid; grid-template-columns: minmax(0, 1fr) 120px auto auto; gap: 14px; align-items: center; padding: 14px 18px; cursor: pointer; list-style: none; border-radius: var(--r-lg); }
+.ptrack > summary::-webkit-details-marker { display: none; }
+.ptrack > summary:hover { background: var(--panel-2); }
+.ptrack-title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16.5px; min-width: 0; }
+.ptrack-title .ico { color: var(--accent); flex: none; }
+.ptrack > summary .track-count { padding-top: 0; }
+.ptrack-caret { color: var(--text-3); display: grid; transition: transform .15s; }
+.ptrack[open] .ptrack-caret { transform: rotate(90deg); }
+.ptrack[open] > summary { border-bottom: 1px solid var(--line); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.plesson { padding: 14px 18px 4px; }
+.plesson:last-child { padding-bottom: 16px; }
+.plesson-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+.plesson-head a { color: var(--text-2); font-weight: 600; }
+.plesson-head a:hover { color: var(--accent); }
+.plesson-note { color: var(--text-3); font-size: 12px; }
+.pnode .node-meta { justify-content: space-between; }
+.pempty { color: var(--text-2); padding: 30px 0; text-align: center; }
+.practice-nudge { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px 14px; border: 1px solid var(--accent-line); border-radius: var(--r); background: var(--accent-soft); color: var(--text); }
+.practice-nudge:hover { text-decoration: none; border-color: var(--accent); }
+.practice-nudge > span { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.practice-nudge span span { color: var(--text-2); font-size: 13.5px; }
+@media (max-width: 640px) {
+  .practice-stats .btn, .practice-note { margin-left: 0; width: 100%; justify-content: center; }
+  .ptrack > summary { grid-template-columns: minmax(0, 1fr) auto auto; padding: 12px 14px; }
+  .ptrack > summary .pbar { display: none; }
+  .plesson { padding: 12px 14px 2px; }
+  .psearch { margin-left: 0; flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .ptrack-caret { transition: none; } }
