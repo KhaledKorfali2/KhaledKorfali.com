@@ -137,7 +137,7 @@ summary that stands on its own.
 
 ## Practice problems
 
-Homework lives in `js/practice/` (`mysql.js` and `mysql2.js` for the MySQL course, `others.js` and `others2.js` for the rest; `index.js` fills in the rest of each problem). A problem opens when the lesson named in `after` is solved, has no starter, and earns its own flag. Practice flags are counted on the Practice page, not in the "N / M flags" score.
+Homework lives in `js/practice/` (`mysql.js` and `mysql2.js` for the MySQL course, `others.js`, `others2.js` and `others3.js` for the rest; `index.js` fills in the rest of each problem). A problem opens when the lesson named in `after` is solved, has no starter, and earns its own flag. Practice flags are counted on the Practice page, not in the "N / M flags" score.
 
 ```js
 { id: "x-join-labels",          // must start with x- and be unique

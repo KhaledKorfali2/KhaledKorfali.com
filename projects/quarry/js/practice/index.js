@@ -13,6 +13,7 @@ import mysql from "./mysql.js";
 import others from "./others.js";
 import mysql2 from "./mysql2.js";
 import others2 from "./others2.js";
+import others3 from "./others3.js";
 
 const FENCE = { mysql: "sql", sqlite: "sql", postgres: "sql", pandas: "python", mongo: "js", redis: "" };
 const order = new Map(ALL.map((c, i) => [c.id, i]));
@@ -36,7 +37,7 @@ function build(p) {
   };
 }
 
-export const PRACTICE = [...mysql, ...mysql2, ...others, ...others2].map(build).sort((a, b) => order.get(a.after) - order.get(b.after));
+export const PRACTICE = [...mysql, ...mysql2, ...others, ...others2, ...others3].map(build).sort((a, b) => order.get(a.after) - order.get(b.after));
 const ids = new Set();
 for (const p of PRACTICE) { if (!/^x-/.test(p.id) || ids.has(p.id) || byId(p.id)) throw new Error(`practice id "${p.id}" must be unique and start with x-`); ids.add(p.id); }
 
