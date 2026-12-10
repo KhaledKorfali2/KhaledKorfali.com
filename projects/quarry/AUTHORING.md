@@ -134,3 +134,22 @@ When a challenge is solved, `remember()` at the bottom of `js/main.js` sends a
 flashcard to the site's Review page: the title as the question and the start
 of the `debrief` as the answer. Write the first paragraph of each debrief as a
 summary that stands on its own.
+
+## Practice problems
+
+Homework lives in `js/practice/` (`mysql.js` and `mysql2.js` for the MySQL course, `others.js` and `others2.js` for the rest; `index.js` fills in the rest of each problem). A problem opens when the lesson named in `after` is solved, has no starter, and earns its own flag. Practice flags are counted on the Practice page, not in the "N / M flags" score.
+
+```js
+{ id: "x-join-labels",          // must start with x- and be unique
+  after: "j-inner",             // the lesson that opens it; engine and track come from here
+  title, objective, solution,
+  mode: "verify", checks: [],   // optional; the default is "match"
+  ordered, mustUse, setup,      // as in a lesson
+  like: "g-arrays",             // optional: borrow that lesson's setup tables (and db)
+  context: "…",                 // optional extra paragraph, e.g. to announce a table
+  hints: ["…"] }                // optional nudges; a pointer to the lesson and the solution are added around them
+```
+
+Rules: use only what the course has taught up to `after`; ask a new question rather than the lesson's again; keep the answer the same for every learner's seed where a check hard-codes a value (category names, statuses, product names and job titles are fixed; people, cities and countries are not).
+
+Test with `node test/courses.mjs practice` (or `practice-<engine>`): every solution runs on three seeds, must return rows, and a verify problem must not pass before its solution. `test/e2e.js` plays them all in the browser after the lessons.

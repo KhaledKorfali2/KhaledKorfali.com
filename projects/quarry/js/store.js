@@ -34,7 +34,10 @@ export const subscribe = (fn) => { listeners.add(fn); return () => listeners.del
 export const seed = () => state.seed;
 export const isSolved = (id) => !!state.solved[id];
 export const solvedAt = (id) => state.solved[id]?.t;
-export const solvedCount = () => Object.keys(state.solved).length;
+// Practice problems (ids starting "x-") are stored with the lessons but counted separately.
+const isPractice = (id) => id.startsWith("x-");
+export const solvedCount = () => Object.keys(state.solved).filter((id) => !isPractice(id)).length;
+export const practiceCount = () => Object.keys(state.solved).filter(isPractice).length;
 export const hintsUsed = (id) => state.hints[id] || 0;
 export const attempts = (id) => state.attempts[id] || 0;
 export const lastVisited = () => state.last;

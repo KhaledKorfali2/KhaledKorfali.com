@@ -1,10 +1,11 @@
-// Quarry: router and views (map, challenge, reference, roadmap).
+// Quarry: router and views (map, challenge, practice, reference, roadmap).
 import { el, icon, ICONS, md, toast } from "./ui.js";
 import * as store from "./store.js";
 import { initLayout } from "./layout.js";
 import { makeCtx, checkFlag } from "./flags.js";
 import { TRACKS, COURSES, UPCOMING, ALL, byId, trackOf, isUnlocked } from "./challenges/index.js";
 import { REFERENCE, SANDBOX, CONSOLES } from "./reference.js";
+import { PRACTICE, practiceById, practiceFor } from "./practice/index.js";
 
 const main = document.getElementById("main");
 let cleanup = null;
@@ -13,8 +14,10 @@ let cleanup = null;
 function route() {
   cleanup?.(); cleanup = null;
   const [view, arg] = location.hash.replace(/^#\/?/, "").split("/");
-  document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === (view || "home") || (view === "c" && a.dataset.nav === "home")));
+  document.querySelectorAll("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === (view || "home") || (view === "c" && a.dataset.nav === "home") || (view === "p" && a.dataset.nav === "practice")));
   if (view === "c" && byId(arg)) viewChallenge(byId(arg));
+  else if (view === "p" && practiceById(arg)) viewChallenge(practiceById(arg));
+  else if (view === "practice") viewPractice();
   else if (view === "reference") viewReference();
   else if (view === "roadmap") viewRoadmap();
   else viewHome();
@@ -27,7 +30,9 @@ window.addEventListener("hashchange", route);
 function updateScore() {
   document.querySelector("[data-score]").textContent = `${store.solvedCount()} / ${ALL.length} flags`;
 }
-const unlocked = (c) => isUnlocked(c, store.isSolved);
+const unlocked = (c) => (c.practice ? store.isSolved(c.after) : isUnlocked(c, store.isSolved));
+const href = (c) => `#/${c.practice ? "p" : "c"}/${c.id}`;
+const nextPractice = () => PRACTICE.find((p) => !store.isSolved(p.id) && unlocked(p));
 const nextUp = () => ALL.find((c) => !store.isSolved(c.id) && unlocked(c));
 const pips = (n) => el("span", { class: "pips", "aria-label": `Difficulty ${n} of 5`, title: `Difficulty ${n}/5` },
   [1, 2, 3, 4, 5].map((i) => el("i", { class: i <= n ? "on" : "" })));
@@ -47,6 +52,7 @@ function viewHome() {
       el("p", { class: "lead", text: "Every lesson puts you in a live console on a working shop database. Write the query, change the data, design the table, fix the incident, and capture the flag that proves it. Start with MySQL and no experience at all; then take the same skills to PostgreSQL, SQLite, pandas, document and key-value stores, data warehousing, application code and vector search." }),
       el("div", { class: "hero-cta" },
         resume ? el("a", { class: "btn btn-primary", href: `#/c/${resume.id}` }, solved ? `Continue: ${resume.title}` : "Start with your first query", icon(ICONS.next, 16)) : el("span", { class: "btn btn-primary", text: "Every flag captured. Well done." }),
+        el("a", { class: "btn", href: "#/practice" }, icon(ICONS.edit, 16), store.practiceCount() || PRACTICE.some(unlocked) ? `Practice (${store.practiceCount()}/${PRACTICE.filter(unlocked).length} open)` : "Practice"),
         el("a", { class: "btn", href: "#/reference", text: "SQL reference" }))),
     el("div", { class: "hero-stat" },
       ring(pct),
@@ -108,17 +114,19 @@ function ring(pct) {
 async function viewChallenge(c) {
   if (!unlocked(c)) {
     main.replaceChildren(el("div", { class: "page narrow" }, el("h1", { text: "Locked" }),
-      el("p", { class: "lead", text: "Solve the previous challenge in this track first." }),
-      el("a", { class: "btn", href: "#/", text: "Back to the map" })));
+      el("p", { class: "lead", text: c.practice ? `This practice problem opens once you've solved the lesson "${byId(c.after).title}".` : "Solve the previous challenge in this track first." }),
+      c.practice ? el("a", { class: "btn", href: "#/practice", text: "Back to practice" }) : el("a", { class: "btn", href: "#/", text: "Back to the map" })));
     return;
   }
-  store.visit(c.id);
+  if (!c.practice) store.visit(c.id);
   const track = trackOf(c);
   const course = COURSES.find((k) => k.tracks.includes(track));
   const flagCtx = makeCtx(store.seed(), c);
-  const idx = track.list.indexOf(c);
-  const next = track.list[idx + 1] || TRACKS[TRACKS.indexOf(track) + 1]?.list[0];
-  const prev = track.list[idx - 1];
+  // A lesson's neighbours are the lessons of its track; a practice problem's are the track's other problems.
+  const list = c.practice ? PRACTICE.filter((p) => p.track === c.track) : track.list;
+  const idx = list.indexOf(c);
+  const next = list[idx + 1] || (c.practice ? null : TRACKS[TRACKS.indexOf(track) + 1]?.list[0]);
+  const prev = list[idx - 1];
 
   // ── brief (left) ──
   const hintsBox = el("div", { class: "hints" });
@@ -151,7 +159,7 @@ async function viewChallenge(c) {
     }
     const first = !store.isSolved(c.id);
     store.markSolved(c.id);
-    remember(c);
+    if (!c.practice) remember(c);
     updateScore();
     showSolved(first);
   }
@@ -162,16 +170,19 @@ async function viewChallenge(c) {
       el("div", { class: "solved-banner" }, icon(ICONS.check, 20), el("div", {}, el("b", { text: first ? "Flag captured" : "Solved" }), el("span", { text: "Nice work. The console stays live if you want to keep experimenting." }))),
       el("div", { class: "prose" }, md(c.debrief)),
       el("div", { class: "debrief-actions" },
-        next ? el("a", { class: "btn btn-primary", href: `#/c/${next.id}` }, `Next: ${next.title}`, icon(ICONS.next, 16)) : el("a", { class: "btn btn-primary", href: "#/", text: "Back to the map" }),
-        el("a", { class: "btn", href: "#/", text: "Map" })));
+        next && unlocked(next) ? el("a", { class: "btn btn-primary", href: href(next) }, `Next: ${next.title}`, icon(ICONS.next, 16)) : el("a", { class: "btn btn-primary", href: c.practice ? "#/practice" : "#/", text: c.practice ? "More practice" : "Back to the map" }),
+        c.practice ? el("a", { class: "btn", href: "#/practice", text: "All practice" }) : el("a", { class: "btn", href: "#/", text: "Map" })),
+      // Homework: the practice problems this lesson opened.
+      !c.practice && practiceFor(c.id).length ? el("a", { class: "practice-nudge", href: href(practiceFor(c.id).find((p) => !store.isSolved(p.id)) || practiceFor(c.id)[0]) },
+        icon(ICONS.edit, 16), el("span", {}, el("b", { text: `Practice this: ${practiceFor(c.id).length} problem${practiceFor(c.id).length === 1 ? "" : "s"}` }), el("span", { text: `${practiceFor(c.id).filter((p) => store.isSolved(p.id)).length} done. No starter, no walkthrough: the same ideas on new questions.` })), icon(ICONS.next, 16)) : null);
     if (first) debrief.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   const brief = el("section", { class: "brief", "aria-label": "Briefing" },
-    el("nav", { class: "crumbs" }, el("a", { href: "#/", text: "Map" }), el("span", { text: "/" }), el("span", { text: track.title }),
+    el("nav", { class: "crumbs" }, c.practice ? el("a", { href: "#/practice", text: "Practice" }) : el("a", { href: "#/", text: "Map" }), el("span", { text: "/" }), el("span", { text: track.title }),
       el("span", { class: "crumbs-nav" },
-        prev ? el("a", { href: `#/c/${prev.id}`, title: `Previous: ${prev.title}`, text: "‹ Prev" }) : null,
-        next && unlocked(next) ? el("a", { href: `#/c/${next.id}`, title: `Next: ${next.title}`, text: "Next ›" }) : next ? el("span", { title: "Solve this challenge to unlock the next one", text: "Next ›" }) : null)),
+        prev ? el("a", { href: href(prev), title: `Previous: ${prev.title}`, text: "‹ Prev" }) : null,
+        next && unlocked(next) ? el("a", { href: href(next), title: `Next: ${next.title}`, text: "Next ›" }) : next ? el("span", { title: "Solve this challenge to unlock the next one", text: "Next ›" }) : null)),
     el("h1", { text: c.title }),
     el("div", { class: "meta" }, pips(c.level), el("span", { class: "mono", text: `~${c.time} min` }), c.tags.map((x) => el("span", { class: "cert-chip", text: x }))),
     el("div", { class: "objective" }, icon(ICONS.flag, 16), el("p", { text: c.objective })),
@@ -251,6 +262,90 @@ async function viewChallenge(c) {
   const stopLayout = initLayout({ split: layout, brief, workspace, key: "quarry.layout", workLabel: "Console" });
   cleanup = () => { gen++; stopLayout(); engineCleanup?.(); };
   await restart();
+}
+
+/* ───────────── Practice ───────────── */
+// What the learner last looked at on the Practice page: a convenience, so it lives in its own key.
+const PRACTICE_VIEW = "quarry.practiceView";
+const practiceView = (() => { try { return { course: null, show: "all", open: {}, ...JSON.parse(localStorage.getItem(PRACTICE_VIEW) || "{}") }; } catch { return { course: null, show: "all", open: {} }; } })();
+const savePracticeView = () => { try { localStorage.setItem(PRACTICE_VIEW, JSON.stringify(practiceView)); } catch { /* not remembered */ } };
+const SHOW = [["all", "All"], ["todo", "To do"], ["done", "Solved"], ["locked", "Locked"]];
+
+function viewPractice() {
+  const next = nextPractice();
+  const stateOf = (p) => (store.isSolved(p.id) ? "done" : unlocked(p) ? "todo" : "locked");
+  const courses = COURSES.map((course) => ({ course, list: PRACTICE.filter((p) => course.tracks.some((t) => t.id === p.track)) })).filter((x) => x.list.length);
+  const courseOf = (p) => courses.find((x) => x.list.includes(p))?.course.id;
+  // Open on the course the learner is working in, unless they picked one.
+  if (!practiceView.course || (practiceView.course !== "all" && !courses.some((x) => x.course.id === practiceView.course))) practiceView.course = (next && courseOf(next)) || courses[0].course.id;
+  let query = "";
+  const count = (list, st) => list.filter((p) => stateOf(p) === st).length;
+  const bar = (list) => el("span", { class: "pbar", role: "img", "aria-label": `${count(list, "done")} of ${list.length} solved` },
+    el("i", { class: "pbar-done", style: { width: `${(100 * count(list, "done")) / list.length}%` } }), el("i", { class: "pbar-todo", style: { width: `${(100 * count(list, "todo")) / list.length}%` } }));
+
+  const done = store.practiceCount(), open = PRACTICE.filter(unlocked).length;
+  const head = el("header", { class: "page-head" }, el("h1", { text: "Practice" }),
+    el("p", { class: "lead", text: "Homework for the lessons you've finished. Each problem is a new question on ideas you've already met, with an empty editor and no walkthrough. Solving a lesson opens its problems, and they stay open for whenever you want the repetition." }),
+    el("div", { class: "practice-stats" },
+      el("span", {}, el("b", { text: `${done}` }), " solved"), el("span", {}, el("b", { text: `${open - done}` }), " to do"), el("span", {}, el("b", { text: `${PRACTICE.length - open}` }), " locked"),
+      next ? el("a", { class: "btn btn-primary", href: href(next) }, done ? `Next: ${next.title}` : "Start practising", icon(ICONS.next, 16))
+        : el("span", { class: "practice-note", text: open ? "Everything open is solved. Finish more lessons to unlock more." : "Solve your first lesson to open some practice." })));
+
+  const tabs = el("div", { class: "ptabs", role: "tablist", "aria-label": "Course" });
+  const filters = el("div", { class: "pfilters" });
+  const search = el("input", { class: "psearch", type: "search", placeholder: "Search problems or lessons", "aria-label": "Search practice problems" });
+  const body = el("div", { class: "pbody" });
+
+  function card(p) {
+    const st = stateOf(p), lesson = byId(p.after);
+    return el("li", {}, el(st === "locked" ? "span" : "a", {
+      class: `node pnode${st === "done" ? " is-done" : ""}${st === "locked" ? " is-locked" : ""}${next && next.id === p.id ? " is-next" : ""}`,
+      ...(st === "locked" ? { "aria-disabled": "true", title: `Opens when you solve the lesson "${lesson.title}"` } : { href: href(p) }),
+    },
+    el("span", { class: "node-ico" }, icon(st === "done" ? ICONS.check : st === "todo" ? ICONS.edit : ICONS.lock, 14)),
+    el("span", { class: "node-title", text: p.title }),
+    el("span", { class: "node-meta" }, el("span", { text: p.mode === "verify" ? "checklist" : "match the result" }), pips(p.level))));
+  }
+
+  function render() {
+    const sel = practiceView.course, q = query.trim().toLowerCase();
+    const inCourse = sel === "all" ? PRACTICE : courses.find((x) => x.course.id === sel).list;
+    tabs.replaceChildren(...[{ id: "all", title: "All courses", list: PRACTICE }, ...courses.map((x) => ({ id: x.course.id, title: x.course.title, list: x.list }))].map((c) =>
+      el("button", { class: "ptab", type: "button", role: "tab", "data-course": c.id, "aria-selected": String(c.id === sel), on: { click: () => { practiceView.course = c.id; savePracticeView(); render(); } } },
+        el("span", { class: "ptab-name", text: c.title }), el("span", { class: "ptab-count mono", text: `${count(c.list, "done")}/${c.list.length}` }), bar(c.list))));
+    filters.replaceChildren(...SHOW.map(([id, label]) => el("button", { class: "pfilter", type: "button", "data-show": id, "aria-pressed": String(practiceView.show === id), on: { click: () => { practiceView.show = id; savePracticeView(); render(); } } },
+      label, el("span", { class: "mono", text: `${id === "all" ? inCourse.length : count(inCourse, id)}` }))));
+
+    const keep = (p) => (practiceView.show === "all" || stateOf(p) === practiceView.show) && (!q || `${p.title} ${byId(p.after).title} ${p.objective}`.toLowerCase().includes(q));
+    const narrowed = practiceView.show !== "all" || !!q;
+    const sections = [];
+    for (const { course, list } of courses) {
+      if (sel !== "all" && sel !== course.id) continue;
+      const tracks = course.tracks.map((t) => ({ t, all: list.filter((p) => p.track === t.id) })).map((x) => ({ ...x, shown: x.all.filter(keep) })).filter((x) => x.shown.length);
+      if (!tracks.length) continue;
+      if (sel === "all") sections.push(el("h2", { class: "pcourse" }, icon(ICONS.db, 18), `${course.title} course`));
+      for (const { t, all, shown } of tracks) {
+        // A section starts open when it holds work to do (or when the list has been narrowed); the learner's own choice wins.
+        const auto = narrowed || all.some((p) => stateOf(p) === "todo");
+        const isOpen = narrowed ? true : practiceView.open[t.id] ?? auto;
+        const groups = t.list.map((lesson) => ({ lesson, list: shown.filter((p) => p.after === lesson.id) })).filter((g) => g.list.length);
+        const d = el("details", { class: "ptrack", ...(isOpen ? { open: "" } : {}) },
+          el("summary", {}, el("span", { class: "ptrack-title" }, icon(ICONS[t.icon] || ICONS.flag, 18), t.title),
+            bar(all), el("span", { class: "track-count mono", text: `${count(all, "done")}/${all.length}` }), el("span", { class: "ptrack-caret", "aria-hidden": "true" }, icon(ICONS.next, 14))),
+          groups.map(({ lesson, list: ps }) => el("div", { class: "plesson" },
+            el("div", { class: "plesson-head" },
+              el("a", { href: `#/c/${lesson.id}`, title: "Open the lesson" }, lesson.title),
+              el("span", { class: "plesson-note", text: store.isSolved(lesson.id) ? `${count(ps, "done")}/${ps.length}` : "solve this lesson to unlock" })),
+            el("ol", { class: "nodes" }, ps.map(card)))));
+        if (!narrowed) d.addEventListener("toggle", () => { practiceView.open[t.id] = d.open; savePracticeView(); });
+        sections.push(d);
+      }
+    }
+    body.replaceChildren(...(sections.length ? sections : [el("p", { class: "pempty", text: q ? `Nothing matches "${query.trim()}" here.` : practiceView.show === "todo" ? "Nothing to do here right now. Solve more lessons to open more problems." : practiceView.show === "done" ? "Nothing solved here yet." : "Nothing here." })]));
+  }
+  search.addEventListener("input", () => { query = search.value; render(); });
+  render();
+  main.replaceChildren(el("div", { class: "page" }, head, el("div", { class: "pnav" }, tabs, el("div", { class: "ptools" }, filters, search)), body));
 }
 
 /* ───────────── Reference ───────────── */
