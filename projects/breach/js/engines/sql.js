@@ -2,7 +2,7 @@
 // Supports a practical subset of SELECT (joins, WHERE, GROUP BY, aggregates,
 // ORDER BY, LIMIT). Anything that would change data is refused, like a
 // least-privilege analyst role. Results are rendered as text only.
-import { el } from "../ui.js";
+import { el, copy } from "../ui.js";
 
 /* ── lexer ───────────────────────────────────────────────────────── */
 function lex(src) {
@@ -392,7 +392,8 @@ export function mount(host, env, api = {}) {
 
   function cell(v) {
     if (v == null) return el("td", { class: "sq-null", text: "NULL" });
-    return el("td", { class: typeof v === "number" ? "sq-num" : "", text: typeof v === "boolean" ? (v ? "t" : "f") : String(v) });
+    const text = typeof v === "boolean" ? (v ? "t" : "f") : String(v);
+    return el("td", { class: typeof v === "number" ? "sq-num" : "", text, title: "Click to copy", on: { click: () => copy(text) } });
   }
   function run() {
     status.dataset.tone = "";

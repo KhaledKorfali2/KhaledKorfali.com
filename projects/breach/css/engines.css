@@ -195,6 +195,9 @@ td.pc-c-info { max-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .sq-grid th { position: sticky; top: 0; padding: 6px 10px; text-align: left; font-weight: 600; color: var(--text-2); background: var(--panel-2); border-bottom: 1px solid var(--line-2); white-space: nowrap; }
 .sq-grid td { padding: 4px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; max-width: 420px; overflow: hidden; text-overflow: ellipsis; }
 .sq-grid tr:hover td { background: var(--panel); }
+/* A click copies a cell; the one under the pointer is highlighted so it's clear which. */
+.sq-grid td:not(.sq-null) { cursor: copy; }
+.sq-grid tr:hover td:not(.sq-null):hover { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-line); }
 .sq-num { text-align: right; color: var(--info); }
 .sq-null { color: var(--text-3); font-style: italic; }
 @container (max-width: 620px) {
