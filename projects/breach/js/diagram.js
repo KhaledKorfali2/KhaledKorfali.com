@@ -301,5 +301,7 @@ export function validate(spec) {
 /** Build the diagram for one fenced block. Throws on a malformed spec (the caller shows the text instead). */
 export function diagram(source) {
   const spec = validate(JSON.parse(source));
-  return h("figure", "dg", TYPES[spec.type](spec), h("figcaption", "", spec.caption));
+  const body = TYPES[spec.type](spec);
+  // Drawings sit in a box that scrolls sideways on a phone, where shrinking them to fit would make the text unreadable.
+  return h("figure", "dg", body.tagName === "svg" ? h("div", "dg-scroll", body) : body, h("figcaption", "", spec.caption));
 }
