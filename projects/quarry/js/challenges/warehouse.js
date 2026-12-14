@@ -98,6 +98,10 @@ Two short joins, and every question of the form *measure by attribute by attribu
     objective: "From the star schema, return year, quarter, category, revenue, and share: that category's percentage of its quarter's total revenue, rounded to 1 decimal. Order by year, quarter, then revenue highest first.",
     lesson: `The star from the last lesson is now in place: ~fact_sales~ in the middle, ~dim_product~ and ~dim_date~ around it. Open them in the sidebar.
 
+~~~diagram
+{"type": "chain", "nodes": ["dim_date", "fact_sales", "dim_product"], "links": ["each sale happened on one date · joined on date_key", "each sale is of one product · joined on product_key"], "caption": "A star join: the fact table sits in the middle and every dimension is one JOIN away from it. Dimensions never join to each other."}
+~~~
+
 ### Every question has the same shape
 ~~~sql
 SELECT   dimension attributes…, aggregate(measure)

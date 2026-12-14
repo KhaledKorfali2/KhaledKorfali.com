@@ -116,6 +116,10 @@ CROSS JOIN LATERAL (
 ~~~
 Read it as: *for each customer, run this small query*. Because the inner query has its own ~ORDER BY~ and ~LIMIT~, this is the natural way to write "the top N per group".
 
+~~~diagram
+{"type": "join", "kind": "inner", "perLeft": 2, "label": "CROSS JOIN LATERAL ( … ORDER BY order_date DESC LIMIT 2 )", "left": {"name": "customers c", "cols": ["customer_id", "last_name"], "key": 0, "rows": [[1, "Okafor"], [2, "Lindqvist"], [3, "Marsh"]]}, "right": {"name": "orders o (newest first)", "cols": ["customer_id", "order_date"], "key": 0, "rows": [[2, "Jun 14"], [1, "Jun 09"], [2, "May 30"], [2, "Apr 02"], [1, "Mar 11"]]}, "caption": "The same picture as an ordinary join, with one change: each customer's subquery stops after its LIMIT. Lindqvist has three orders but only the newest two are taken. Marsh's subquery returns nothing, so CROSS JOIN LATERAL drops Marsh; LEFT JOIN LATERAL … ON true would keep the row with NULLs."}
+~~~
+
 ### Keeping rows with no match
 - ~CROSS JOIN LATERAL (…)~ drops outer rows whose subquery returns nothing, like an inner join.
 - ~LEFT JOIN LATERAL (…) AS x ON true~ keeps them, with NULLs.

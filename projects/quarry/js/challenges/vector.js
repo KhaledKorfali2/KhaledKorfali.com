@@ -336,6 +336,10 @@ An item missing from a list contributes nothing for that list. ~k~ is a constant
 2. ~FULL JOIN~ the two on ~article_id~, so an article found by either search survives.
 3. Add the two terms, with ~coalesce(…, 0)~ for the missing side.
 
+~~~diagram
+{"type": "join", "kind": "full", "using": true, "label": "kw FULL JOIN vec USING (article_id)", "left": {"name": "kw (keyword ranks)", "cols": ["article_id", "kw.r"], "key": 0, "rows": [[12, 1], [7, 2], [3, 3]]}, "right": {"name": "vec (vector ranks)", "cols": ["article_id", "vec.r"], "key": 0, "rows": [[7, 1], [20, 2], [12, 3]]}, "caption": "A FULL JOIN keeps unmatched rows from both sides. Articles 12 and 7 are in both lists and get both ranks. Article 3 was found only by keywords and article 20 only by vectors: each keeps its row, with NULL for the rank it doesn't have. That NULL is what coalesce(…, 0) turns into a zero score."}
+~~~
+
 ~~~sql
 SELECT coalesce(1.0 / (60 + kw.r), 0) + coalesce(1.0 / (60 + vec.r), 0) AS score
 FROM kw FULL JOIN vec USING (article_id)

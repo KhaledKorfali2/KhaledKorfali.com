@@ -339,6 +339,10 @@ LEFT JOIN orders o
 GROUP BY m
 ORDER BY m;
 ~~~
+~~~diagram
+{"type": "join", "kind": "left", "label": "LEFT JOIN orders o ON date_trunc('month', o.order_date) = m", "left": {"name": "generate_series m", "cols": ["month"], "key": 0, "rows": [["2025-01"], ["2025-02"], ["2025-03"], ["2025-04"]]}, "right": {"name": "orders o", "cols": ["order_id", "month of date"], "key": 1, "rows": [[31, "2025-01"], [32, "2025-01"], [40, "2025-03"]]}, "caption": "The generated months are the left table, so all four come out. February and April match no order and get a row of NULLs, which count(o.order_id) then counts as 0."}
+~~~
+
 1. The series is on the **left**, so every month survives.
 2. Orders are attached by truncating each order date to its month.
 3. ~count(o.order_id)~ counts matched orders only. ~count(*)~ would return 1 for an empty month, because the month's own row is still there.

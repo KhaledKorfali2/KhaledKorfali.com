@@ -358,7 +358,11 @@ Now ~orders.total.describe()~ gives you the distribution of order values in one 
 ~~~python
 order_items.merge(products, on="product_id")
 ~~~
-Rows are matched where ~product_id~ is equal, and the result has the columns of both.
+Rows are matched where ~product_id~ is equal, and the result has the columns of both. Like a SQL join, it returns **one row per matching pair**:
+
+~~~diagram
+{"type": "join", "kind": "inner", "using": true, "label": "order_items.merge(products, on='product_id')", "left": {"name": "order_items", "cols": ["product_id", "quantity"], "key": 0, "rows": [[7, 2], [9, 1], [7, 3], [9, 5]]}, "right": {"name": "products", "cols": ["product_id", "name"], "key": 0, "rows": [[7, "Tent"], [9, "Stove"], [11, "Lamp"]]}, "caption": "Each order item finds its one product, so four items go in and four rows come out. The key column appears once in the result. Lamp was never ordered, so the default inner merge leaves it out; how='right' or how='outer' would keep it, with NaN in quantity."}
+~~~
 
 | SQL | pandas |
 |---|---|

@@ -1,6 +1,8 @@
 // DOM helpers. Everything is built with nodes and textContent: learner input is
 // never parsed as HTML in this document.
 
+import { diagram } from "./diagram.js";
+
 /**
  * el("div", { class: "x", text: "hi", on: { click }, dataset: { id: 1 }, style: { color: "red" }, "aria-label": "…" }, ...children)
  * Children: nodes, strings (as text), arrays, null/false (skipped).
@@ -89,6 +91,10 @@ export function md(src) {
       i++;
       while (i < lines.length && !/^(```|~~~)/.test(lines[i])) body.push(lines[i++]);
       i++;
+      if (lang === "diagram") {
+        // A drawn figure (see diagram.js). A spec that doesn't parse falls through and is shown as text.
+        try { frag.append(diagram(body.join("\n"))); continue; } catch { /* show the source */ }
+      }
       frag.append(el("pre", { class: "code", dataset: lang ? { lang } : {} }, el("code", { text: body.join("\n") })));
       continue;
     }

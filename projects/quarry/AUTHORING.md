@@ -135,6 +135,17 @@ flashcard to the site's Review page: the title as the question and the start
 of the `debrief` as the answer. Write the first paragraph of each debrief as a
 summary that stands on its own.
 
+## Diagrams in lessons
+
+A fenced block with the language `diagram` and a JSON body draws a figure (`js/diagram.js`, styles `.dg…` in `css/app.css`):
+
+- `{"type":"join","kind":"inner"|"left"|"full","on":"…","left":{name,cols,key,rows},"right":{…},"caption":"…"}` draws both tables, a line per matching pair of rows, and the result the join returns (computed from the rows, so it can't disagree with them). `key` is the index of the join column; use `null` for NULL. Keep to 2 columns and up to 5 rows a side, with short values, so it stays readable in a narrow lesson pane.
+- `{"type":"chain","nodes":[…],"links":[…],"caption":"…"}` draws tables as a column of boxes with one relationship per connection (n nodes, n-1 links).
+
+Options for a join: `label` replaces the "LEFT JOIN ON …" line (used for `merge()`, `$lookup`, `LATERAL`); `"using": true` shows the key once in the result; `"perLeft": n` keeps the first n matches per left row. Don't put double quotes inside a string value: the lesson is a JS template literal, so `\"` arrives as a bare quote and breaks the JSON.
+
+A spec that fails to parse is shown as plain text. `node test/diagrams.mjs` checks every diagram in the lessons.
+
 ## Practice problems
 
 Homework lives in `js/practice/` (`mysql.js` and `mysql2.js` for the MySQL course, `others.js`, `others2.js` and `others3.js` for the rest; `index.js` fills in the rest of each problem). A problem opens when the lesson named in `after` is solved, has no starter, and earns its own flag. Practice flags are counted on the Practice page, not in the "N / M flags" score.

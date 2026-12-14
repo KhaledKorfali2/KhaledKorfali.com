@@ -17,13 +17,29 @@ export default [
 
 In the schema panel, primary keys are marked ~PRI~ and indexed foreign keys ~MUL~.
 
-### JOIN puts the pieces back together
+### What a join is
+A **join** builds a new, temporary table out of two tables. Each row of the result is a row from the first table placed **side by side** with the row it relates to in the second. You decide which rows belong together by writing a matching rule after ~ON~, and that rule is nearly always "this foreign key equals that primary key".
+
 ~~~sql
-SELECT orders.order_id, customers.email
-FROM orders
-JOIN customers ON customers.customer_id = orders.customer_id;
+SELECT o.order_id, o.customer_id, c.last_name
+FROM orders AS o
+JOIN customers AS c ON c.customer_id = o.customer_id;
 ~~~
-For each order, the server finds the customer row whose ~customer_id~ matches and glues the two rows together. The ~ON~ clause says how rows match.
+
+~~~diagram
+{"type": "join", "kind": "inner", "on": "c.customer_id = o.customer_id", "left": {"name": "orders o", "cols": ["order_id", "customer_id"], "key": 1, "rows": [[101, 1], [102, 2], [103, 2], [104, 4]]}, "right": {"name": "customers c", "cols": ["customer_id", "last_name"], "key": 0, "rows": [[1, "Okafor"], [2, "Lindqvist"], [3, "Marsh"], [4, "Tanaka"]]}, "caption": "Each line is one pair of rows the ON rule accepts, and each line becomes one row of the result. Lindqvist has two orders, so appears twice. Marsh has none, so an inner join leaves Marsh out."}
+~~~
+
+How to read that picture, which is also how to think about any join:
+
+1. Take one row from the left table, say order 102.
+2. Look through the right table for every row where the ~ON~ rule is true: the customer whose ~customer_id~ is 2.
+3. For each one found, output **one wide row**: the order's columns followed by the customer's columns.
+4. Repeat for every row on the left.
+
+So the result has one row per **matching pair**. That one sentence explains everything a join does: a row with two partners appears twice, and with a plain ~JOIN~ a row with no partner doesn't appear at all.
+
+The ~SELECT~ list then picks whichever columns you want from that wide row, from either table.
 
 ### Aliases keep it readable
 ~~~sql
@@ -34,7 +50,8 @@ WHERE o.status = 'shipped';
 ~~~
 ~o~ and ~c~ are short names for the tables (the word ~AS~ is optional). Prefix columns with them. It's **required** when both tables have a column of the same name, as with ~customer_id~ here; otherwise MySQL reports ~Column 'customer_id' is ambiguous~.
 
-~JOIN~ on its own means ~INNER JOIN~: only rows with a match on both sides appear.`,
+### INNER JOIN
+~JOIN~ on its own means ~INNER JOIN~: only matching pairs appear, so a row without a partner on the other side is left out, whichever table it is in. The next lessons cover the join that keeps those rows.`,
     hints: ["Start from orders and join customers on the shared ~customer_id~.", "Filter with ~WHERE o.status = 'pending'~ after the join.", "~SELECT o.order_id, o.order_date, c.last_name FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.status = 'pending';~"],
     starter: "SELECT o.order_id, o.customer_id, o.status\nFROM orders AS o\nWHERE o.status = 'pending';",
     solution: "SELECT o.order_id, o.order_date, c.last_name FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.status = 'pending';",
@@ -57,10 +74,11 @@ WHERE o.status = 'shipped';
 ### Follow the keys
 The schema of the shop, as a chain of foreign keys:
 
-~~~text
-customers ──< orders ──< order_items >── products >── categories
+~~~diagram
+{"type": "chain", "nodes": ["customers", "orders", "order_items", "products", "categories"], "links": ["one customer has many orders · joined on customer_id", "one order has many order items · joined on order_id", "each order item is one product · joined on product_id", "each product is in one category · joined on category_id"], "caption": "To get from one table to another, walk this path and write one JOIN for every step you take."}
 ~~~
-~──<~ reads "one … has many …". One order has many order items; each order item points at one product; each product belongs to one category.
+
+Each connection is a foreign key in one table pointing at the primary key of the next, and each one is a possible ~ON~ rule.
 
 ~order_items~ is a **junction table**. An order can contain many products and a product can appear in many orders, a many-to-many relationship, and a table in the middle with one row per pairing is how relational databases represent that.
 
@@ -72,14 +90,14 @@ JOIN order_items oi ON oi.order_id = o.order_id
 JOIN products p     ON p.product_id = oi.product_id
 WHERE o.order_id = 1;
 ~~~
-Read it top to bottom: start with orders, attach each order's items, attach each item's product.
+Read it top to bottom: start with orders, attach each order's items, attach each item's product. Nothing new is happening: the first ~JOIN~ produces a wide table, and the second ~JOIN~ treats that as its left side and widens it again.
 
 ### Then aggregate
 A joined result is just a (wide) table, so ~GROUP BY~ works on it as usual. An order line is worth ~quantity * unit_price~; ~unit_price~ is the price charged at the time of the order, which is why it's stored on the line instead of read from ~products~.`,
     hints: ["You need three tables: order_items (quantities and prices), products (to reach the category) and categories (for its name).", "Join order_items → products on product_id, then products → categories on category_id, and group by the category name.", "~SELECT c.name AS category, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN categories c ON c.category_id = p.category_id GROUP BY c.name;~"],
     starter: "SELECT oi.order_id, p.name, oi.quantity, oi.unit_price\nFROM order_items oi\nJOIN products p ON p.product_id = oi.product_id\nLIMIT 10;",
     solution: "SELECT c.name AS category, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN categories c ON c.category_id = p.category_id GROUP BY c.name;",
-    debrief: `Finding the path of keys between the table that has your numbers and the table that has your labels is most of the work in a multi-table query. Sketching the tables as boxes with arrows, as in the lesson, is a legitimate professional technique: it's called an **entity-relationship diagram**, and most teams keep one for their database.
+    debrief: `Finding the path of keys between the table that has your numbers and the table that has your labels is most of the work in a multi-table query. Sketching the tables as boxes with connections, as in the lesson, is a legitimate professional technique: it's called an **entity-relationship diagram**, and most teams keep one for their database.
 
 Why does ~order_items~ keep its own ~unit_price~ when ~products~ already has ~price~? Because prices change. An order from last year must still add up to what the customer actually paid. Copying a value on purpose because it's a historical fact, not a live reference, is good design, and knowing the difference matters when you design tables yourself.`,
   },
@@ -99,7 +117,13 @@ SELECT c.customer_id, c.email, o.order_id
 FROM customers c
 LEFT JOIN orders o ON o.customer_id = c.customer_id;
 ~~~
-Every customer appears at least once. Where a customer has orders you get one row per order, as before. Where they have none, you still get one row, with **NULL in every column that would have come from ~orders~**.
+~~~diagram
+{"type": "join", "kind": "left", "on": "o.customer_id = c.customer_id", "left": {"name": "customers c", "cols": ["customer_id", "last_name"], "key": 0, "rows": [[1, "Okafor"], [2, "Lindqvist"], [3, "Marsh"], [4, "Tanaka"]]}, "right": {"name": "orders o", "cols": ["order_id", "customer_id"], "key": 1, "rows": [[101, 1], [102, 2], [103, 2], [104, 4]]}, "caption": "Same two tables as before, with customers now on the left. Marsh still matches nothing, but a LEFT JOIN outputs the row anyway and fills the orders columns with NULL."}
+~~~
+
+A left join starts out exactly like an inner join: one output row per matching pair. Then it adds one more rule: **a left-table row that matched nothing is output once anyway**, with **NULL in every column that would have come from the right table**.
+
+So every customer appears at least once. Where a customer has orders you get one row per order, as before. Where they have none, you still get their row, padded with NULLs.
 
 "Left" means the table written before the word ~JOIN~. (~RIGHT JOIN~ is the mirror image; almost nobody uses it, because you can swap the tables and write a ~LEFT JOIN~.)
 
@@ -111,7 +135,16 @@ FROM products p
 LEFT JOIN order_items oi ON oi.product_id = p.product_id
 WHERE oi.product_id IS NULL;      -- products never ordered
 ~~~
-"Left join, then keep the rows where the right side is NULL" finds everything in A that has no partner in B.
+"Left join, then keep the rows where the right side is NULL" finds everything in A that has no partner in B. In the picture above, that filter keeps only Marsh's row.
+
+### Which join keeps what
+| Join | Rows in the result |
+|---|---|
+| ~INNER JOIN~ | matching pairs only |
+| ~LEFT JOIN~ | matching pairs, plus every left row that had no match (right side NULL) |
+| ~RIGHT JOIN~ | matching pairs, plus every right row that had no match (left side NULL) |
+
+Only the unmatched rows differ. The matching pairs are identical in all three.
 
 ### A classic mistake
 A condition on the right-hand table in ~WHERE~ quietly turns a left join back into an inner join, because NULL fails the test:
@@ -151,6 +184,12 @@ JOIN employees m ON m.employee_id = e.manager_id;
 ~~~
 Read ~e~ as "the employee" and ~m~ as "that employee's manager". The ~ON~ clause says: the manager row is the one whose id equals the employee's ~manager_id~.
 
+~~~diagram
+{"type": "join", "kind": "left", "on": "m.employee_id = e.manager_id", "left": {"name": "employees e", "cols": ["first_name", "manager_id"], "key": 1, "rows": [["Dana", null], ["Ravi", 1], ["Mei", 1], ["Tomas", 2]]}, "right": {"name": "employees m", "cols": ["employee_id", "first_name"], "key": 0, "rows": [[1, "Dana"], [2, "Ravi"], [3, "Mei"], [4, "Tomas"]]}, "caption": "One table, drawn twice. On the left each row is read as an employee, on the right as a possible manager. Dana manages two people, so matches twice. Dana's own manager_id is NULL, which matches nothing: only a LEFT JOIN keeps that row."}
+~~~
+
+Nothing about the join itself is different. The database pairs rows by the ~ON~ rule exactly as before; it simply reads both sides from the same table.
+
 ### Mind the top of the tree
 The chief executive has ~manager_id = NULL~. NULL never equals anything, so an inner join drops that row. Decide on purpose whether you want it: if you do, that's a ~LEFT JOIN~.`,
     hints: ["Use two aliases of the same table: ~employees e~ for the person and ~employees m~ for the manager.", "Match with ~m.employee_id = e.manager_id~, and use LEFT JOIN so the chief executive isn't dropped.", "~SELECT e.first_name, e.last_name, m.last_name AS manager FROM employees e LEFT JOIN employees m ON m.employee_id = e.manager_id;~"],
@@ -178,7 +217,13 @@ Before writing a grouped query, say out loud what one output row represents. Her
 Then ask what one row of the *joined* data represents. After joining customers → orders → order_items it's **one row per order line**. Summing line values per customer therefore gives each customer's total. Good.
 
 ### The fan-out trap
-Joining to a "many" side multiplies rows. That's fine when you aggregate at the finest level, as here. It bites when you aggregate something from a coarser level:
+Joining to a "many" side multiplies rows, because a join returns one row per matching pair:
+
+~~~diagram
+{"type": "join", "kind": "inner", "on": "oi.order_id = o.order_id", "left": {"name": "orders o", "cols": ["order_id", "customer_id"], "key": 0, "rows": [[101, 1], [102, 2]]}, "right": {"name": "order_items oi", "cols": ["order_id", "quantity"], "key": 0, "rows": [[101, 2], [101, 1], [101, 4], [102, 1]]}, "caption": "Two orders go in and four rows come out, because order 101 has three lines. Count the rows of this result and you get 4, the number of order lines, not the number of orders."}
+~~~
+
+That's fine when you aggregate at the finest level, as here. It bites when you aggregate something from a coarser level:
 
 ~~~sql
 SELECT c.customer_id, COUNT(*) AS orders      -- wrong!

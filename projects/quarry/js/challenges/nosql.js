@@ -434,6 +434,10 @@ db.orders.aggregate([
 ~~~
 It's a **left outer join**: every order comes through, with a new field ~customer~ holding an **array** of matching customer documents. The array has one element here, and would be empty if no customer matched.
 
+~~~diagram
+{"type": "join", "kind": "left", "label": "$lookup from 'customers', then $unwind", "left": {"name": "orders", "cols": ["_id", "customer_id"], "key": 1, "rows": [[501, 1], [502, 2], [503, 2], [504, 4]]}, "right": {"name": "customers", "cols": ["_id", "email"], "key": 0, "rows": [[1, "ana@shop.io"], [2, "ben@shop.io"], [3, "cy@shop.io"], [4, "di@shop.io"]]}, "caption": "The matching is the same as a SQL join: localField on the left is compared with foreignField on the right. The difference is the shape of the output. $lookup attaches the matches to each order as an array; $unwind then flattens that into the one-row-per-pair table drawn here."}
+~~~
+
 ### Unwrapping the array
 Since it's an array, ~"$customer.email"~ would give you an array of emails. Flatten it first:
 
