@@ -108,6 +108,10 @@ char name[8] = "bob";
 
 Functions like \`printf("%s")\`, \`strlen\` and \`strcpy\` don't know how big the array is. They just walk forward through memory **until they hit a 0 byte**. If the terminator is missing, they keep going into whatever happens to sit next to the array. Reading past the end like this is an **out-of-bounds read**, and it leaks neighbouring memory.
 
+\`\`\`diagram
+{"type": "bytes", "strips": [{"title": "char name[8] holding the string Ana", "segments": [{"value": "A"}, {"value": "n"}, {"value": "a"}, {"label": "NUL", "value": "00", "tone": "good"}, {"value": "··", "tone": "dim"}, {"value": "··", "tone": "dim"}, {"value": "··", "tone": "dim"}, {"value": "··", "tone": "dim"}]}, {"title": "The same array filled with 8 characters: no room left for the NUL", "segments": [{"value": "C", "tone": "warn"}, {"value": "O", "tone": "warn"}, {"value": "R", "tone": "warn"}, {"value": "A", "tone": "warn"}, {"value": "L", "tone": "warn"}, {"value": "I", "tone": "warn"}, {"value": "N", "tone": "warn"}, {"value": "E", "tone": "warn"}, {"label": "the next variable", "value": "s e c r e t", "tone": "bad", "w": 4}, {"label": "NUL", "value": "00", "tone": "good", "w": 2}]}], "caption": "Printing a string means: start at the first byte and keep going until a 00. In the second row the first 00 is beyond the array, so printing runs straight on through the neighbouring variable."}
+\`\`\`
+
 ### The bug in this program
 \`strncpy(dst, src, n)\` copies at most \`n\` bytes, but if the source is \`n\` characters or longer it **does not add a terminator**. A classic trap.
 
@@ -260,6 +264,10 @@ Two facts collide:
 - Arrays are **written upward**: \`buf[1]\` is at a higher address than \`buf[0]\`.
 
 So bytes that overflow a local buffer run upward through the other locals, then the saved frame pointer, then the **return address**. Corrupting a neighbouring variable changes program logic (imagine a flag like \`authorised\`). Corrupting the return address changes where the CPU goes when the function finishes, which is why stack overflows have historically led to full takeover rather than just a crash.
+
+\`\`\`diagram
+{"type": "stack", "top": "higher addresses", "rows": [{"label": "return address", "size": "8 bytes", "note": "where to continue after the function", "tone": "bad"}, {"label": "saved rbp", "size": "8 bytes", "note": "the caller's frame"}, {"label": "authorised", "size": "4 bytes", "note": "a security decision", "tone": "warn", "mark": true}, {"label": "padding", "size": "12 bytes", "tone": "dim", "mark": true}, {"label": "name[32]", "size": "32 bytes", "note": "writes start at the bottom", "tone": "accent", "mark": true}], "bottom": "lower addresses", "markLabel": "reached by an input of 46 bytes: 14 more than the buffer holds", "caption": "A buffer is filled from its lowest address upward. Anything written past its end lands in whatever sits above it: first the function's other variables, then the saved frame pointer, then the return address."}
+\`\`\`
 
 ### Reading addresses
 Locals are named by their distance from \`rbp\`, in hex: \`rbp-0x30\` is 0x30 = 48 bytes below it. The Toolkit's number converter turns hex into decimal.
@@ -591,6 +599,10 @@ free(s);                                             // hand it back
 - \`free(s)\` returns the memory to the allocator, but **\`s\` still holds the old address**. It is now a *dangling pointer*.
 
 Using a dangling pointer is a **use-after-free (UAF)**. The allocator is free to hand that same memory to the next \`malloc\`, so the old pointer now aliases someone else's data. If an attacker controls what gets allocated there, reads through the stale pointer leak it and writes corrupt it. Freeing the same pointer twice (a **double free**) corrupts the allocator's own bookkeeping. UAFs are the dominant bug class in modern browser exploits.
+
+\`\`\`diagram
+{"type": "sequence", "actors": ["Program", "Heap"], "steps": [{"from": 0, "to": 1, "text": "p = malloc(36)"}, {"from": 1, "to": 0, "text": "a block at 0x6040…", "dashed": true}, {"from": 0, "to": 1, "text": "free(p)"}, {"note": "freed: may be reused", "at": 1, "tone": "warn"}, {"from": 0, "to": 1, "text": "read p->user", "tone": "bad"}, {"note": "use after free: p still holds the address of a block it gave back", "tone": "bad"}], "caption": "free() gives the block back but does not change the pointer. The variable still holds the address, so the program can keep using memory that may by now belong to something else."}
+\`\`\`
 
 ### Reading an AddressSanitizer report
 ASan is a compiler feature (\`-fsanitize=address\`) that stops the program at the first bad memory access and prints three stack traces:

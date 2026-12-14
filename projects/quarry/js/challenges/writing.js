@@ -186,6 +186,10 @@ Moving stock (or money) is two updates. If the server crashed, or the second sta
 - **Isolated:** concurrent transactions don't see each other's half-finished work.
 - **Durable:** once committed, it survives a crash.
 
+~~~diagram
+{"type": "sequence", "actors": ["You", "Database"], "steps": [{"from": 0, "to": 1, "text": "START TRANSACTION"}, {"from": 0, "to": 1, "text": "UPDATE … SET stock = stock - 10"}, {"from": 0, "to": 1, "text": "UPDATE … SET stock = stock + 10"}, {"note": "not permanent yet: other sessions still see the old stock", "tone": "warn"}, {"from": 0, "to": 1, "text": "COMMIT", "tone": "good"}, {"note": "both changes are saved together", "tone": "good"}, {"note": "…or send ROLLBACK instead: both are undone, as if never run", "tone": "bad"}], "caption": "Between START TRANSACTION and COMMIT your changes are pending. They become permanent all at once, or not at all. There is no outcome where only one of the two updates survives."}
+~~~
+
 ### Your undo button
 A transaction is also how you make a risky manual change safely:
 1. ~START TRANSACTION;~

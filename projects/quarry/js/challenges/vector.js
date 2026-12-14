@@ -33,6 +33,10 @@ A list of numbers: ~[3, 1]~ or ~[0.12, -0.4, 0.88, …]~. Think of it as a point
 
 The numbers come from an **embedding model**, which turns text, images or audio into vectors so that **similar things end up close together**. Search then becomes geometry: find the points nearest to the query's point. That's called **nearest-neighbour search**.
 
+~~~diagram
+{"type": "points", "points": [{"x": 0.2, "y": 0.8, "label": "tent care"}, {"x": 0.3, "y": 0.72, "label": "rain fly"}, {"x": 0.75, "y": 0.25, "label": "stove fuel"}, {"x": 0.8, "y": 0.4, "label": "camp coffee"}, {"x": 0.52, "y": 0.5, "label": "boots"}], "query": {"x": 0.27, "y": 0.6, "label": "how do I stay dry?"}, "k": 2, "axes": ["about cooking", "about shelter"], "caption": "A vector is a position. Real embeddings have hundreds of dimensions, but two are enough to see the idea: texts with similar meaning sit close together, and a search returns the points nearest the query."}
+~~~
+
 ### pgvector
 You don't need a special database to do this. The **pgvector** extension adds a ~vector~ type and distance operators to PostgreSQL, and it's one of the most widely used vector stores in production. This console is a real PostgreSQL with pgvector installed.
 

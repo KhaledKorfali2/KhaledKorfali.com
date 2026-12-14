@@ -158,6 +158,10 @@ The file has four hex ciphertexts. Exactly one was encrypted with **ECB** and co
 
 Signing is not encryption — a signed message isn't secret, it's *verifiable*. The two are often combined, but they solve different problems.
 
+\`\`\`diagram
+{"type": "sequence", "actors": ["Signer", "Anyone"], "steps": [{"note": "hash the message", "at": 0}, {"note": "sign hash with PRIVATE key", "at": 0, "tone": "warn"}, {"from": 0, "to": 1, "text": "message + signature"}, {"note": "hash the message again", "at": 1}, {"note": "check with signer's PUBLIC key", "at": 1, "tone": "good"}, {"note": "they match: it came from the key's owner and was not altered", "tone": "good"}], "caption": "Only the private key can make the signature, and anyone with the public key can check it. That one-way arrangement is what gives integrity, authentication and non-repudiation together."}
+\`\`\`
+
 ### Your task
 Read the scenario and name the property at issue: **integrity**, **authenticity**, or **non-repudiation**.`,
     hints: ["Is the question about whether the message changed (integrity), who sent it (authenticity), or whether the sender can later deny it (non-repudiation)?", "A signer trying to deny they ever signed is defeated by non-repudiation — only they hold the private key."],
@@ -200,6 +204,10 @@ Read the scenario and name the property at issue: **integrity**, **authenticity*
 - **Name match** — does the cert's subject (CN / Subject Alternative Name) match the hostname you visited? A **mismatch** is rejected.
 - **Trust chain** — is it signed by a trusted CA, chaining up to a trusted root? A **self-signed** cert (issuer = subject, no real CA) isn't trusted.
 - **Revocation** — has the CA revoked it (CRL/OCSP)?
+
+\`\`\`diagram
+{"type": "chain", "nodes": ["Root CA (already in your browser's trust list)", "Intermediate CA", "the site's certificate"], "links": ["signs the intermediate's certificate", "signs the site's certificate · name, dates and key must also check out"], "caption": "Trust is followed link by link, from a root your browser already holds down to the site. If any link is missing, expired, or made out to a different name, the chain breaks and the browser warns you."}
+\`\`\`
 
 ### Your task
 Read the certificate on the right and the hostname that was visited. Identify the single reason the browser rejects it (expired, name mismatch, or self-signed) and submit it.`,
@@ -264,6 +272,10 @@ It works with modular arithmetic. Public parameters: a prime **p** and a base **
 - Alice computes **B^a mod p**; Bob computes **A^b mod p**. Both equal **g^(ab) mod p** — the **shared secret**.
 
 An eavesdropper sees p, g, A and B but not a or b, and recovering them (the discrete-log problem) is infeasible for large numbers.
+
+\`\`\`diagram
+{"type": "sequence", "actors": ["Alice", "Eavesdropper", "Bob"], "steps": [{"note": "public numbers p and g: everyone knows them"}, {"note": "picks secret a", "at": 0}, {"note": "picks secret b", "at": 2}, {"from": 0, "to": 2, "text": "A = g^a mod p"}, {"from": 2, "to": 0, "text": "B = g^b mod p", "dashed": true}, {"note": "sees p, g, A and B", "at": 1, "tone": "warn"}, {"note": "B^a mod p = key", "at": 0, "tone": "good"}, {"note": "A^b mod p = key", "at": 2, "tone": "good"}], "caption": "Only A and B cross the wire. Each side combines the other's public value with its own secret and arrives at the same key. The eavesdropper has every transmitted number and still lacks a or b, which never left their owners."}
+\`\`\`
 
 ### Your task
 You are **Alice**. Using your secret and **Bob's public value**, compute the shared secret **B^a mod p** and submit the number. (The numbers are small — work it out step by step, reducing mod p as you go, or with any calculator.)`,

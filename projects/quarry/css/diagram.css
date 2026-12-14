@@ -1,0 +1,72 @@
+/* Lesson diagrams (js/diagram.js). Identical in Quarry and Breach: change both together. */
+.dg { margin: 16px 0; padding: 14px 14px 12px; background: #05070a; border: 1px solid var(--line); border-radius: var(--r); }
+.dg figcaption { margin-top: 10px; font-size: calc(13px * var(--lesson-scale, 1)); color: var(--text-2); line-height: 1.5; }
+.dg-svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; font-family: var(--mono); font-size: 11px; }
+.dg-svg text { fill: var(--text); }
+.dg-svg .dg-name { fill: var(--text-2); font-weight: 600; }
+.dg-svg .dg-th { fill: var(--text-2); font-weight: 600; }
+.dg-svg .dg-dim { fill: var(--text-3); opacity: .55; }
+.dg-svg .dg-null { fill: var(--amber); font-style: italic; }
+.dg-svg .dg-note { fill: var(--text-3); font-size: 9.5px; }
+.dg-svg .dg-on { fill: var(--accent-2); font-weight: 600; }
+.dg-head { fill: var(--panel-2); }
+.dg-frame { fill: none; stroke: var(--line-2); }
+.dg-rule { stroke: var(--line); }
+.dg-stub { stroke: var(--text-3); stroke-dasharray: 2 3; }
+.dg-arrow { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.dg-link { fill: none; stroke: currentColor; stroke-width: 1.6; opacity: .9; }
+.dg-stripe { fill: currentColor; }
+.dg-key { fill: currentColor; opacity: .16; }
+.dg-c0 { color: #5cc8ff; } .dg-c1 { color: #f5b14c; } .dg-c2 { color: #3ddc97; } .dg-c3 { color: #c79bff; }
+.dg-chain { display: flex; flex-direction: column; align-items: flex-start; font-family: var(--mono); font-size: 12.5px; }
+.dg-node { padding: 6px 12px; border: 1px solid var(--accent-line); background: var(--accent-soft); border-radius: 8px; color: var(--text); font-weight: 600; }
+.dg-edge { display: flex; align-items: center; gap: 12px; margin-left: 22px; min-height: 30px; color: var(--text-2); font-family: var(--font); font-size: 12.5px; }
+.dg-edge-line { align-self: stretch; width: 0; border-left: 2px solid var(--line-2); }
+.dg-part { stroke: var(--text-3); stroke-width: 1.5; }
+.dg-life { stroke: var(--line-2); stroke-dasharray: 3 4; }
+.dg-actor { fill: var(--panel-2); stroke: var(--line-2); }
+.dg-msg { fill: none; stroke: var(--text-2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.dg-dashed { stroke-dasharray: 5 4; }
+.dg-svg .dg-seq-text { fill: var(--text); font-size: 10.5px; }
+.dg-seq-note { fill: var(--panel-2); stroke: var(--line-2); }
+.dg-svg text.dg-t-bad { fill: #ff8a8a; } .dg-svg text.dg-t-good { fill: #3ddc97; } .dg-svg text.dg-t-warn { fill: #f5b14c; } .dg-svg text.dg-t-dim { fill: var(--text-3); } .dg-svg text.dg-t-accent { fill: var(--accent); }
+path.dg-t-bad { stroke: #ff6b6b; } path.dg-t-good { stroke: #3ddc97; } path.dg-t-warn { stroke: #f5b14c; } path.dg-t-dim { stroke: var(--text-3); } path.dg-t-accent { stroke: var(--accent); }
+rect.dg-t-bad { stroke: rgba(255, 107, 107, .6); fill: rgba(255, 107, 107, .1); } rect.dg-t-good { stroke: rgba(61, 220, 151, .6); fill: rgba(61, 220, 151, .1); } rect.dg-t-warn { stroke: rgba(245, 177, 76, .6); fill: rgba(245, 177, 76, .1); }
+.dg-leaf { fill: var(--panel-2); stroke: var(--line-2); }
+.dg-on-leaf { stroke: #5cc8ff; }
+.dg-off { color: var(--line-2); }
+.dg-found { opacity: .35; }
+.dg-pt { fill: var(--text-3); }
+.dg-near { fill: #5cc8ff; }
+.dg-query { fill: #f5b14c; }
+.dg-ray { stroke: #5cc8ff; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.dg-stack { display: flex; flex-direction: column; gap: 3px; max-width: 460px; margin: 0 auto; font-size: 12.5px; }
+.dg-stack-end { font-size: 11px; color: var(--text-3); text-align: center; padding: 2px 0; }
+.dg-cell { display: flex; align-items: baseline; gap: 10px; padding: 7px 12px; border: 1px solid var(--line-2); border-left-width: 4px; border-radius: 6px; background: var(--panel-2); }
+.dg-cell-label { font-family: var(--mono); font-weight: 600; color: var(--text); }
+.dg-cell-note { color: var(--text-2); font-size: 12px; flex: 1; }
+.dg-cell-size { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--text-3); white-space: nowrap; }
+.dg-cell.dg-mark { box-shadow: inset 0 0 0 1px rgba(255, 107, 107, .55); background: rgba(255, 107, 107, .09); }
+.dg-mark-key { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--text-2); }
+.dg-mark-key i { width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 107, 107, .55); background: rgba(255, 107, 107, .09); }
+.dg-cell.dg-t-bad, .dg-seg.dg-t-bad { border-color: rgba(255, 107, 107, .6); } .dg-cell.dg-t-bad .dg-cell-label, .dg-seg.dg-t-bad .dg-seg-label { color: #ff8a8a; }
+.dg-cell.dg-t-warn, .dg-seg.dg-t-warn { border-color: rgba(245, 177, 76, .6); } .dg-cell.dg-t-warn .dg-cell-label, .dg-seg.dg-t-warn .dg-seg-label { color: #f5b14c; }
+.dg-cell.dg-t-good, .dg-seg.dg-t-good { border-color: rgba(61, 220, 151, .6); } .dg-cell.dg-t-good .dg-cell-label, .dg-seg.dg-t-good .dg-seg-label { color: #3ddc97; }
+.dg-cell.dg-t-accent, .dg-seg.dg-t-accent { border-color: var(--accent-line); } .dg-cell.dg-t-accent .dg-cell-label, .dg-seg.dg-t-accent .dg-seg-label { color: var(--accent); }
+.dg-cell.dg-t-dim, .dg-seg.dg-t-dim { opacity: .55; }
+.dg-strips { display: grid; gap: 12px; }
+.dg-strip-title { font-size: 12px; color: var(--text-2); margin-bottom: 5px; }
+.dg-strip { display: flex; gap: 3px; overflow-x: auto; }
+.dg-seg { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 1px solid var(--line-2); border-top-width: 3px; border-radius: 6px; background: var(--panel-2); }
+.dg-seg-label { font-size: 11.5px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.dg-seg-value { font-family: var(--mono); font-size: 11.5px; color: var(--text); overflow-wrap: anywhere; }
+.dg-seg-sub { font-size: 10.5px; color: var(--text-3); overflow-wrap: anywhere; }
+.dg-tables { display: grid; gap: 8px; }
+.dg-table-scroll { overflow-x: auto; }
+.dg-table { border-collapse: collapse; font-family: var(--mono); font-size: 11.5px; }
+.dg-table th, .dg-table td { border: 1px solid var(--line-2); padding: 4px 9px; text-align: left; white-space: nowrap; }
+.dg-table th { background: var(--panel-2); color: var(--text-2); font-weight: 600; }
+.dg-table .dg-hl { background: var(--accent-soft); }
+.dg-table td.dg-null { color: #f5b14c; font-style: italic; }
+.dg-then { font-size: 12px; color: var(--accent-2, var(--accent)); font-weight: 600; padding-left: 4px; }
+.dg-then::before { content: "↓ "; }

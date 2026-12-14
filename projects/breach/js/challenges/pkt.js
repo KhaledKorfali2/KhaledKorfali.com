@@ -79,6 +79,10 @@ A header is not text. An IPv4 address is 4 raw bytes: \`c0 a8 01 0a\` is 192.168
 
 ${HEADER_MAP}
 
+\`\`\`diagram
+{"type": "bytes", "strips": [{"title": "One frame, as bytes on the wire", "segments": [{"label": "Ethernet", "value": "14 bytes", "sub": "starts at 0x00", "w": 14}, {"label": "IP", "value": "20 bytes", "sub": "starts at 0x0e", "w": 20, "tone": "accent"}, {"label": "TCP", "value": "20 bytes", "sub": "starts at 0x22", "w": 20, "tone": "good"}, {"label": "Payload", "value": "the data", "sub": "starts at 0x36", "w": 26, "tone": "warn"}]}], "caption": "Each layer is a header placed in front of the layer above it. Because the headers have known sizes, every field sits at a predictable offset: skip 14 bytes to reach IP, 20 more to reach TCP."}
+\`\`\`
+
 ### Your task
 \`frame.bin\` is one captured frame. Find the four bytes of the **destination IP address**, convert each from hex to decimal, and submit the address in dotted form. The Toolkit's number converter accepts values like \`0xac\`.`,
     hints: ["The destination address is the 4 bytes at offset 0x1e (30).", "In the hex view, row 00000010 holds bytes 16 to 31. Byte 30 is the 15th byte on that row; the address continues onto the next row.", "Convert each of the four hex bytes to decimal and join them with dots."],
@@ -122,6 +126,10 @@ Things you can now see in any hex dump:
 - **Little-endian**: least significant byte first. x86 and most ARM systems store 0x01BB in memory as \`bb 01\`. (You met this in the format-string challenge, where a leaked word came out reversed.)
 
 So if a C program on an x86 machine copies the two bytes \`01 bb\` straight off the wire into a \`uint16_t\` and uses it as a number, the CPU reads it little-endian and gets 0xBB01 = 47873 instead of 443.
+
+\`\`\`diagram
+{"type": "bytes", "strips": [{"title": "Port 8080 is 0x1F90. On the wire (big-endian, network order):", "segments": [{"label": "first byte", "value": "1F", "sub": "the big end", "tone": "good"}, {"label": "second byte", "value": "90", "tone": "good"}]}, {"title": "The same two bytes read the other way round (little-endian):", "segments": [{"label": "taken as the low byte", "value": "1F", "tone": "bad"}, {"label": "taken as the high byte", "value": "90", "sub": "gives 0x901F = 36895", "tone": "bad"}]}], "caption": "The bytes never change; only the order you combine them in does. Network protocols put the most significant byte first, so read left to right: 0x1F then 0x90 makes 0x1F90."}
+\`\`\`
 
 ### The C you need
 \`\`\`c
@@ -234,6 +242,10 @@ client  -- ACK      (0x10) -->  server
 If nothing is listening on the port, the server answers the SYN with **RST+ACK (0x14)** instead: the port is **closed**. No answer at all usually means a firewall dropped the packet (**filtered**).
 
 A SYN scan sends a SYN to each port and classifies it by the reply. That makes the flags byte alone enough to reconstruct what a scanner learned.
+
+\`\`\`diagram
+{"type": "sequence", "actors": ["Client", "Server"], "steps": [{"from": 0, "to": 1, "text": "SYN  (0x02)"}, {"from": 1, "to": 0, "text": "SYN + ACK  (0x12)", "dashed": true}, {"from": 0, "to": 1, "text": "ACK  (0x10)"}, {"note": "three packets: the connection is open", "tone": "good"}, {"note": "the same first packet sent to a closed port:"}, {"from": 0, "to": 1, "text": "SYN  (0x02)"}, {"from": 1, "to": 0, "text": "RST + ACK  (0x14)", "dashed": true, "tone": "bad"}], "caption": "The reply to a SYN tells you the state of the port. SYN+ACK means something is listening; RST+ACK means nothing is. A scanner needs only those two packets per port."}
+\`\`\`
 
 ### Your task
 \`flags.log\` lists packets with their raw flags byte. One host probes many ports on a server. Count how many of those ports answered as **open**. Ignore the unrelated traffic between other hosts.`,
@@ -426,6 +438,10 @@ ARP has **no authentication**. Any machine can send a reply, at any time, claimi
 
 and every victim that believes it starts sending its internet-bound traffic to the attacker, who forwards it on to the real gateway so nothing appears broken. That is **ARP spoofing** (or *ARP poisoning*), the classic way to become a **man-in-the-middle** on a local network: read cleartext traffic, capture credentials, tamper with responses.
 
+\`\`\`diagram
+{"type": "sequence", "actors": ["Victim", "Attacker", "Gateway"], "steps": [{"from": 0, "to": 2, "text": "who has 192.168.1.1?"}, {"from": 2, "to": 0, "text": "1.1 is at aa:aa", "dashed": true, "tone": "good"}, {"from": 1, "to": 0, "text": "1.1 is at ee:ee", "tone": "bad"}, {"note": "cache: 1.1 → ee:ee", "at": 0, "tone": "bad"}, {"from": 0, "to": 1, "text": "traffic for 1.1", "tone": "warn"}, {"from": 1, "to": 2, "text": "read, then forward", "tone": "warn"}], "caption": "ARP replies are believed without any check, and the latest one wins. A forged reply repoints the victim's entry for the gateway at the attacker's card, so the victim's traffic passes through the attacker on its way out."}
+\`\`\`
+
 ### What it looks like in a capture
 - The same IP address is claimed by **two different MAC addresses**.
 - A burst of **unsolicited** replies ("gratuitous ARP") repeating the claim every second or two, to keep the victims' caches poisoned.
@@ -507,6 +523,10 @@ So for bytes \`01 2c\`: (0x01 << 8) | 0x2c = 0x012c = 300. This is the portable 
 memcpy(reply + 3, payload, claimed);
 \`\`\`
 \`memcpy(dst, src, n)\` copies exactly n bytes. It doesn't look for a terminator and doesn't know how big either buffer is.
+
+\`\`\`diagram
+{"type": "bytes", "strips": [{"title": "An honest record: the length matches the payload", "segments": [{"label": "type", "value": "01", "w": 2}, {"label": "length", "value": "00 05", "sub": "says 5", "tone": "good", "w": 3}, {"label": "payload", "value": "h e l l o", "sub": "5 bytes", "w": 6}]}, {"title": "A lying record: same payload, bigger claim", "segments": [{"label": "type", "value": "01", "w": 2}, {"label": "length", "value": "40 00", "sub": "says 16384", "tone": "bad", "w": 3}, {"label": "payload", "value": "h e l l o", "sub": "5 bytes", "w": 6}, {"label": "whatever is next in memory", "value": "? ? ? ? ? ? …", "sub": "copied out because the length said so", "tone": "bad", "w": 8}]}], "caption": "The length field is a claim made by the sender. Code that copies that many bytes without comparing the claim to what actually arrived reads past the payload into its own memory."}
+\`\`\`
 
 ### The question to ask
 The function is told how many bytes were **actually received** (\`rec_len\`). Does it ever compare that with the length the packet **claims**? If a client sends a 5-byte payload but claims 16,000, where do the other bytes in the reply come from?

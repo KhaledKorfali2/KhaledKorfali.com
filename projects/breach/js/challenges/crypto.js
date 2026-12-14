@@ -320,6 +320,10 @@ Nothing to defend here \u2014 the lesson is recognition: classical substitution 
 
 A **salt** \u2014 a unique random value added to each password before hashing \u2014 fixes both: identical passwords get different hashes, and precomputed tables become useless.
 
+\`\`\`diagram
+{"type": "tables", "items": [{"name": "no salt: the same password always gives the same hash", "cols": ["user", "hash"], "rows": [["ana", "5f4dcc3b…"], ["ben", "5f4dcc3b…"], ["cy", "e10adc39…"]], "hl": [1]}, {"arrow": "add a different random salt for each user"}, {"name": "salted: the same password, different hashes", "cols": ["user", "salt", "hash"], "rows": [["ana", "9f2c", "b1a7e0…"], ["ben", "e04d", "77c95d…"], ["cy", "3ab8", "0d5e21…"]], "hl": [1, 2]}], "caption": "Without a salt, ana and ben are visibly sharing a password, and one precomputed table cracks both. With a salt, their hashes differ and an attacker must attack each account separately."}
+\`\`\`
+
 ### Your task
 Open the leaked table. Notice that one MD5 hash repeats across several users \u2014 that is their shared password. Crack it with the wordlist (hash each candidate with **Toolkit \u2192 MD5** and match), and submit the **password**.`,
     hints: ["Scan the hash column: one hash value appears on several rows. That is the reused password.", "Hash each wordlist entry with Toolkit \u2192 MD5 and compare to that repeated hash.", "When a candidate's MD5 matches the repeated hash, that word is the shared password."],
@@ -421,6 +425,10 @@ The file gives a known plaintext and its hash. Hash the plaintext with each algo
     lesson: `A plain hash proves a message was not *accidentally* corrupted \u2014 but anyone can recompute it, so it does not prove *who* sent it. An **HMAC** (Hash-based Message Authentication Code) fixes that by mixing a **secret key** into the hash: \`HMAC(key, message)\`. Only someone who knows the key can produce or verify it, so a valid HMAC proves both **integrity** (unchanged) and **authenticity** (came from a key-holder).
 
 This is how APIs and webhooks sign requests: the server recomputes the HMAC of the received body with the shared key and rejects the request if it does not match the signature sent. Tamper with the body and the HMAC no longer verifies \u2014 and an attacker without the key cannot forge a new one.
+
+\`\`\`diagram
+{"type": "sequence", "actors": ["Sender", "Receiver"], "steps": [{"note": "HMAC(key, message) = tag", "at": 0}, {"from": 0, "to": 1, "text": "message + tag"}, {"note": "HMAC(key, message) again", "at": 1}, {"note": "same tag: sent by a key holder, and unchanged", "tone": "good"}, {"note": "an attacker who edits the message can't make a new tag without the key", "tone": "bad"}], "caption": "Both sides hold the same secret key and it never travels. The receiver repeats the calculation and compares. Anyone can recompute a plain hash; only a key holder can recompute an HMAC."}
+\`\`\`
 
 ### Your task
 You have the **shared key** and two received messages, each with the HMAC the sender attached. Recompute each message's HMAC with **Toolkit \u2192 HMAC-SHA256** (enter the key) and compare. Submit the **filename** of the message whose HMAC does **not** match (the tampered one).`,

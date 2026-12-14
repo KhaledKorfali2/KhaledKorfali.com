@@ -16,6 +16,10 @@ Without help, the only way to find orders from one date is to read **every row**
 
 An **index** is a separate, sorted structure (a B-tree) that maps a column's values to the rows containing them, like the index at the back of a book. With an index on ~order_date~ the server jumps straight to the matching entries. On a 10-million-row table that's roughly 25 steps instead of 10 million reads.
 
+~~~diagram
+{"type": "tree", "root": [30, 60], "leaves": [[5, 12, 27], [30, 41, 55], [60, 72, 90]], "path": 1, "find": 41, "rowsLabel": "each entry in a leaf points at the full row in the table", "caption": "An index is a sorted copy of one column, arranged as a tree. To find 41 the server reads the root (41 is between 30 and 60, so take the middle branch), then one leaf. That is two small reads however large the table gets, instead of checking every row."}
+~~~
+
 ### EXPLAIN: ask the server for its plan
 Put ~EXPLAIN~ in front of a query and MySQL shows how it *would* run it, without running it:
 ~~~sql

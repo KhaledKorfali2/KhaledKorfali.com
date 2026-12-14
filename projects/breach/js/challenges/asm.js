@@ -174,6 +174,10 @@ ret                   ; pop the return address into rip
 
 The opening three lines are the **prologue**; \`leave\` / \`ret\` are the **epilogue**. \`call\` pushed the return address just before the prologue ran, so above \`rbp\` you find: saved rbp at \`[rbp+0]\`, return address at \`[rbp+8]\`.
 
+\`\`\`diagram
+{"type": "stack", "top": "higher addresses", "rows": [{"label": "return address", "size": "8 bytes", "note": "pushed by call", "tone": "bad"}, {"label": "saved rbp", "size": "8 bytes", "note": "pushed by push rbp · rbp now points here", "tone": "accent"}, {"label": "[rbp-0x4]", "size": "4 bytes", "note": "a local variable"}, {"label": "[rbp-0x8] …", "note": "more locals and buffers, made by sub rsp, N"}], "bottom": "rsp (top of the stack) · lower addresses", "caption": "After the prologue rbp stays fixed for the whole function, so every local is found at a negative offset from it and the saved rbp and return address sit just above. That is why [rbp-0x40] tells you a buffer starts 64 bytes below the saved rbp."}
+\`\`\`
+
 ### Finding the locals
 Locals are addressed relative to \`rbp\`, at negative offsets:
 - \`mov DWORD PTR [rbp-0x4], 0\` writes a 4-byte int local (\`DWORD\` = 4 bytes, \`QWORD\` = 8, \`BYTE\` = 1).

@@ -166,6 +166,10 @@ Each of the first two parts is just **Base64url-encoded JSON** — *not encrypte
 
 People constantly assume JWTs are secret and stuff sensitive information inside. It's readable by anyone who has the token.
 
+\`\`\`diagram
+{"type": "bytes", "strips": [{"title": "header . payload . signature", "segments": [{"label": "header", "value": "eyJhbGci…", "sub": "Base64 of JSON: which algorithm", "tone": "accent", "w": 3}, {"label": "payload", "value": "eyJ1c2Vy…", "sub": "Base64 of JSON: the claims. Anyone can read it", "tone": "warn", "w": 4}, {"label": "signature", "value": "SflKxwRJ…", "sub": "made with the server's key over the first two parts", "tone": "good", "w": 4}]}], "caption": "The first two parts are only encoded, not encrypted: decoding them shows everything inside. The third part is what stops someone editing the claims, and only if the server actually checks it."}
+\`\`\`
+
 ### How to read it
 Find the token (DevTools → Cookies). Copy the **middle** part (between the two dots) and decode it with **Toolkit → Base64 → text**. Base64url uses \`-\` and \`_\`; the Toolkit handles that.`,
     hints: ["The session cookie is a JWT: three Base64url parts split by dots.", "Copy the MIDDLE section (between the first and second dot) into the Toolkit.", "Base64 → text gives JSON. The flag is one of the fields."],

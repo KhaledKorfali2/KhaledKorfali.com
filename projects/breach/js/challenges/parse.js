@@ -201,6 +201,10 @@ The web server decodes the request once, giving \`%2e%2e%2f\`. The filter sees n
 
 \`../\` means "go up one directory", so a download handler that opens \`/srv/files/\` + name can be walked out of its folder to any file the process can read. That is **path traversal** (directory traversal).
 
+\`\`\`diagram
+{"type": "sequence", "actors": ["Request", "Filter", "File system"], "steps": [{"from": 0, "to": 1, "text": "%252e%252e%252f"}, {"note": "decoded: %2e%2e%2f", "at": 1}, {"note": "no ../ here: allow", "at": 1, "tone": "warn"}, {"from": 1, "to": 2, "text": "%2e%2e%2f"}, {"note": "decoded again: ../", "at": 2, "tone": "bad"}], "caption": "The filter and the file system each decode once. The filter judged a harmless-looking middle form; the dangerous one only appeared after its check. Decode fully first, then validate what will really be used."}
+\`\`\`
+
 ### Your task
 \`access.log\` shows requests to \`/download\`. The filter returned 403 for the obvious attempts. Find the traversal request that returned **200**, copy its \`file=\` value into the Toolkit and run **URL decode** until nothing changes. The decoded path contains the flag.`,
     hints: ["Filter the log for 200 and for %25: that is an encoded percent sign, the mark of double encoding.", "Copy everything after file= from that line into the Toolkit and run URL decode.", "Use 'Use output as input' and run URL decode a second time. The path now reads ../../… and ends with the flag."],

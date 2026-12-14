@@ -376,6 +376,10 @@ db.orders.aggregate([
 ~~~
 After unwinding, ~"$items.quantity"~ is a single number, and you can group on ~"$items.name"~. This is the document world's version of joining orders to order_items.
 
+~~~diagram
+{"type": "tables", "items": [{"name": "before: 2 order documents", "cols": ["_id", "items"], "rows": [[501, "[ {tent, qty 2}, {stove, qty 1} ]"], [502, "[ {lamp, qty 4} ]"]], "hl": [1]}, {"arrow": "$unwind on the items array"}, {"name": "after: 3 documents, one per item", "cols": ["_id", "items"], "rows": [[501, "{tent, qty 2}"], [501, "{stove, qty 1}"], [502, "{lamp, qty 4}"]], "hl": [1]}], "caption": "Each array element becomes its own document, and the rest of the order (here just _id) is copied onto every one. After that, items is a single object, so a $group can add up its fields."}
+~~~
+
 ### Expressions
 Inside stages you can compute with **expression operators**, written prefix-style with their arguments in an array:
 

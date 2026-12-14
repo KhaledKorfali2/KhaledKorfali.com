@@ -297,6 +297,10 @@ Every read goes through the same three steps. It is called **cache-aside** (or l
 ~~~
 The first visitor to a product page pays for the database query. Everyone after them, until the key expires, is served from memory.
 
+~~~diagram
+{"type": "sequence", "actors": ["App", "Cache", "Database"], "steps": [{"from": 0, "to": 1, "text": "GET cache:product:7"}, {"from": 1, "to": 0, "text": "(nil): a miss", "dashed": true, "tone": "warn"}, {"from": 0, "to": 2, "text": "read product 7"}, {"from": 2, "to": 0, "text": "the row", "dashed": true}, {"from": 0, "to": 1, "text": "SET … EX 300", "tone": "good"}, {"note": "the next request, within 5 minutes"}, {"from": 0, "to": 1, "text": "GET cache:product:7"}, {"from": 1, "to": 0, "text": "a hit", "dashed": true, "tone": "good"}, {"note": "not asked", "at": 2, "tone": "dim"}], "caption": "The application does all the work: it asks the cache first, and only on a miss goes to the database and then stores what it found. The cache and the database never talk to each other."}
+~~~
+
 ### This console's database
 The cache lives here; the product rows live in a SQL database that the application would query. To let you play the application, this console has two **lesson-only commands that are not part of Redis**:
 
@@ -367,6 +371,10 @@ Cache-aside told you what to do on a **read**. On a **write**, the standard rule
 2. DELETE the cache key
 ~~~
 That is **invalidation**. The next read misses, loads the fresh row and caches it. The application code that updated the price skipped step 2.
+
+~~~diagram
+{"type": "sequence", "actors": ["App", "Cache", "Database"], "steps": [{"from": 0, "to": 2, "text": "UPDATE price = 21.50"}, {"from": 2, "to": 0, "text": "ok", "dashed": true}, {"from": 0, "to": 1, "text": "DEL cache:product:7", "tone": "good"}, {"note": "a later read"}, {"from": 0, "to": 1, "text": "GET cache:product:7"}, {"from": 1, "to": 0, "text": "(nil): a miss", "dashed": true, "tone": "warn"}, {"from": 0, "to": 2, "text": "read product 7"}, {"from": 2, "to": 0, "text": "new price", "dashed": true, "tone": "good"}], "caption": "Write to the database first, then delete the cached copy. The next read misses, goes to the database and refills the cache with the new value."}
+~~~
 
 ### Why delete, not update?
 Writing the new value into the cache looks more efficient, and it has a race. Two requests update the same product at nearly the same time; their database writes land in one order and their cache writes in the other. The cache now holds the loser, and nothing will correct it until the TTL. A delete can't leave a wrong value behind: the worst case is one extra miss.

@@ -249,6 +249,10 @@ products.groupby("category_id")["price"].agg(["min", "max", "mean"])
 ~~~
 Pick the column to aggregate in brackets after ~groupby~, then call the aggregate: ~sum~, ~mean~, ~min~, ~max~, ~count~, ~nunique~ (count distinct), ~median~.
 
+~~~diagram
+{"type": "group", "name": "orders", "cols": ["order_id", "status", "total"], "rows": [[1, "paid", 40], [2, "shipped", 25], [3, "paid", 10], [4, "cancelled", 60], [5, "shipped", 5]], "by": 1, "agg": {"fn": "SUM", "col": 2, "as": "total"}, "label": "orders.groupby('status')['total'].sum()", "caption": "Split, apply, combine in one picture: rows are split by status (the colours), sum is applied to each group's totals, and the answers are combined into one row per group."}
+~~~
+
 ### Named aggregation
 For several calculations with your own column names:
 
@@ -495,6 +499,10 @@ It's a ~groupby~ on two keys, with one key's values spread out into columns.
 
 - ~aggfunc~ can be ~"sum"~, ~"mean"~, ~"count"~, ~"nunique"~… or a list of them.
 - ~margins=True~ adds row and column totals.
+
+~~~diagram
+{"type": "tables", "items": [{"name": "long: one row per (status, year)", "cols": ["status", "year", "orders"], "rows": [["paid", 2024, 30], ["paid", 2025, 42], ["shipped", 2024, 18], ["shipped", 2025, 25]], "hl": [1]}, {"arrow": "pivot_table(index='status', columns='year', values='orders')"}, {"name": "wide: one row per status, one column per year", "cols": ["status", "2024", "2025"], "rows": [["paid", 30, 42], ["shipped", 18, 25]], "hl": [1, 2]}], "caption": "The values of the year column become column headings. The same four numbers are there, rearranged from a list into a grid."}
+~~~
 
 ### crosstab: counting made simple
 When all you want is counts of two categorical columns against each other:

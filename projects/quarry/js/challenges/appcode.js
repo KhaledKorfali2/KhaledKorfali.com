@@ -360,6 +360,10 @@ for order in orders:
 ~~~
 One query for the list, then one (here, two) for **each** row: the **N+1 problem**. With 10 pending orders it is 21 queries. With 10,000 it is 20,001.
 
+~~~diagram
+{"type": "sequence", "actors": ["App", "Database"], "steps": [{"from": 0, "to": 1, "text": "SELECT … FROM orders LIMIT 3"}, {"from": 1, "to": 0, "text": "3 orders", "dashed": true}, {"from": 0, "to": 1, "text": "SELECT … customer 12", "tone": "warn"}, {"from": 0, "to": 1, "text": "SELECT … customer 40", "tone": "warn"}, {"from": 0, "to": 1, "text": "SELECT … customer 7", "tone": "warn"}, {"note": "1 query for the list + N for the rows = N + 1 round trips", "tone": "warn"}, {"from": 0, "to": 1, "text": "SELECT … FROM orders JOIN customers", "tone": "good"}, {"from": 1, "to": 0, "text": "3 rows, names included", "dashed": true, "tone": "good"}], "caption": "Each arrow is a trip across the network. The loop makes one trip per order; the join gets the same data in one."}
+~~~
+
 ### Why it is slow
 Each query is fast. Each one is also a **round trip**: send, wait, receive. Against a server a few milliseconds away, 20,001 round trips is the better part of a minute, to fetch data one query could return in a few milliseconds. In this console the database is in the same process, so you won't feel it; in production it is the single most common cause of a slow page.
 

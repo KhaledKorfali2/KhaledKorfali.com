@@ -211,6 +211,10 @@ GROUP BY country;
 
 Picture the server sorting rows into piles, one pile per distinct ~country~, and then running ~COUNT(*)~ on each pile. You get one output row per pile.
 
+~~~diagram
+{"type": "group", "name": "orders", "cols": ["order_id", "status"], "rows": [[1, "paid"], [2, "shipped"], [3, "paid"], [4, "cancelled"], [5, "shipped"], [6, "paid"]], "by": 1, "agg": {"fn": "COUNT", "col": null, "as": "orders"}, "label": "SELECT status, COUNT(*) AS orders … GROUP BY status", "caption": "Every row is sent to the group that shares its status, and each group is then squeezed into a single result row. Six rows go in; three come out, one per distinct status."}
+~~~
+
 ### The rule
 Every column in ~SELECT~ must be either
 - listed in ~GROUP BY~, or

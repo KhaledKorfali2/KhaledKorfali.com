@@ -165,6 +165,10 @@ The ~OVER (…)~ clause defines the "window" of rows the function looks at:
 - ~ORDER BY price DESC~ orders rows *inside* each group.
 - ~ROW_NUMBER()~ then numbers them 1, 2, 3… restarting in each partition.
 
+~~~diagram
+{"type": "window", "cols": ["category", "name", "price"], "rows": [["Tents", "Ridgeline", 290], ["Tents", "Basecamp", 230], ["Tents", "Solo", 230], ["Stoves", "Trail", 80], ["Stoves", "Pocket", 45]], "partition": 0, "fn": "rank", "col": 2, "as": "rank", "label": "RANK() OVER (PARTITION BY category ORDER BY price DESC)", "caption": "Compare with GROUP BY: no rows disappear. Each row keeps its own line and gains one new value, worked out by looking only at the rows in its own partition (the colours). The count restarts at 1 for each category, and the two tents that tie on price share rank 2."}
+~~~
+
 ### Three ranking functions
 | Function | Ties | Example for prices 50, 50, 30 |
 |---|---|---|
@@ -217,6 +221,10 @@ Without ~ORDER BY~, the window is the whole partition, which is handy for "share
 SELECT name, price,
        ROUND(100 * price / SUM(price) OVER (), 1) AS pct_of_all
 FROM products;
+~~~
+
+~~~diagram
+{"type": "window", "cols": ["order_date", "total"], "rows": [["Jan 03", 40], ["Jan 05", 25], ["Jan 09", 10], ["Jan 12", 60]], "partition": null, "fn": "running_sum", "col": 1, "as": "running_total", "label": "SUM(total) OVER (ORDER BY order_date)", "caption": "For each row, the window is every row from the start up to this one. So the new column is 40, then 40 + 25, then 40 + 25 + 10, and so on: the sum so far."}
 ~~~
 
 ### Looking at neighbouring rows

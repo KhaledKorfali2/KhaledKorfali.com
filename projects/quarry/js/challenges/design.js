@@ -209,6 +209,10 @@ The formal version comes as "normal forms". In plain terms:
 - **1NF:** one value per cell. No comma-separated lists, no ~phone1, phone2, phone3~ columns.
 - **2NF / 3NF:** every non-key column describes the **whole key and nothing but the key**. ~plan_price~ depends on ~plan_name~, not on the signup, so it has to move out.
 
+~~~diagram
+{"type": "tables", "items": [{"name": "before: one wide table (simplified)", "cols": ["email", "plan", "price"], "rows": [["ana@x.io", "pro", 20], ["ben@x.io", "pro", 20], ["cy@x.io", "free", 0], ["di@x.io", "pro", 20]], "hl": [1, 2]}, {"arrow": "split so each fact is stored once"}, {"name": "plans", "cols": ["plan_id", "name", "price"], "rows": [[1, "pro", 20], [2, "free", 0]], "hl": [0]}, {"name": "subscribers", "cols": ["email", "plan_id"], "rows": [["ana@x.io", 1], ["ben@x.io", 1], ["cy@x.io", 2], ["di@x.io", 1]], "hl": [1]}], "caption": "Before, the price of the pro plan is written three times, so changing it means finding every copy. After, it is one cell in plans, and each subscriber just points at a plan by its id."}
+~~~
+
 ### Doing the migration
 ~~~sql
 -- 1. the lookup table, filled with the distinct values

@@ -320,6 +320,10 @@ SELECT xmin, ctid, order_id, status FROM orders WHERE order_id = 1;
 ~~~
 ~xmin~ is the id of the transaction that created this version; ~ctid~ is its physical position. Update the row and select again: both change, because it is a new version. The old versions are cleaned up later by **VACUUM**, which normally runs by itself.
 
+~~~diagram
+{"type": "sequence", "actors": ["Session A", "row: stock", "Session B"], "steps": [{"from": 0, "to": 1, "text": "BEGIN; UPDATE … = 9"}, {"note": "new version, uncommitted", "at": 1, "tone": "warn"}, {"from": 2, "to": 1, "text": "SELECT stock"}, {"from": 1, "to": 2, "text": "10 (the old version)", "dashed": true, "tone": "good"}, {"from": 0, "to": 1, "text": "COMMIT"}, {"from": 2, "to": 1, "text": "SELECT stock"}, {"from": 1, "to": 2, "text": "9", "dashed": true}], "caption": "The update does not overwrite the row. It writes a new version next to the old one, and a reader is handed the newest version that was committed when it looked. Session B never waits and never sees a half-finished change."}
+~~~
+
 ### Writers still queue behind writers
 Two transactions updating the **same row** can't both win. The second waits for the first to commit or roll back. That is a row lock, taken automatically by UPDATE and DELETE.
 

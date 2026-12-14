@@ -99,6 +99,33 @@ flashcard to the site's Review page: the title as the question and the start
 of the `debrief` as the answer. So write the first paragraph of each debrief
 as a summary that stands on its own.
 
+## Diagrams in lessons
+
+A fenced block with the language `diagram` and a JSON body draws a figure. The renderer is `js/diagram.js` and its styles are `css/diagram.css`; both files are identical in Quarry and Breach, so change them together. The full spec for each type is in the comment at the top of `js/diagram.js`.
+
+| Type | Use it for |
+|---|---|
+| `join` | two tables, a line per matching pair of rows, and the computed result (`kind` inner, left or full) |
+| `chain` | a column of boxes with one relationship per connection |
+| `group` | rows collapsing into one computed row per group (GROUP BY) |
+| `window` | the same rows with one computed column added (rank, running total) |
+| `sequence` | who sends what to whom, top to bottom (transactions, caches, handshakes) |
+| `tree` | an index: a root pointing at sorted leaves, with the path to one key |
+| `points` | vectors as dots, with the query joined to its nearest neighbours |
+| `stack` | memory laid out top to bottom, with the cells an overflow reaches marked |
+| `bytes` | strips of labelled bytes or fields (packet layers, byte order, tokens) |
+| `tables` | small before and after tables with an arrow between them |
+
+Rules:
+- Every diagram needs a `caption` that tells the reader what to notice.
+- Results of `join`, `group` and `window` are computed from the rows, so they can't disagree with them.
+- Keep tables to 2 or 3 columns and about 5 rows, and sequence text to 70 characters (about 25 for a message between neighbours of three actors).
+- Don't put a double quote inside a string value: the lesson is a JS template literal, so `\"` arrives as a bare quote and breaks the JSON. Use single quotes.
+
+A spec that fails to parse is shown as plain text. `node test/diagrams.mjs` checks every diagram in the lessons. To look at one, open its lesson; a diagram should be checked as a screenshot at lesson-pane width (about 560px).
+
+In Breach a diagram shows how something works or what a defender sees in the evidence. It never lays out working attack steps.
+
 ## Practice problems
 
 `js/practice/` holds extra problems that open once a lesson is solved (`#/practice`, `#/p/<id>`). Each is a challenge with a new target and no walkthrough:

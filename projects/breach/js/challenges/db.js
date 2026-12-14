@@ -104,6 +104,10 @@ FROM logins
 GROUP BY username;          -- one output row per username
 \`\`\`
 
+\`\`\`diagram
+{"type": "group", "name": "failed_logins", "cols": ["id", "src_ip"], "rows": [[1, "203.0.113.7"], [2, "10.0.0.5"], [3, "203.0.113.7"], [4, "203.0.113.7"], [5, "10.0.0.9"], [6, "203.0.113.7"]], "by": 1, "agg": {"fn": "COUNT", "col": null, "as": "attempts"}, "label": "SELECT src_ip, COUNT(*) AS attempts … GROUP BY src_ip", "caption": "Every row goes to the group that shares its src_ip, and each group collapses to one result row with its count. Six log lines become three, and the address doing most of the knocking stands out."}
+\`\`\`
+
 ### ORDER BY and LIMIT
 \`\`\`sql
 ORDER BY attempts DESC      -- biggest first (ASC is the default)
@@ -186,6 +190,10 @@ WHERE d.bytes > 1000000;
 - After the join you can filter and select using columns from **both** tables.
 
 Investigations are almost always joins: the event is in one table, the "who" or "what" it refers to is in another.
+
+\`\`\`diagram
+{"type": "join", "kind": "inner", "on": "a.id = d.account_id", "left": {"name": "downloads d", "cols": ["file", "account_id"], "key": 1, "rows": [["payroll.xlsx", 3], ["notes.txt", 1], ["keys.zip", 3]]}, "right": {"name": "accounts a", "cols": ["id", "username"], "key": 0, "rows": [[1, "ines"], [2, "wren"], [3, "tess"]]}, "caption": "Each line is one pair of rows the ON rule matches, and each becomes one row of the result: the download with its account's details beside it. tess made two downloads, so appears twice; wren made none, so does not appear."}
+\`\`\`
 
 ### Your task
 Files under \`finance/\` should only be downloaded by members of the \`finance\` department. Exactly one download breaks that rule. Find the username responsible.`,

@@ -137,14 +137,28 @@ summary that stands on its own.
 
 ## Diagrams in lessons
 
-A fenced block with the language `diagram` and a JSON body draws a figure (`js/diagram.js`, styles `.dg…` in `css/app.css`):
+A fenced block with the language `diagram` and a JSON body draws a figure. The renderer is `js/diagram.js` and its styles are `css/diagram.css`; both files are identical in Quarry and Breach, so change them together. The full spec for each type is in the comment at the top of `js/diagram.js`.
 
-- `{"type":"join","kind":"inner"|"left"|"full","on":"…","left":{name,cols,key,rows},"right":{…},"caption":"…"}` draws both tables, a line per matching pair of rows, and the result the join returns (computed from the rows, so it can't disagree with them). `key` is the index of the join column; use `null` for NULL. Keep to 2 columns and up to 5 rows a side, with short values, so it stays readable in a narrow lesson pane.
-- `{"type":"chain","nodes":[…],"links":[…],"caption":"…"}` draws tables as a column of boxes with one relationship per connection (n nodes, n-1 links).
+| Type | Use it for |
+|---|---|
+| `join` | two tables, a line per matching pair of rows, and the computed result (`kind` inner, left or full) |
+| `chain` | a column of boxes with one relationship per connection |
+| `group` | rows collapsing into one computed row per group (GROUP BY, groupby) |
+| `window` | the same rows with one computed column added (rank, running total) |
+| `sequence` | who sends what to whom, top to bottom (transactions, caches, handshakes) |
+| `tree` | an index: a root pointing at sorted leaves, with the path to one key |
+| `points` | vectors as dots, with the query joined to its nearest neighbours |
+| `stack` | memory laid out top to bottom, with the cells an overflow reaches marked |
+| `bytes` | strips of labelled bytes or fields (packet layers, byte order, tokens) |
+| `tables` | small before and after tables with an arrow between them |
 
-Options for a join: `label` replaces the "LEFT JOIN ON …" line (used for `merge()`, `$lookup`, `LATERAL`); `"using": true` shows the key once in the result; `"perLeft": n` keeps the first n matches per left row. Don't put double quotes inside a string value: the lesson is a JS template literal, so `\"` arrives as a bare quote and breaks the JSON.
+Rules:
+- Every diagram needs a `caption` that tells the reader what to notice.
+- Results of `join`, `group` and `window` are computed from the rows, so they can't disagree with them.
+- Keep tables to 2 or 3 columns and about 5 rows, and sequence text to 70 characters (about 25 for a message between neighbours of three actors).
+- Don't put a double quote inside a string value: the lesson is a JS template literal, so `\"` arrives as a bare quote and breaks the JSON. Use single quotes.
 
-A spec that fails to parse is shown as plain text. `node test/diagrams.mjs` checks every diagram in the lessons.
+A spec that fails to parse is shown as plain text. `node test/diagrams.mjs` checks every diagram in the lessons. To look at one, open its lesson; a diagram should be checked as a screenshot at lesson-pane width (about 560px).
 
 ## Practice problems
 
