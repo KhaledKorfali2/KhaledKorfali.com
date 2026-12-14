@@ -133,9 +133,15 @@ async function viewChallenge(c) {
   const renderHints = () => {
     const used = Math.min(store.hintsUsed(c.id), c.hints.length);
     hintsBox.replaceChildren(...[
-      ...c.hints.slice(0, used).map((h, i) => el("div", { class: "hint" }, el("b", { text: `Hint ${i + 1}` }), md(h))),
-      used < c.hints.length ? el("button", { type: "button", class: "btn btn-ghost", on: { click: () => { store.useHint(c.id); renderHints(); } } },
-        icon(ICONS.bulb, 15), used ? `Another hint (${used}/${c.hints.length})` : `Stuck? Reveal a hint (${c.hints.length} available)`) : null].filter(Boolean));
+      // The last hint gives the answer away, so it is labelled as such before and after it is revealed.
+      ...c.hints.slice(0, used).map((h, i) => (i === c.hints.length - 1
+        ? el("div", { class: "hint hint-answer" }, el("b", { text: `Hint ${i + 1} · the answer` }), md(h))
+        : el("div", { class: "hint" }, el("b", { text: `Hint ${i + 1}` }), md(h)))),
+      used < c.hints.length - 1 ? el("button", { type: "button", class: "btn btn-ghost", on: { click: () => { store.useHint(c.id); renderHints(); } } },
+        icon(ICONS.bulb, 15), used ? `Another hint (${used}/${c.hints.length})` : `Stuck? Reveal a hint (${c.hints.length} available)`) : null,
+      used === c.hints.length - 1 ? el("div", { class: "hint-last" },
+        el("button", { type: "button", class: "btn btn-ghost btn-answer", on: { click: () => { store.useHint(c.id); renderHints(); } } }, icon(ICONS.bulb, 15), "Reveal the answer"),
+        el("span", { text: c.hints.length > 1 ? "The last hint gives the answer away. Try once more first if you can." : "This lesson's only hint gives the answer away." })) : null].filter(Boolean));
   };
   renderHints();
 

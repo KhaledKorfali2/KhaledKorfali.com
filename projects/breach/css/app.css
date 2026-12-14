@@ -159,6 +159,11 @@ a.node:hover { border-color: var(--line-2); background: var(--panel-3); text-dec
 .hints { display: grid; gap: 10px; padding-top: 6px; }
 .hint { background: var(--amber-soft); border: 1px solid rgba(245, 177, 76, .3); border-radius: var(--r); padding: 10px 14px; font-size: calc(14.5px * var(--lesson-scale, 1)); }
 .hint b { color: var(--amber); font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: 2px; }
+.hint-answer { background: var(--danger-soft); border-color: rgba(255, 107, 107, .35); }
+.hint-answer b { color: var(--danger); }
+.hint-last { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); }
+.btn-answer { border-color: rgba(255, 107, 107, .45); color: var(--danger); }
+.btn-answer:hover { background: var(--danger-soft); }
 .hint code { font-size: .9em; background: rgba(0,0,0,.25); padding: 1px 5px; border-radius: 4px; }
 .submit { position: sticky; bottom: -48px; background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-lg); padding: 14px; margin-top: 22px !important; }
 .submit-label { font: 600 12px var(--mono); color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; }
