@@ -1,0 +1,2663 @@
+# Endemic prompt source. Run `python3 build.py` after editing; it writes ../data.js.
+#
+#   ## Topic name
+#   ? prompt-id | The prompt the player sees
+#   @strip word word     also accept each answer without that trailing word
+#   @lastname            also accept the last word of each answer (surnames)
+#   Display name = Wikipedia article title | alias | alias
+#   *Display name        a leading * hand-picks this answer as the prompt's Holotype
+#   +Display name        a leading + forces an everyday answer into the commonest tier
+#   x Wrong answer | alias : why it does not count (shown to the player)
+#
+# The Wikipedia title is only needed when it differs from the display name.
+# Rarity is not written here: build.py ranks each prompt's answers by how much
+# their Wikipedia articles are read and how many languages have them.
+
+## Cells and molecules
+
+? organelle | Name an organelle or structure found in eukaryotic cells
+Nucleus = Cell nucleus
+Mitochondrion | mitochondria
+Chloroplast
+Ribosome
+Golgi apparatus | golgi | golgi body | golgi complex
+Endoplasmic reticulum | er | rough er | smooth er | rough endoplasmic reticulum | smooth endoplasmic reticulum
+Lysosome
+Vacuole
+Peroxisome
+Cytoskeleton
+Centriole
+Centrosome
+Nucleolus
+Cell membrane | plasma membrane
+Cell wall
+Cilium | cilia
+Flagellum | flagella
+Proteasome
+Endosome
+Microtubule
+Vesicle = Vesicle (biology and chemistry)
+Cytoplasm
+Nuclear envelope | nuclear membrane
+Glyoxysome
+Autophagosome
+Plasmodesma | plasmodesmata
+Amyloplast
+Chromoplast
+Microfilament | actin filament
+Melanosome
+Acrosome
+Nuclear pore = Nuclear pore complex
+x Capsule | nucleoid | plasmid | pilus | pili : That belongs to bacteria. This prompt wants eukaryotic cells.
+
+? amino-acid | Name one of the 20 standard amino acids
+Alanine | ala
+Arginine | arg
+Asparagine | asn
+Aspartic acid | aspartate | asp
+Cysteine | cys
+Glutamic acid | glutamate | glu
+Glutamine | gln
+Glycine | gly
+Histidine | his
+Isoleucine | ile
+Leucine | leu
+Lysine | lys
+Methionine | met
+Phenylalanine | phe
+Proline | pro
+Serine | ser
+Threonine | thr
+Tryptophan | trp
+Tyrosine | tyr
+Valine | val
+x Selenocysteine | pyrrolysine : A real 21st or 22nd amino acid, but not one of the standard 20.
+x Taurine | ornithine | citrulline | carnitine | creatine : Not one of the 20 amino acids that the genetic code builds proteins from.
+
+? vitamin | Name a vitamin, by letter or by chemical name
++Vitamin A | retinol | a
++Vitamin C | ascorbic acid | c
++Vitamin D | calciferol | cholecalciferol | d
+Vitamin E | tocopherol | e
+Vitamin K | phylloquinone | k
+Thiamine | vitamin b1 | b1 | thiamin
+Riboflavin | vitamin b2 | b2
+Niacin = Vitamin B3 | vitamin b3 | b3 | nicotinic acid
+Pantothenic acid | vitamin b5 | b5
+Vitamin B6 | pyridoxine | b6
+Biotin | vitamin b7 | b7 | vitamin h
+Folate | folic acid | vitamin b9 | b9
+Vitamin B12 | cobalamin | b12
+x Calcium | iron | zinc | magnesium | potassium : That is a mineral, not a vitamin.
+x Omega 3 | omega-3 | fish oil : A fatty acid, not a vitamin.
+
+? enzyme | Name an enzyme
+Amylase
+Pepsin
+Trypsin
+Lipase
+Lactase
+Catalase
+DNA polymerase
+RNA polymerase
+Helicase
+DNA ligase | ligase
+ATP synthase
+RuBisCO | rubisco
+Lysozyme
+Protease | peptidase
+Sucrase
+Maltase
+Chymotrypsin
+Telomerase
+Reverse transcriptase
+Topoisomerase
+Primase
+Kinase
+Phosphatase
+Carbonic anhydrase
+Acetylcholinesterase
+Cellulase
+Urease
+Hexokinase
+Luciferase
+Restriction enzyme | restriction endonuclease
+Nitrogenase
+Pyruvate kinase
+Cas9
+Chymosin | rennin
+Thrombin
+Renin
+Lactate dehydrogenase
+Alcohol dehydrogenase
+Superoxide dismutase
+Integrase
+Nuclease
+Phosphofructokinase
+x Lactose | maltose | sucrose | cellulose | amylose : The ending -ose marks a sugar. The enzyme that breaks it down ends in -ase.
+x Insulin | glucagon : A hormone, not an enzyme.
+x Hemoglobin | haemoglobin | collagen | keratin : A protein, but it does not catalyse a reaction.
+
+? cell-cycle | Name a phase of the cell cycle or of mitosis
+@strip phase
+Interphase
+G1 phase | g1 | gap 1
+S phase | synthesis | s
+G2 phase | g2 | gap 2
+Prophase
+Prometaphase
+Metaphase
+Anaphase
+Telophase
+Cytokinesis
+G0 phase | g0
+Mitosis | m phase
+x Meiosis : Meiosis is a separate kind of division that makes sex cells, not a phase of the cell cycle.
+
+? respiration | Name a molecule that takes part in cellular respiration
++Glucose
+Pyruvate = Pyruvic acid | pyruvic acid
+Acetyl-CoA | acetyl coenzyme a
+Citrate = Citric acid | citric acid
+Oxaloacetate = Oxaloacetic acid | oxaloacetic acid
++ATP = Adenosine triphosphate | adenosine triphosphate
+ADP = Adenosine diphosphate | adenosine diphosphate
+NADH = Nicotinamide adenine dinucleotide | nad | nad+
+FADH2 = Flavin adenine dinucleotide | fad
+Carbon dioxide | co2
++Oxygen | o2
+Water | h2o
+Succinate = Succinic acid | succinic acid
+Fumarate = Fumaric acid | fumaric acid
+Malate = Malic acid | malic acid
+Alpha-ketoglutarate = Α-Ketoglutaric acid | ketoglutarate | alpha ketoglutaric acid
+Isocitrate = Isocitric acid | isocitric acid
+Glucose 6-phosphate | g6p
+Glyceraldehyde 3-phosphate | g3p
+Phosphoenolpyruvate = Phosphoenolpyruvic acid | pep
+Succinyl-CoA
+Coenzyme Q = Coenzyme Q10 | ubiquinone | coq10
+Cytochrome c
+x Chlorophyll : Chlorophyll belongs to photosynthesis, not respiration.
+
+? body-element | Name a chemical element the human body needs to live
++Oxygen
++Carbon
+Hydrogen
+Nitrogen
++Calcium
+Phosphorus
+Potassium
+Sulfur | sulphur
+Sodium
+Chlorine | chloride
+Magnesium
++Iron
+Zinc
+Iodine
+Selenium
+Copper
+Manganese
+Molybdenum
+Cobalt
+x Lead | mercury | arsenic | cadmium : Toxic, and the body has no use for it.
+x Gold | silver | helium | neon | argon : The body has no known need for it.
+
+? carbohydrate | Name a sugar or other carbohydrate
+Glucose | dextrose
+Fructose
+Sucrose | table sugar
+Lactose
+Maltose
+Galactose
+Starch
+Cellulose
+Glycogen
+Chitin
+Ribose
+Deoxyribose
+Amylose
+Amylopectin
+Trehalose
+Mannose
+Xylose
+Pectin
+Inulin
+Raffinose
+Dextrin
+Maltodextrin
+Hyaluronic acid | hyaluronan
+Agarose
+Cellobiose
+Arabinose
+Hemicellulose
+Dextran
+Stachyose
+Lactulose
+Callose
+Fucose
+Rhamnose
+Glucosamine
+x Amylase | lactase | maltase | sucrase | cellulase : The ending -ase marks an enzyme. The sugar it breaks down ends in -ose.
+x Aspartame | saccharin | sucralose | stevia : A sweetener, but not a carbohydrate.
+x Insulin : Insulin is a protein hormone that controls blood sugar. It is not a sugar.
+
+? pigment | Name a biological pigment
+Chlorophyll
+Carotene | beta carotene
+Xanthophyll
+Anthocyanin
+Melanin
+Hemoglobin | haemoglobin
+Carotenoid
+Lycopene
+Lutein
+Phycocyanin
+Phycoerythrin
+Bilirubin
+Biliverdin
+Betalain
+Rhodopsin
+Hemocyanin
+Zeaxanthin
+Astaxanthin
+Fucoxanthin
+Bacteriochlorophyll
+Phytochrome
+Flavonoid
+Myoglobin
+Urobilin
+Luciferin
+Psittacofulvin
+Heme | haem
+Curcumin
+Capsanthin
+Carminic acid | carmine
+Tyrian purple
+Retinal
+Violacein
+Prodigiosin
+Bacteriorhodopsin
+Lipofuscin
+Turacin
+
+? protein | Name a protein found in the human body
+Hemoglobin | haemoglobin
+Collagen
+Keratin
+Insulin
+Actin
+Myosin
+Albumin = Human serum albumin | serum albumin
+Elastin
+Myoglobin
+Fibrinogen | fibrin
+Antibody | immunoglobulin
+Tubulin
+Histone
+Ferritin
+Transferrin
+Titin
+Casein
+Thrombin
+Dystrophin
+Rhodopsin
+p53
+Kinesin
+Dynein
+Fibronectin
+Laminin
+Interferon
+Amylase
+Pepsin
+Lysozyme
+Ubiquitin
+Calmodulin
+Troponin
+Tropomyosin
+Cytochrome c
+Aquaporin
+Spectrin
+Integrin
+Cadherin
+Opsin
+Amyloid beta | beta amyloid
+Tau = Tau protein
+Huntingtin
+CFTR = Cystic fibrosis transmembrane conductance regulator
+Lactoferrin
+Mucin
+Perforin
+Desmin
+Vimentin
+Fibrillin
+C-reactive protein | crp
+Thyroglobulin
+Lamin
+x Melanin : Melanin is a pigment made from the amino acid tyrosine. It is not a protein.
+x Cholesterol | testosterone | estrogen | cortisol : A lipid, not a protein.
+x DNA | RNA : A nucleic acid, not a protein.
+
+## Genetics, labs and scientists
+
+? rna | Name a type of RNA
+Messenger RNA | mrna
+Transfer RNA | trna
+Ribosomal RNA | rrna
+MicroRNA | mirna
+Small interfering RNA | sirna
+Small nuclear RNA | snrna
+Long non-coding RNA | lncrna
+Small nucleolar RNA | snorna
+Piwi-interacting RNA | pirna
+Guide RNA | grna
+Ribozyme
+Circular RNA | circrna
+Transfer-messenger RNA | tmrna
+Pre-mRNA = Primary transcript | primary transcript | precursor mrna
+
+? genetic-disorder | Name a genetic disorder
+@strip syndrome disease
+Down syndrome | trisomy 21 | downs syndrome
+Cystic fibrosis
+Sickle cell disease | sickle cell anemia | sickle cell anaemia
+Huntington's disease | huntingtons | huntington
+Hemophilia = Haemophilia | haemophilia
+Turner syndrome
+Klinefelter syndrome
+Tay-Sachs disease = Tay–Sachs disease
+Phenylketonuria | pku
+Duchenne muscular dystrophy | muscular dystrophy | duchenne
+Marfan syndrome
+Fragile X syndrome
+Thalassemia | thalassaemia
+Albinism
+Color blindness | colour blindness
+Edwards syndrome | trisomy 18
+Patau syndrome | trisomy 13
+Neurofibromatosis
+Achondroplasia
+Cri du chat syndrome
+Williams syndrome
+Prader-Willi syndrome = Prader–Willi syndrome
+Angelman syndrome
+Xeroderma pigmentosum
+Progeria
+Gaucher's disease | gaucher disease | gauchers
+Polycystic kidney disease
+Spinal muscular atrophy | sma
+Hemochromatosis = Hereditary haemochromatosis | haemochromatosis
+Osteogenesis imperfecta | brittle bone disease
+Ehlers-Danlos syndrome = Ehlers–Danlos syndrome
+Galactosemia
+Familial hypercholesterolemia
+Rett syndrome
+DiGeorge syndrome
+Maple syrup urine disease
+Alkaptonuria
+Wilson's disease | wilsons
+Noonan syndrome
+x Malaria | tuberculosis | influenza | flu | covid | measles : An infection, caught from a pathogen rather than inherited.
+x Scurvy | rickets : A vitamin deficiency, not a genetic disorder.
+
+? model-organism | Name a model organism used in biology labs
++Fruit fly = Drosophila melanogaster | drosophila
++Mouse = Laboratory mouse | house mouse | mus musculus | lab mouse
++E. coli = Escherichia coli | ecoli
++Baker's yeast = Saccharomyces cerevisiae | yeast | brewers yeast
+C. elegans = Caenorhabditis elegans | nematode | roundworm
+Zebrafish | danio rerio
+Thale cress = Arabidopsis thaliana | arabidopsis
+African clawed frog | xenopus | xenopus laevis
++Rat = Laboratory rat | lab rat
+Rhesus macaque | rhesus monkey
+Axolotl
+Fission yeast = Schizosaccharomyces pombe | s pombe
+Neurospora crassa | neurospora | bread mold
+Dictyostelium discoideum | dictyostelium | slime mold
+Chlamydomonas reinhardtii | chlamydomonas
+Guinea pig
+Tetrahymena
+Medaka = Japanese rice fish
+Maize | corn | zea mays
+Lambda phage | bacteriophage lambda
+California sea hare = Aplysia californica | aplysia | sea hare
+Hydra = Hydra (genus)
+Planarian | flatworm
+Pea | garden pea | pisum sativum
+Nicotiana benthamiana
+Bacillus subtilis
+Naked mole-rat
+Sea urchin
+T4 phage = Escherichia virus T4 | bacteriophage t4
+
+? mutation | Name a type of mutation or chromosome change
+@strip mutation
++Point mutation | substitution
++Frameshift mutation
+Missense mutation
+Nonsense mutation
+Silent mutation | synonymous
++Insertion = Insertion (genetics)
++Deletion = Deletion (genetics)
+Duplication = Gene duplication
+Inversion = Chromosomal inversion
+Translocation = Chromosomal translocation
+Aneuploidy
+Polyploidy
+Nondisjunction
+Trinucleotide repeat expansion | repeat expansion
+Transition = Transition (genetics)
+Transversion
+
+? lab-technique | Name a laboratory technique used in biology
+PCR = Polymerase chain reaction
+Gel electrophoresis | electrophoresis
+CRISPR = CRISPR gene editing | crispr cas9
+Western blot
+Southern blot
+Northern blot
+DNA sequencing | sequencing
+Sanger sequencing
+Molecular cloning | cloning
+ELISA
+Flow cytometry
+Centrifugation | centrifuge
+Chromatography
+X-ray crystallography | crystallography
+Cryo-EM = Cryogenic electron microscopy | cryo electron microscopy
+Mass spectrometry
+Gram stain | gram staining
+FISH = Fluorescence in situ hybridization
+RNA-Seq | rna sequencing
+Immunohistochemistry
+DNA microarray | microarray
+Karyotyping = Karyotype
+Patch clamp
+Cell culture | tissue culture
+Electroporation
+Transfection
+RNA interference | rnai
+Gene knockout | knockout
+Site-directed mutagenesis | mutagenesis
+qPCR = Real-time polymerase chain reaction | real time pcr
+ChIP = Chromatin immunoprecipitation
+Two-hybrid screening | yeast two hybrid
+Spectrophotometry
+Immunoprecipitation
+DNA profiling | dna fingerprinting
+Microscopy | microscope
+
+? scientist | Name a scientist known for work in biology or medicine
+@lastname
+Charles Darwin
+Gregor Mendel
+Louis Pasteur
+Carl Linnaeus
+Rosalind Franklin
+James Watson
+Francis Crick
+Alexander Fleming
+Jane Goodall
+Robert Hooke
+Antonie van Leeuwenhoek
+Barbara McClintock
+Alfred Russel Wallace
+Jonas Salk
+Edward Jenner
+Robert Koch
+Rachel Carson
+E. O. Wilson | edward wilson
+Richard Dawkins
+Jennifer Doudna
+Emmanuelle Charpentier
+Thomas Hunt Morgan
+Lynn Margulis
+Stephen Jay Gould
+Ernst Haeckel
+Jean-Baptiste Lamarck
+Ivan Pavlov
+Theodosius Dobzhansky
+Ernst Mayr
+Craig Venter
+Frederick Sanger
+Kary Mullis
+Dian Fossey
+Aristotle
+Andreas Vesalius
+William Harvey
+Hippocrates
+Galen
+Joseph Lister
+Ignaz Semmelweis
+Oswald Avery
+Erwin Chargaff
+Matthias Schleiden = Matthias Jakob Schleiden
+Theodor Schwann
+Rudolf Virchow
+Santiago Ramon y Cajal = Santiago Ramón y Cajal | ramon y cajal
+Camillo Golgi
+Hans Krebs = Hans Krebs (biochemist)
+Melvin Calvin
+Norman Borlaug
+Tu Youyou | youyou tu
+Katalin Kariko = Katalin Karikó
+Francoise Barre-Sinoussi = Françoise Barré-Sinoussi
+Carl Woese
+Sydney Brenner
+Max Delbruck = Max Delbrück
+Konrad Lorenz
+Niko Tinbergen | nikolaas tinbergen
+Karl von Frisch | von frisch
+Alexander von Humboldt | von humboldt
+Georges Cuvier
+Mary Anning
+Maurice Wilkins
+Linus Pauling
+Paul Ehrlich
+Elizabeth Blackburn
+Shinya Yamanaka
+Svante Paabo = Svante Pääbo
+Frederick Banting
+Karl Landsteiner
+David Attenborough
+Sylvia Earle
+Maria Sibylla Merian
+Thomas Henry Huxley
+J. B. S. Haldane | jbs haldane
+Ronald Fisher
+Sewall Wright
+Hermann Muller = Hermann Joseph Muller
+Alfred Hershey
+Martha Chase
+Marshall Nirenberg = Marshall Warren Nirenberg
+Har Gobind Khorana
+Gertrude Elion = Gertrude B. Elion
+Rita Levi-Montalcini
+Christiane Nusslein-Volhard = Christiane Nüsslein-Volhard
+Peter Medawar
+John Gurdon
+Ian Wilmut
+Tasuku Honjo
+Avicenna | ibn sina
+Ibn al-Nafis
+x Einstein | albert einstein | newton | isaac newton | hawking | stephen hawking | galileo | tesla | feynman : A physicist. This prompt wants biology or medicine.
+x Marie Curie | curie | mendeleev | lavoisier : Known for chemistry and physics rather than biology.
+
+## Human body
+
+? bone | Name a bone in the human body
+@strip bone bones
++Femur | thigh bone
++Tibia | shin bone
+Fibula
++Humerus
+Radius = Radius (bone)
+Ulna
++Skull | cranium
+Mandible | jawbone | jaw
+Clavicle | collarbone | collar bone
+Scapula | shoulder blade
+Sternum | breastbone
++Rib | ribs
+Patella | kneecap | knee cap
+Pelvis
+Sacrum
+Coccyx | tailbone | tail bone
+Vertebra | vertebrae | spine | backbone
+Stapes | stirrup
+Malleus | hammer
+Incus | anvil
+Hyoid bone
+Maxilla
+Frontal bone
+Parietal bone
+Occipital bone
+Temporal bone
+Sphenoid bone
+Ethmoid bone
+Zygomatic bone | cheekbone
+Nasal bone
+Calcaneus | heel bone
+Talus = Talus bone
+Scaphoid bone
+Phalanges = Phalanx bone | phalanx
+Metacarpals = Metacarpal bones | metacarpal
+Metatarsals = Metatarsal bones | metatarsal
+Carpals = Carpal bones | carpal
+Tarsals = Tarsus (skeleton) | tarsal | tarsus
+Atlas = Atlas (anatomy)
+Axis = Axis (anatomy)
+Vomer
+Lacrimal bone
+Ilium = Ilium (bone)
+Ischium
+Pubis = Pubis (bone) | pubic bone
+Lunate bone
+Pisiform bone
+Cuboid bone
+Navicular bone
+Hamate bone
+Capitate bone
+Trapezium = Trapezium (bone)
+Palatine bone
+Hip bone | hip
+x Funny bone : The funny bone is the ulnar nerve, not a bone.
+x Cartilage | tooth | teeth : Not bone.
+
+? hormone | Name a hormone, from an animal or a plant
+@strip hormone
+Insulin
+Glucagon
+Adrenaline | epinephrine
+Cortisol
+Testosterone
+Estrogen | oestrogen
+Progesterone
+Thyroxine | t4
+Growth hormone | hgh | somatotropin
+Oxytocin
+Melatonin
+Vasopressin | adh | antidiuretic hormone
+Leptin
+Ghrelin
+Prolactin
+Aldosterone
+Norepinephrine | noradrenaline
+Follicle-stimulating hormone | fsh
+Luteinizing hormone | lh
+Thyroid-stimulating hormone | tsh
+Adrenocorticotropic hormone | acth
+Parathyroid hormone | pth
+Calcitonin
+Erythropoietin | epo
+Gastrin
+Secretin
+Cholecystokinin | cck
+hCG = Human chorionic gonadotropin
+Somatostatin
+Estradiol
+Triiodothyronine | t3
+Angiotensin
+Auxin
+Gibberellin
+Ethylene = Ethylene (plant hormone)
+Cytokinin
+Abscisic acid
+Ecdysone
+Juvenile hormone
+Calcitriol
+Dihydrotestosterone | dht
+Relaxin
+Kisspeptin
+x Pheromone : A pheromone signals between individuals. A hormone signals inside one body.
+x Hemoglobin | amylase | pepsin : A protein, but not a hormone.
+
+? organ | Name an organ of the human body
++Heart
++Brain
++Liver
++Kidney
++Lung
++Stomach
++Skin
+Pancreas
+Spleen
+Gallbladder | gall bladder
+Small intestine | intestine | intestines | gut
+Large intestine | colon
+Bladder = Urinary bladder
+Thyroid
+Esophagus | oesophagus
+Uterus | womb
+Ovary | ovaries
+Testicle | testis | testes
+Prostate
+Thymus
+Adrenal gland
+Pituitary gland
+Appendix = Appendix (anatomy)
+Trachea | windpipe
+Larynx | voice box
+Eye = Human eye
+Ear
+Tongue
+Pineal gland
+Parathyroid gland
+Placenta
+Diaphragm = Thoracic diaphragm
+Lymph node
+Tonsil
+Salivary gland
+Mesentery
+Ureter
+Urethra
+Pharynx
+Nose = Human nose
+Spinal cord
+Fallopian tube
+x Blood : Blood is a tissue, not an organ.
+
+? muscle | Name a muscle of the human body
+@strip muscle muscles
++Biceps | bicep
++Triceps | tricep
+Deltoid muscle | delts
+Pectoralis major | pecs | pectoral
+Latissimus dorsi muscle | lats
+Trapezius | traps
++Gluteus maximus | glutes
++Quadriceps | quads
++Hamstring
+Gastrocnemius muscle | calf
+Soleus muscle
+Rectus abdominis muscle | abs
+Diaphragm = Thoracic diaphragm
+Masseter muscle
+Sartorius muscle
+Stapedius muscle
+Sternocleidomastoid muscle
+Tibialis anterior muscle
+External oblique = Abdominal external oblique muscle | obliques
+Serratus anterior muscle
+Rhomboids = Rhomboid muscles | rhomboid
+Brachialis muscle
+Brachioradialis
+Gluteus medius
+Iliopsoas | psoas
+Rectus femoris muscle
+Vastus lateralis muscle
+Biceps femoris muscle
+Temporalis muscle = Temporal muscle
+Orbicularis oculi muscle
+Orbicularis oris muscle
+Zygomaticus major muscle | zygomaticus
+Levator scapulae muscle
+Supraspinatus muscle
+Infraspinatus muscle
+Teres minor muscle
+Subscapularis muscle
+Transverse abdominal muscle | transversus abdominis
+Erector spinae muscles
+Piriformis muscle
+Gracilis muscle
+Adductor longus muscle
+Platysma muscle
+Buccinator muscle
+Intercostal muscles | intercostals
+Pectoralis minor
+Heart = Cardiac muscle | cardiac muscle | myocardium
+x Achilles | achilles tendon : The Achilles is a tendon, which joins muscle to bone.
+x ACL | anterior cruciate ligament : The ACL is a ligament, which joins bone to bone.
+
+? neurotransmitter | Name a neurotransmitter
+Dopamine
+Serotonin
+Acetylcholine
+Norepinephrine | noradrenaline
+Adrenaline | epinephrine
+GABA | gamma aminobutyric acid
+Glutamate = Glutamic acid
+Glycine
+Histamine
+Endorphins | endorphin
+Substance P
+Nitric oxide
+Anandamide
+Adenosine
+Aspartate = Aspartic acid
+Enkephalin
+Dynorphin
+Neuropeptide Y
+Orexin | hypocretin
+Octopamine
+Oxytocin
+x Insulin | cortisol | testosterone | estrogen : A hormone carried in the blood, not a signal passed across a synapse.
+
+? brain-part | Name a part of the human brain
++Cerebrum
++Cerebellum
+Brainstem | brain stem
++Hippocampus
++Amygdala
+Hypothalamus
+Thalamus
++Frontal lobe
+Parietal lobe
+Temporal lobe
+Occipital lobe
+Medulla oblongata | medulla
+Pons
+Midbrain
+Corpus callosum
+Pituitary gland | pituitary
+Pineal gland
+Cerebral cortex | cortex
+Prefrontal cortex
+Basal ganglia
+Broca's area | brocas
+Wernicke's area | wernickes
+Substantia nigra
+Striatum
+Insula = Insular cortex
+Cingulate cortex
+Visual cortex
+Motor cortex
+Olfactory bulb
+Nucleus accumbens
+Caudate nucleus
+Putamen
+Globus pallidus
+Ventricles = Ventricular system | ventricle
+Fornix = Fornix (neuroanatomy)
+Mammillary body
+Reticular formation
+Limbic system
+Ventral tegmental area | vta
+Locus coeruleus
+Suprachiasmatic nucleus
+Superior colliculus
+Claustrum
+x Spinal cord : The spinal cord is part of the central nervous system, but it is not in the brain.
+
+? blood-cell | Name a type of blood cell or immune cell
+Red blood cell | erythrocyte | red blood | rbc
+White blood cell | leukocyte | white blood | wbc
+Platelet | thrombocyte
+Neutrophil
+Lymphocyte
+Monocyte
+Eosinophil
+Basophil
+Macrophage
+T cell | t lymphocyte
+B cell | b lymphocyte
+Natural killer cell | nk cell | natural killer | nk
+Dendritic cell | dendritic
+Mast cell | mast
+Plasma cell
+Helper T cell = T helper cell | cd4
+Cytotoxic T cell | killer t cell | cd8
+Memory B cell
+Regulatory T cell | treg
+Megakaryocyte
+Reticulocyte
+Hematopoietic stem cell
+Microglia
+Kupffer cell | kupffer
+Langerhans cell | langerhans
+Memory T cell
+x Plasma : Plasma is the liquid part of blood, not a cell.
+x Antibody | antibodies : An antibody is a protein made by plasma cells, not a cell.
+
+? cranial-nerve | Name one of the twelve cranial nerves
+@strip nerve
+Olfactory nerve
+Optic nerve
+Oculomotor nerve
+Trochlear nerve
+Trigeminal nerve
+Abducens nerve
+Facial nerve
+Vestibulocochlear nerve | auditory | acoustic | cochlear
+Glossopharyngeal nerve
+Vagus nerve
+Accessory nerve | spinal accessory
+Hypoglossal nerve
+x Sciatic | sciatic nerve | ulnar | median | phrenic | radial : A spinal nerve. Cranial nerves leave the brain directly.
+
+? digestive | Name a part of the human digestive system
++Mouth
+Esophagus | oesophagus
++Stomach
++Small intestine
++Large intestine | colon
+Liver
+Pancreas
+Gallbladder | gall bladder
+Duodenum
+Jejunum
+Ileum
+Rectum
+Anus
+Cecum | caecum
+Appendix = Appendix (anatomy)
+Salivary gland
+Pharynx | throat
+Tongue
+Teeth = Human tooth | tooth
+Epiglottis
+Bile duct
+Pylorus
+Sigmoid colon
+x Kidney | bladder | lung | heart | spleen : Not part of the digestive system.
+
+? eye-part | Name a part of the human eye
+Cornea
+Iris = Iris (anatomy)
+Pupil
+Lens = Lens (vertebrate anatomy)
+Retina
+Optic nerve
+Sclera
+Vitreous body | vitreous humor | vitreous humour | vitreous
+Aqueous humour | aqueous humor
+Macula
+Fovea = Fovea centralis
+Choroid
+Ciliary body
+Conjunctiva
+Rod cell | rods
+Cone cell | cones
+Eyelid
+Lacrimal gland | tear gland
+Optic disc | blind spot
+Ciliary muscle
+Eyelash
+Zonule of Zinn | suspensory ligament
+Trabecular meshwork
+Schlemm's canal
+x Tapetum lucidum | tapetum : The reflective layer behind a cat's retina. Humans do not have one.
+
+? heart-vessel | Name a part of the heart or a major blood vessel
++Aorta
++Ventricle = Ventricle (heart) | left ventricle | right ventricle
++Atrium = Atrium (heart) | left atrium | right atrium | atria
+Mitral valve | bicuspid valve
+Tricuspid valve
+Aortic valve
+Pulmonary valve
+Pulmonary artery
+Pulmonary vein
+Superior vena cava
+Inferior vena cava
+Vena cava = Venae cavae
+Coronary arteries | coronary artery
+Sinoatrial node | sa node | pacemaker
+Atrioventricular node | av node
+Septum = Interventricular septum
+Pericardium
+Myocardium = Cardiac muscle | cardiac muscle
+Endocardium
+Carotid artery = Common carotid artery
+Jugular vein
+Femoral artery
+Bundle of His
+Purkinje fibers | purkinje fibres
+Chordae tendineae
+Papillary muscle
+Subclavian artery
+Coronary sinus
+Portal vein = Hepatic portal vein | hepatic portal vein
+Renal artery
+Brachial artery
+Radial artery
+Saphenous vein = Great saphenous vein
+
+? body-system | Name an organ system of the human body
+@strip system
++Circulatory system | cardiovascular
++Respiratory system
++Digestive system = Human digestive system | gastrointestinal
++Nervous system
+Endocrine system
+Immune system
+Lymphatic system
+Skeletal system = Human skeleton | skeleton
+Muscular system
+Integumentary system
+Urinary system | excretory | renal
+Reproductive system = Human reproductive system
+
+? human-cell | Name a type of human cell that is not a blood cell
+@strip cell
+Neuron | nerve cell
+Osteoblast
+Osteoclast
+Osteocyte
+Hepatocyte | liver cell
+Adipocyte | fat cell
+Keratinocyte
+Melanocyte
+Fibroblast
+Chondrocyte
+Muscle cell | myocyte
+Astrocyte
+Oligodendrocyte
+Schwann cell
+Sperm = Spermatozoon | sperm cell
+Egg cell | ovum | oocyte | egg
+Stem cell
+Goblet cell
+Beta cell
+Alpha cell
+Podocyte
+Enterocyte
+Rod cell | rod
+Cone cell | cone
+Hair cell
+Purkinje cell
+Pyramidal cell
+Sertoli cell
+Leydig cell
+Parietal cell
+Chief cell = Gastric chief cell
+Paneth cell
+Merkel cell
+Glia | glial cell
+Satellite cell = Myosatellite cell
+Pericyte
+Odontoblast
+Ameloblast
+Zygote
+Granulosa cell
+Betz cell
+Motor neuron
+Interneuron
+x Red blood cell | white blood cell | platelet | erythrocyte | leukocyte : That is a blood cell, which this prompt rules out.
+
+## Animals
+
+? animal-phylum | Name a phylum of animals
+Chordates = Chordate | chordata
+Arthropods = Arthropod | arthropoda
+Molluscs = Mollusca | mollusks
+Annelids = Annelid | annelida | segmented worms
+Cnidarians = Cnidaria
+Sponges = Sponge | porifera
+Echinoderms = Echinoderm | echinodermata
+Nematodes = Nematode | nematoda | roundworms
+Flatworms = Flatworm | platyhelminthes
+Tardigrades = Tardigrade | tardigrada | water bears
+Rotifers = Rotifer | rotifera
+Bryozoans = Bryozoa | moss animals
+Brachiopods = Brachiopod | brachiopoda | lamp shells
+Comb jellies = Ctenophora | ctenophores
+Hemichordates = Hemichordate | hemichordata | acorn worms
+Ribbon worms = Nemertea | nemerteans
+Velvet worms = Onychophora
+Placozoa
+Arrow worms = Chaetognatha
+Horsehair worms = Nematomorpha
+Priapulida | penis worms
+Kinorhyncha | mud dragons
+Loricifera
+Gastrotrichs = Gastrotrich | gastrotricha
+Entoprocta
+Phoronids = Phoronid | phoronida | horseshoe worms
+Gnathostomulids = Gnathostomulid
+Cycliophora
+Xenacoelomorpha
+x Mammals | mammalia | birds | aves | reptiles | reptilia | amphibians | amphibia | insects | insecta : That is a class, one rank below phylum.
+x Vertebrates | vertebrata : Vertebrates are a subphylum of the chordates.
+
+? insect-order | Name an order of insects, by scientific or common name
++Beetles = Beetle | coleoptera
++Butterflies and moths = Lepidoptera | butterflies | moths
++Flies = Fly | diptera | true flies | mosquitoes
++Ants, bees and wasps = Hymenoptera | ants | bees | wasps
+True bugs = Hemiptera | bugs | cicadas | aphids
+Grasshoppers and crickets = Orthoptera | grasshoppers | crickets | locusts
+Dragonflies and damselflies = Odonata | dragonflies | damselflies
+Cockroaches and termites = Blattodea | cockroaches | termites
+Mantises = Mantis | mantodea | praying mantis | mantids
+Fleas = Flea | siphonaptera
+Earwigs = Earwig | dermaptera
+Mayflies = Mayfly | ephemeroptera
+Caddisflies = Caddisfly | trichoptera
+Lacewings = Neuroptera | antlions
+Stick insects = Phasmatodea | phasmids | walking sticks
+Stoneflies = Plecoptera
+Thrips | thysanoptera
+Lice = Louse | psocodea | booklice | barklice
+Silverfish = Zygentoma
+Scorpionflies = Mecoptera
+Strepsiptera | twisted wing parasites
+Alderflies and dobsonflies = Megaloptera | alderflies | dobsonflies
+Snakeflies = Snakefly | raphidioptera
+Webspinners = Embioptera
+Zoraptera | angel insects
+Bristletails = Archaeognatha | jumping bristletails
+x Spiders | scorpions | ticks | mites | arachnids : Arachnids have eight legs and are not insects.
+x Centipedes | millipedes : Myriapods, not insects.
+
+? mammal-order | Name an order of mammals, by scientific or common name
+Primates = Primate
+Rodents = Rodent | rodentia
+Bats = Bat | chiroptera
+Carnivorans = Carnivora | carnivores
+Even-toed ungulates = Artiodactyl | artiodactyla | cetartiodactyla
+Odd-toed ungulates = Odd-toed ungulate | perissodactyla
+Elephants = Proboscidea
+Rabbits and hares = Lagomorpha | lagomorphs | rabbits | hares
+Shrews, moles and hedgehogs = Eulipotyphla | shrews | moles | hedgehogs
+Monotremes = Monotreme | monotremata
+Diprotodontia | kangaroos | diprotodonts
+Sea cows = Sirenia | sirenians | manatees | dugongs
+Sloths and anteaters = Pilosa | sloths | anteaters
+Armadillos = Cingulata
+Pangolins = Pangolin | pholidota
+Hyraxes = Hyrax | hyracoidea
+Treeshrews = Treeshrew | scandentia | tree shrews
+Colugos = Colugo | dermoptera | flying lemurs
+Elephant shrews = Elephant shrew | macroscelidea | sengis
+Tenrecs and golden moles = Afrosoricida | tenrecs | golden moles
+Dasyuromorphia | dasyurids
+Opossums = Opossum | didelphimorphia
+Bandicoots and bilbies = Peramelemorphia | bandicoots | bilbies
+Shrew opossums = Paucituberculata
+Microbiotheria
+Marsupial moles = Marsupial mole | notoryctemorphia
+Whales and dolphins = Cetacea | cetaceans | whales | dolphins
+x Marsupials | marsupialia : Marsupials are an infraclass that holds seven orders.
+x Felines | cats | dogs | canines | bears : That is a family inside the order Carnivora.
+
+? flightless-bird | Name a bird that cannot fly, living or extinct
++Ostrich
++Emu
++Penguin
++Kiwi = Kiwi (bird)
+Cassowary
+Rhea = Rhea (bird)
+Kakapo = Kākāpō
+Dodo
+Moa
+Elephant bird
+Takahe = South Island takahē
+Weka
+Great auk
+Flightless cormorant | galapagos cormorant
+Steamer duck
+Inaccessible Island rail
+Titicaca grebe
+Campbell teal
+Auckland teal
+Guam rail
+Terror bird = Phorusrhacidae | phorusrhacos
+x Chicken | turkey | peacock | peafowl : It flies, if only in short bursts.
+x Roadrunner | secretary bird | secretarybird : It prefers to run, but it can fly.
+
+? wild-cat | Name a member of the cat family
+Lion
+Tiger
+Leopard
+Jaguar
+Cheetah
+Cougar | puma | mountain lion
+Snow leopard
+Clouded leopard
+Lynx
+Bobcat
+Ocelot
+Serval
+Caracal
+Margay
+Jaguarundi
+Sand cat
+Fishing cat
+Pallas's cat | manul
+Black-footed cat
+Rusty-spotted cat
+Leopard cat
+African golden cat
+Asian golden cat
+Marbled cat
+Kodkod
+Oncilla
+Andean mountain cat
+Wildcat = European wildcat
+Jungle cat
+Flat-headed cat
+Bay cat
+Geoffroy's cat
+Pampas cat
+Iberian lynx
+Canada lynx
+Sunda clouded leopard
+Chinese mountain cat
+Domestic cat = Cat | house cat | cat
+x Hyena : Hyenas look dog-like but form their own family, closer to mongooses and cats than to dogs.
+x Civet | genet | fossa | mongoose : A cat-like carnivoran, but not in the cat family.
+x Panther | black panther : A black panther is a dark leopard or jaguar, not a species of its own.
+
+? primate | Name a primate
+Human
++Chimpanzee | chimp
+Bonobo
+Gorilla
+Orangutan
+Gibbon
+Baboon
+Mandrill
+Macaque
+Ring-tailed lemur | lemur
+Aye-aye
+Tarsier
+Slow loris | loris
+Bushbaby = Galago
+Capuchin monkey | capuchin
+Howler monkey
+Spider monkey
+Squirrel monkey
+Marmoset
+Tamarin
+Proboscis monkey
+Gelada
+Japanese macaque | snow monkey
+Siamang
+Indri
+Sifaka
+Mouse lemur
+Uakari
+Night monkey | owl monkey
+Golden lion tamarin
+Vervet monkey
+Gray langur | langur
+Snub-nosed monkey
+Drill = Drill (animal)
+Patas monkey
+Potto
+Barbary macaque
+Pygmy marmoset
+Woolly monkey
+Muriqui
+Guenon
+Rhesus macaque | rhesus monkey
++Monkey
+Ape
+x Sloth | koala | raccoon | kinkajou | tree shrew | colugo | flying lemur : Not a primate, despite the look or the name.
+
+? shark | Name a shark
+@strip shark
+Great white shark
+Tiger shark
+Bull shark
+Hammerhead shark
+Whale shark
+Basking shark
+Mako shark = Shortfin mako shark | shortfin mako
+Nurse shark
+Blue shark
+Lemon shark
+Greenland shark
+Goblin shark
+Megamouth shark
+Thresher shark
+Leopard shark
+Blacktip reef shark
+Oceanic whitetip shark
+Sand tiger shark
+Wobbegong
+Cookiecutter shark
+Frilled shark
+Zebra shark
+Port Jackson shark
+Angelshark
+Sawshark
+Megalodon
+Porbeagle
+Salmon shark
+Epaulette shark
+Spiny dogfish | dogfish
+Horn shark
+Bonnethead
+Dwarf lanternshark
+Silky shark
+Caribbean reef shark
+Grey reef shark | gray reef shark
+Bluntnose sixgill shark | sixgill
+Catshark = Scyliorhinidae
+x Orca | killer whale | dolphin : A mammal, not a shark.
+x Stingray | manta ray | ray | skate | sawfish : A ray: a close relative of sharks, but not one of them.
+
+? marsupial | Name a marsupial or a monotreme
+Kangaroo
+Koala
+Wombat
+Tasmanian devil
+Wallaby
+Opossum = Virginia opossum
+Platypus
+Echidna
+Quokka
+Sugar glider
+Numbat
+Bilby = Greater bilby
+Bandicoot
+Quoll
+Thylacine | tasmanian tiger
+Tree-kangaroo
+Cuscus
+Brushtail possum = Common brushtail possum | possum
+Marsupial mole
+Antechinus
+Dunnart
+Potoroo
+Bettong
+Pademelon
+Wallaroo
+Monito del monte
+Yapok = Water opossum
+Greater glider
+Honey possum
+Musky rat-kangaroo
+Phascogale
+Kowari
+Diprotodon
+Marsupial lion = Thylacoleo
+x Dingo : The dingo is a placental mammal, a dog that reached Australia with people.
+x Sloth | armadillo | hedgehog | pangolin : A placental mammal.
+
+? mollusc | Name a mollusc
++Octopus
++Squid
+Cuttlefish
+Nautilus
++Snail
+Slug
++Clam
+Oyster
+Mussel
+Scallop
+Giant squid
+Colossal squid
+Chiton
+Nudibranch | sea slug
+Limpet
+Abalone
+Conch
+Cone snail
+Blue-ringed octopus
+Giant clam
+Cockle = Cockle (bivalve)
+Whelk
+Periwinkle = Common periwinkle
+Geoduck
+Vampire squid
+Argonaut = Argonaut (animal) | paper nautilus
+Sea hare
+Tusk shell
+Ammonite = Ammonoidea
+Belemnite = Belemnitida
+Mimic octopus
+Humboldt squid
+Dumbo octopus = Grimpoteuthis
+Cowrie
+Shipworm = Shipworms
+Sea butterfly
+Garden snail = Cornu aspersum
+Zebra mussel
+x Crab | lobster | shrimp | barnacle | krill : A crustacean, which is an arthropod.
+x Starfish | sea urchin | sea cucumber : An echinoderm.
+x Jellyfish | sea anemone | coral : A cnidarian.
+
+? dinosaur | Name a dinosaur
+Tyrannosaurus | t rex | tyrannosaurus rex
+Triceratops
+Velociraptor | raptor
+Stegosaurus
+Brachiosaurus
+Diplodocus
+Apatosaurus
+Brontosaurus
+Spinosaurus
+Allosaurus
+Ankylosaurus
+Iguanodon
+Parasaurolophus
+Pachycephalosaurus
+Deinonychus
+Archaeopteryx
+Giganotosaurus
+Carnotaurus
+Compsognathus
+Dilophosaurus
+Gallimimus
+Utahraptor
+Argentinosaurus
+Therizinosaurus
+Oviraptor
+Protoceratops
+Styracosaurus
+Baryonyx
+Microraptor
+Maiasaura
+Edmontosaurus
+Coelophysis
+Plateosaurus
+Megalosaurus
+Ceratosaurus
+Albertosaurus
+Carcharodontosaurus
+Troodon
+Kentrosaurus
+Corythosaurus
+Psittacosaurus
+Sinosauropteryx
+Herrerasaurus
+Eoraptor
+Dreadnoughtus
+Patagotitan
+Camarasaurus
+Suchomimus
+Ornithomimus
+Euoplocephalus
+Pentaceratops
+Yutyrannus
+Mamenchisaurus
+Amargasaurus
+Tarbosaurus
+Daspletosaurus
+Gorgosaurus
+Lambeosaurus
+Hadrosaurus
+Struthiomimus
+Majungasaurus
+Acrocanthosaurus
+Shantungosaurus
+Nodosaurus
+Chasmosaurus
+Centrosaurus
+Hypsilophodon
+Heterodontosaurus
+Ouranosaurus
+Saltasaurus
+Giraffatitan
+Supersaurus
+Cryolophosaurus
+Concavenator
+Anchiornis
+x Pterodactyl | pteranodon | pterosaur | quetzalcoatlus | pterodactylus : Pterosaurs were flying reptiles, close cousins of the dinosaurs but not dinosaurs.
+x Plesiosaur | plesiosaurus | mosasaurus | mosasaur | ichthyosaur | elasmosaurus : A marine reptile, not a dinosaur.
+x Dimetrodon : Dimetrodon lived before the dinosaurs and is closer to mammals than to them.
+
+? snake | Name a snake
+@strip snake
+King cobra
+Black mamba | mamba
+Reticulated python | python
+Anaconda = Green anaconda
+Boa constrictor | boa
+Rattlesnake
+Inland taipan | taipan
+Garter snake
+Corn snake
+Ball python
+Burmese python
+Coral snake
+Copperhead = Eastern copperhead
+Cottonmouth = Agkistrodon piscivorus | water moccasin
+Gaboon viper
+Sidewinder = Crotalus cerastes
+Sea snake = Hydrophiinae
+Indian cobra | cobra
+Bushmaster = Lachesis (genus)
+Boomslang
+Puff adder
+Adder = Vipera berus | common european adder | viper
+Russell's viper
+Fer-de-lance = Bothrops asper | terciopelo
+Eastern brown snake | brown snake
+Tiger snake
+Kingsnake
+Milk snake
+Hognose snake = Hognose
+Green tree python
+Emerald tree boa
+Egyptian cobra | asp
+Spitting cobra
+Death adder = Acanthophis
+Grass snake
+Rat snake
+Titanoboa
+Barbados threadsnake
+Flying snake = Chrysopelea
+Saw-scaled viper = Echis
+Krait = Bungarus
+Rubber boa
+Rosy boa
+Eyelash viper = Bothriechis schlegelii
+Western diamondback rattlesnake | diamondback
+Timber rattlesnake
+x Slow worm | glass lizard | legless lizard : A legless lizard. Unlike snakes it has eyelids and can shed its tail.
+x Eel | caecilian | worm : Long and limbless, but not a snake.
+
+? cetacean | Name a whale, dolphin or porpoise
+@strip whale dolphin
+Blue whale
+Humpback whale
+Sperm whale
+Orca | killer whale
+Bottlenose dolphin | dolphin
+Beluga whale
+Narwhal
+Fin whale
+Gray whale | grey whale
+Bowhead whale
+Minke whale = Common minke whale
+Right whale
+Sei whale
+Bryde's whale
+Pilot whale
+Vaquita
+Harbour porpoise | harbor porpoise | porpoise
+Amazon river dolphin | boto | pink river dolphin
+Baiji | yangtze river dolphin
+Spinner dolphin
+Common dolphin
+Risso's dolphin
+False killer whale
+Pygmy sperm whale
+Cuvier's beaked whale
+Dall's porpoise
+Hector's dolphin
+Commerson's dolphin
+Irrawaddy dolphin
+South Asian river dolphin | ganges river dolphin
+Dusky dolphin
+Pacific white-sided dolphin
+Melon-headed whale
+Omura's whale
+Pygmy right whale
+Rice's whale
+Finless porpoise
+Hourglass dolphin
+Striped dolphin
+Northern bottlenose whale
+x Whale : Too broad. Name a particular kind of whale.
+x Whale shark | basking shark | shark : A fish. It breathes with gills.
+x Manatee | dugong | seal | sea lion | walrus : A marine mammal, but not a cetacean.
+
+? raptor | Name a bird of prey, owls included
+Bald eagle
+Golden eagle
+Peregrine falcon
+Osprey
+Red-tailed hawk
+Harpy eagle
+Barn owl = Western barn owl
+Snowy owl
+Great horned owl
+Secretarybird | secretary bird
+Andean condor
+California condor
+Turkey vulture
+Griffon vulture
+Bearded vulture | lammergeier
+Common kestrel | kestrel
+American kestrel
+Gyrfalcon
+Merlin = Merlin (bird)
+Red kite
+Black kite
+Goshawk = Eurasian goshawk | northern goshawk
+Cooper's hawk
+Harris's hawk
+Philippine eagle
+Steller's sea eagle
+White-tailed eagle
+African fish eagle
+Martial eagle
+Wedge-tailed eagle
+Eurasian eagle-owl | eagle owl
+Burrowing owl
+Tawny owl
+Elf owl
+Great grey owl | great gray owl
+Northern harrier
+Common buzzard | buzzard
+Crested caracara | caracara
+Egyptian vulture
+King vulture
+Bateleur
+Eurasian sparrowhawk | sparrowhawk
+Snail kite
+Swallow-tailed kite
+Haast's eagle
+Short-eared owl
+Long-eared owl
+Barred owl
+Spotted owl
+Blakiston's fish owl
+Lappet-faced vulture
+Crowned eagle
+Black vulture
++Eagle
++Hawk
++Owl
+Falcon
+Vulture
+x Raven | crow | shrike | heron | kingfisher | pelican : It eats meat, but it is not counted among the birds of prey.
+
+? amphibian | Name an amphibian
+Axolotl
+American bullfrog | bullfrog
+Poison dart frog
+Cane toad
+Red-eyed tree frog = Agalychnis callidryas
+Common frog
+Common toad
+Goliath frog
+Fire salamander
+Hellbender
+Chinese giant salamander
+Japanese giant salamander
+Olm
+Caecilian
+Tiger salamander
+Wood frog
+Spring peeper
+African clawed frog
+Surinam toad = Common Surinam toad
+Glass frog
+Golden poison frog
+Mudpuppy = Common mudpuppy
+Newt
+Great crested newt = Northern crested newt
+Eastern newt
+Rough-skinned newt
+Siren = Siren (genus)
+Amphiuma
+Darwin's frog
+Tomato frog
+Midwife toad
+Golden toad
+Gastric-brooding frog
+Fire-bellied toad
+Leopard frog = Northern leopard frog
+Wallace's flying frog
+Purple frog
+Paedophryne amauensis
+Coqui = Coquí
+Natterjack toad
+Marbled salamander
+Spotted salamander
+Hairy frog
+Turtle frog
+Mexican burrowing toad
++Frog
++Toad
++Salamander
+x Lizard | gecko | snake | turtle | tortoise | crocodile | alligator | chameleon | iguana | skink : A reptile. Reptiles have dry, scaly skin and lay shelled eggs.
+
+? arachnid | Name an arachnid
+Tarantula
+Black widow = Latrodectus | widow spider
+Brown recluse spider | brown recluse
+Scorpion
+Tick
+Mite
+Harvestman = Opiliones | daddy longlegs | harvestmen
+Jumping spider | jumper
+Wolf spider
+Camel spider = Solifugae | sun spider
+Whip scorpion = Thelyphonida | vinegaroon
+Whip spider = Amblypygi | tailless whip scorpion
+Pseudoscorpion
+Goliath birdeater
+Sydney funnel-web spider | funnel web
+Orb-weaver spider | orb weaver
+Huntsman spider | huntsman
+Emperor scorpion
+Deathstalker
+Redback spider | redback
+Brazilian wandering spider = Phoneutria
+Diving bell spider | water spider
+Peacock spider = Maratus
+Crab spider = Thomisidae
+Dust mite = House dust mite
+Deer tick = Ixodes scapularis | blacklegged tick
+Varroa mite = Varroa destructor | varroa
+Spider mite
+Chigger = Trombiculidae
+Hooded tickspider = Ricinulei
+Schizomida
+Bolas spider | bolas
+Portia = Portia (spider)
+Scabies mite = Sarcoptes scabiei
+Eyelash mite = Demodex
+Fishing spider = Dolomedes
+Hobo spider | hobo
+Cellar spider = Pholcidae
++Spider
+x Centipede | millipede : A myriapod, with far more than eight legs.
+x Ant | beetle | cockroach | fly | mosquito | flea | louse : An insect. Insects have six legs.
+x Crab | lobster | shrimp : A crustacean.
+
+? lepidoptera | Name a butterfly or moth
+Monarch butterfly | monarch
+Swallowtail = Swallowtail butterfly
+Painted lady = Vanessa cardui
+Luna moth
+Atlas moth = Attacus atlas
+Death's-head hawkmoth | deaths head moth
+Silkworm = Bombyx mori | silk moth
+Cabbage white = Pieris rapae | small white
+Blue morpho = Morpho menelaus | morpho
+Peppered moth
+Red admiral = Vanessa atalanta
+Hummingbird hawk-moth
+Queen Alexandra's birdwing
+Viceroy = Viceroy (butterfly)
+Glasswing butterfly = Greta oto | glasswing
+Mourning cloak = Nymphalis antiopa | camberwell beauty
+Peacock butterfly = Aglais io
+Spongy moth = Lymantria dispar | gypsy moth
+Clothes moth = Tineola bisselliella
+Codling moth
+Emperor moth = Saturnia pavonia
+Hercules moth = Coscinocera hercules
+Cecropia moth = Hyalophora cecropia
+Io moth = Automeris io
+Madagascan sunset moth
+Comet moth
+Owl butterfly
+Zebra longwing = Heliconius charithonia
+Brimstone = Gonepteryx rhamni | common brimstone
+Small tortoiseshell
+Apollo = Apollo (butterfly)
+Karner blue
+Xerces blue
+Polyphemus moth = Antheraea polyphemus
+Rosy maple moth
+Tobacco hornworm = Manduca sexta
+Indian meal moth = Indianmeal moth | pantry moth
+Wax moth = Galleria mellonella | greater wax moth
+Cinnabar moth
+Garden tiger moth
+Woolly bear = Pyrrharctia isabella | isabella tiger moth
+White witch = Thysania agrippina
+Gulf fritillary
+Purple emperor = Apatura iris
+Large blue
+x Dragonfly | damselfly | bee | wasp | cicada | ladybug | firefly : An insect, but not a butterfly or moth.
+
+## Plants and fungi
+
+? flower-part | Name a part of a flower
++Petal | corolla
+Sepal | calyx
++Stamen | anther | filament
+Pistil = Gynoecium | carpel | gynoecium
+Stigma = Stigma (botany)
+Ovary = Ovary (botany)
+Ovule
+Receptacle = Receptacle (botany)
+Pedicel = Pedicel (botany) | flower stalk
+Nectary = Nectar | nectar
+Pollen
+Tepal
+Bract
+Perianth
+Pollen tube
+x Leaf | root | stem | bark | trunk : Part of the plant, but not part of the flower.
+
+? tree | Name a kind of tree
+@strip tree
++Oak
++Maple
++Pine
+Birch
+Willow
+Elm
+Ash = Fraxinus
+Beech
+Cedar = Cedrus
+Spruce
+Fir
+Coast redwood = Sequoia sempervirens | redwood
+Giant sequoia = Sequoiadendron giganteum | sequoia
+Baobab = Adansonia
+Ginkgo = Ginkgo biloba | maidenhair tree
+Eucalyptus | gum tree
+Palm = Arecaceae
+Poplar = Populus
+Aspen
+Chestnut
+Hickory
+Linden = Tilia | lime tree | basswood
+Magnolia
+Mahogany
+Teak
+Banyan
+Mangrove
+Larch
+Hemlock = Tsuga
+Yew = Taxus baccata
+Juniper
+Olive
+Acacia
+Alder
+Hawthorn = Crataegus
+Hornbeam
+Rowan | mountain ash
+Holly
+Monkey puzzle = Araucaria araucana
+Dragon tree = Dracaena draco
+Kapok = Ceiba pentandra
+Rubber tree = Hevea brasiliensis
+Cork oak = Quercus suber
+Bristlecone pine
+Wollemi pine = Wollemia
+Dawn redwood = Metasequoia glyptostroboides
+Sweetgum = Liquidambar
+Tulip tree = Liriodendron
+Horse chestnut = Aesculus hippocastanum
+Neem = Azadirachta indica
+x Bamboo : Bamboo is a giant grass, not a tree.
+x Banana : A banana plant is a giant herb. Its trunk is rolled leaf bases, not wood.
+
+? carnivorous-plant | Name a carnivorous plant
+Venus flytrap
+Tropical pitcher plant = Nepenthes | pitcher plant | monkey cup
+Trumpet pitcher = Sarracenia | north american pitcher plant
+Sundew = Drosera
+Bladderwort = Utricularia
+Butterwort = Pinguicula
+Cobra lily = Darlingtonia californica | darlingtonia
+Waterwheel plant = Aldrovanda vesiculosa | aldrovanda
+Albany pitcher plant = Cephalotus
+Sun pitcher = Heliamphora
+Portuguese sundew = Drosophyllum | dewy pine
+Rainbow plant = Byblis (plant) | byblis
+Corkscrew plant = Genlisea
+Roridula
+Brocchinia reducta | brocchinia
+Triphyophyllum
+Catopsis berteroniana | catopsis
+x Corpse flower | titan arum | rafflesia : It smells of rotting meat to draw pollinators, but it does not eat them.
+x Mistletoe | dodder : A parasite of other plants, not a carnivore.
+
+? plant-tissue | Name a tissue or specialised cell found in plants
+Xylem
+Phloem
+Epidermis = Epidermis (botany)
+Meristem
+Parenchyma
+Ground tissue | collenchyma | sclerenchyma
+Vascular cambium | cambium
+Cork cambium
+Guard cell
+Stoma | stomata
+Palisade cell | palisade mesophyll | mesophyll
+Tracheid
+Vessel element | vessel
+Sieve tube element | sieve tube
+Root hair
+Trichome
+Endodermis
+Pericycle
+Cortex = Cortex (botany)
+Pith
+Cuticle = Plant cuticle
+Bark = Bark (botany)
+Casparian strip
+Aerenchyma
+
+? fungus | Name a fungus or mushroom
+Baker's yeast = Saccharomyces cerevisiae | yeast | brewers yeast
+Penicillium
+Button mushroom = Agaricus bisporus | portobello | cremini | white mushroom
+Fly agaric = Amanita muscaria
+Death cap = Amanita phalloides
+Shiitake
+Oyster mushroom = Pleurotus ostreatus
+Truffle
+Morel = Morchella
+Chanterelle
+Porcini = Boletus edulis | penny bun | cep
+Candida = Candida albicans
+Aspergillus
+Ergot
+Cordyceps
+Zombie-ant fungus = Ophiocordyceps unilateralis
+Lion's mane = Hericium erinaceus
+Reishi = Lingzhi (mushroom) | lingzhi
+Puffball
+Honey fungus = Armillaria
+Magic mushroom = Psilocybe cubensis | psilocybe
+Enoki = Flammulina filiformis | enokitake
+Maitake = Grifola frondosa | hen of the woods
+Turkey tail = Trametes versicolor
+Chicken of the woods = Laetiporus
+Destroying angel
+Stinkhorn = Phallaceae
+Bird's nest fungus = Nidulariaceae
+Shaggy ink cap = Coprinus comatus | shaggy mane | ink cap
+Chytrid fungus = Batrachochytrium dendrobatidis | chytrid
+Black bread mold = Rhizopus stolonifer | bread mold
+Cryptococcus = Cryptococcus neoformans
+Corn smut | huitlacoche
+Giant puffball = Calvatia gigantea
+Black mold = Stachybotrys chartarum
+Jack-o'-lantern mushroom = Omphalotus olearius
+Earthstar = Geastrum
+Chaga = Inonotus obliquus
++Mushroom
+Mold = Mold | mould
+x Slime mold | slime mould : Slime moulds are protists. They only look like fungi.
+x Lichen : A lichen is a partnership between a fungus and an alga, not a fungus alone.
+x Moss | algae | fern : Not a fungus.
+
+? grass | Name a grass, cereal crops included
+Wheat
+Rice
+Maize | corn
+Barley
+Oat | oats
+Rye
+Sorghum
+Millet
+Sugarcane | sugar cane
+Bamboo
+Triticale
+Teff
+Wild rice
+Spelt
+Fonio
+Pearl millet
+Finger millet = Eleusine coracana
+Lemongrass = Cymbopogon
+Einkorn = Einkorn wheat
+Emmer
+Job's tears
+Kentucky bluegrass = Poa pratensis | bluegrass
+Pampas grass = Cortaderia selloana
+Switchgrass = Panicum virgatum
+Timothy = Timothy (grass)
+Ryegrass = Lolium
+Bermuda grass = Cynodon dactylon
+x Quinoa | buckwheat | amaranth : A pseudocereal. Its seeds are eaten like grain, but the plant is not a grass.
+x Papyrus | sedge | rush | reed mace | cattail : Grass-like, but from a different family.
+x Seagrass : Seagrasses are flowering plants from other families, not true grasses.
+
+? fruit-type | Name a botanical type of fruit
+Berry = Berry (botany) | pepo
+Drupe | stone fruit
+Pome
+Legume | pod
+Nut = Nut (fruit)
+Capsule = Capsule (fruit)
+Achene
+Samara = Samara (fruit)
+Caryopsis | grain
+Hesperidium
+Follicle = Follicle (fruit)
+Silique
+Schizocarp
+Aggregate fruit
+Multiple fruit
+Accessory fruit | false fruit
+Syconium
+Loment
+
+? plant-family | Name a family of flowering plants, by scientific or common name
+@strip family
+Rose family = Rosaceae | rose
+Daisy family = Asteraceae | daisy | sunflower | compositae | aster
+Legume family = Fabaceae | legume | pea | bean | leguminosae
+Grass family = Poaceae | grass | gramineae
+Orchid family = Orchid | orchidaceae
+Nightshade family = Solanaceae | nightshade | potato | tomato
+Mustard family = Brassicaceae | mustard | cabbage | cruciferae
+Mint family = Lamiaceae | mint | labiatae
+Carrot family = Apiaceae | carrot | parsley | umbelliferae | celery
+Gourd family = Cucurbitaceae | gourd | squash | cucumber
+Lily family = Liliaceae | lily
+Palm family = Arecaceae | palm | palmae
+Cactus family = Cactus | cactaceae
+Citrus family = Rutaceae | citrus | rue
+Mallow family = Malvaceae | mallow
+Beech family = Fagaceae | beech | oak
+Buttercup family = Ranunculaceae | buttercup
+Spurge family = Euphorbiaceae | spurge
+Coffee family = Rubiaceae | coffee | madder
+Myrtle family = Myrtaceae | myrtle
+Laurel family = Lauraceae | laurel
+Amaryllis family = Amaryllidaceae | amaryllis | onion
+Iris family = Iridaceae | iris
+Arum family = Araceae | arum | aroid
+Bromeliad family = Bromeliaceae | bromeliad | pineapple
+Ginger family = Zingiberaceae | ginger
+Banana family = Musaceae | banana
+Heath family = Ericaceae | heath | heather
+Poppy family = Papaveraceae | poppy
+Violet family = Violaceae | violet
+Birch family = Betulaceae | birch
+Willow family = Salicaceae | willow
+Fig family = Moraceae | fig | mulberry
+Grape family = Vitaceae | grape
+Olive family = Oleaceae | olive
+Cashew family = Anacardiaceae | cashew | sumac
+Soapberry family = Sapindaceae | soapberry | maple
+Pink family = Caryophyllaceae | pink | carnation
+Amaranth family = Amaranthaceae | amaranth
+Buckwheat family = Polygonaceae | buckwheat | knotweed
+Morning glory family = Convolvulaceae | morning glory | bindweed
+Borage family = Boraginaceae | borage
+Plantain family = Plantaginaceae | plantain
+Asparagus family = Asparagaceae | asparagus
+Walnut family = Juglandaceae | walnut
+Magnolia family = Magnoliaceae | magnolia
+Water lily family = Nymphaeaceae | water lily
+Protea family = Proteaceae | protea
+Stonecrop family = Crassulaceae | stonecrop
+Sedge family = Cyperaceae | sedge
+Rush family = Juncaceae | rush
+Geranium family = Geraniaceae | geranium
+Primrose family = Primulaceae | primrose
+Tea family = Theaceae | tea
+Pepper family = Piperaceae | pepper
+Hemp family = Cannabaceae | hemp | cannabis
+Nettle family = Urticaceae | nettle
+Passionflower family = Passifloraceae | passionflower | passion flower
+Sundew family = Droseraceae
+x Pine | pinaceae | cypress | cupressaceae | conifer : Conifers are gymnosperms. They make cones, not flowers.
+x Fern | moss : It reproduces with spores and has no flowers.
+
+## Microbes and disease
+
+? viral-disease | Name a disease caused by a virus
++Influenza | flu
+COVID-19 | covid | coronavirus
++Common cold | cold
+Measles
+Mumps
+Rubella | german measles
+Chickenpox | chicken pox | varicella
+Shingles
+Smallpox
+Polio
+Rabies
+HIV/AIDS | hiv | aids
+Ebola
+Hepatitis B
+Hepatitis A
+Hepatitis C | hepatitis
+Dengue fever | dengue
+Yellow fever
+Zika fever | zika
+Herpes = Herpes simplex | cold sore
+Mononucleosis = Infectious mononucleosis | mono | glandular fever
+Mpox | monkeypox
+Rotavirus
+Norovirus
+West Nile fever | west nile | west nile virus
+Chikungunya
+Hand, foot, and mouth disease | hand foot and mouth
+HPV = Human papillomavirus infection | human papillomavirus
+SARS
+MERS
+Marburg virus disease | marburg
+Lassa fever | lassa
+Japanese encephalitis
+Roseola
+Fifth disease | slapped cheek
+Hantavirus = Hantavirus pulmonary syndrome
+RSV = Respiratory syncytial virus | respiratory syncytial virus
+Nipah = Nipah virus infection | nipah virus
+x Malaria : Malaria is caused by Plasmodium, a single-celled eukaryote carried by mosquitoes.
+x Tuberculosis | tb | cholera | plague | tetanus | strep throat | lyme disease | syphilis | leprosy | typhoid | anthrax : That one is caused by a bacterium.
+x Athlete's foot | ringworm | thrush : That one is caused by a fungus.
+
+? bacterial-disease | Name a disease caused by a bacterium
+Tuberculosis | tb
+Cholera
+Plague = Plague (disease) | bubonic plague | black death
+Leprosy
+Syphilis
+Gonorrhea | gonorrhoea
+Chlamydia
+Tetanus | lockjaw
+Diphtheria
+Whooping cough | pertussis
+Typhoid fever | typhoid
+Lyme disease | lyme
+Anthrax
+Botulism
+Strep throat = Streptococcal pharyngitis
+Scarlet fever
+Salmonellosis | salmonella
+Legionnaires' disease | legionnaires | legionellosis
+Typhus
+Leptospirosis
+Brucellosis
+Tularemia
+Q fever
+Rocky Mountain spotted fever
+Cat-scratch disease | cat scratch fever
+Listeriosis | listeria
+Shigellosis | bacillary dysentery
+Trachoma
+Impetigo
+Cellulitis
+Rheumatic fever
+MRSA = Methicillin-resistant Staphylococcus aureus | staph infection
+Buruli ulcer
+Yaws
+Glanders
+Melioidosis
+Psittacosis | parrot fever
+Actinomycosis
+Necrotizing fasciitis | flesh eating disease
+Gas gangrene
+Campylobacteriosis
+x Influenza | flu | covid | covid-19 | measles | smallpox | rabies | polio | common cold | chickenpox | ebola | hiv | aids : That one is caused by a virus.
+x Malaria : Malaria is caused by Plasmodium, a single-celled eukaryote.
+x Ringworm | athlete's foot : Caused by a fungus.
+
+? parasite-disease | Name a disease caused by a protozoan or a parasitic worm
+Malaria
+Toxoplasmosis
+Giardiasis | giardia | beaver fever
+Amoebiasis | amoebic dysentery
+Sleeping sickness = African trypanosomiasis | african trypanosomiasis
+Chagas disease | chagas
+Leishmaniasis
+Schistosomiasis | bilharzia
+Tapeworm infection = Taeniasis | taeniasis | tapeworm
+Hookworm infection | hookworm
+Ascariasis | roundworm
+Pinworm infection | pinworm | threadworm
+Trichinosis
+Elephantiasis = Lymphatic filariasis | lymphatic filariasis
+River blindness = Onchocerciasis | onchocerciasis
+Guinea worm disease = Dracunculiasis | guinea worm | dracunculiasis
+Cryptosporidiosis | crypto
+Trichomoniasis
+Babesiosis
+Echinococcosis | hydatid disease
+Strongyloidiasis
+Whipworm infection = Trichuriasis | trichuriasis | whipworm
+Naegleriasis | brain eating amoeba | primary amoebic meningoencephalitis
+Loa loa filariasis = Loa loa | loiasis | eye worm
+Fasciolosis | liver fluke
+Cysticercosis
+Toxocariasis
+x Ringworm : Despite the name, ringworm is a fungal infection.
+x Tuberculosis | cholera | plague | lyme disease : That one is caused by a bacterium.
+x Influenza | flu | covid | measles | rabies : That one is caused by a virus.
+
+? antibiotic | Name an antibiotic
+Penicillin
+Amoxicillin
+Streptomycin
+Tetracycline
+Erythromycin
+Vancomycin
+Ciprofloxacin | cipro
+Doxycycline
+Azithromycin | zithromax
+Cephalexin = Cefalexin | keflex
+Chloramphenicol
+Gentamicin
+Methicillin
+Ampicillin
+Clindamycin
+Metronidazole | flagyl
+Rifampicin | rifampin
+Isoniazid
+Neomycin
+Bacitracin
+Polymyxin B | polymyxin
+Colistin
+Linezolid
+Daptomycin
+Ceftriaxone
+Co-trimoxazole = Trimethoprim/sulfamethoxazole | bactrim | sulfamethoxazole | trimethoprim
+Levofloxacin
+Clarithromycin
+Nitrofurantoin
+Meropenem
+Teixobactin
+Gramicidin
+Prontosil
+Salvarsan = Arsphenamine | arsphenamine
+Mupirocin
+Fosfomycin
+Tobramycin
+Amikacin
+Minocycline
+Cefazolin
+Imipenem
+x Ibuprofen | aspirin | paracetamol | acetaminophen | tylenol : A painkiller, not an antibiotic.
+x Tamiflu | oseltamivir | acyclovir | aciclovir | remdesivir : An antiviral. Antibiotics act on bacteria.
+
+? protist | Name a protist, by group or genus
+Amoeba
+Paramecium
+Euglena
+Plasmodium
+Diatom
+Dinoflagellate
+Slime mold | slime mould
+Giardia
+Volvox
+Foraminifera | forams
+Radiolaria | radiolarians
+Trypanosoma | trypanosome
+Toxoplasma = Toxoplasma gondii
+Stentor = Stentor (ciliate)
+Vorticella
+Chlamydomonas
+Kelp
+Phytophthora | potato blight
+Choanoflagellate
+Naegleria = Naegleria fowleri
+Entamoeba = Entamoeba histolytica
+Trichomonas = Trichomonas vaginalis
+Leishmania
+Cryptosporidium
+Physarum = Physarum polycephalum
+Dictyostelium = Dictyostelium discoideum
+Sea sparkle = Noctiluca scintillans | noctiluca
+Coccolithophore
+Tetrahymena
+Didinium
+Sargassum
+Chlorella
+Spirogyra
+Zooxanthellae
+Ciliate
+Water mould = Oomycete | oomycete | water mold
+Red algae
+Brown algae
+Green algae
+Apicomplexa
+Acetabularia
+Caulerpa
+Blepharisma
+Babesia
+x Yeast | mold | mould | mushroom : A fungus, which is its own kingdom.
+x E. coli | bacteria | salmonella : A bacterium. Protists are eukaryotes, with a nucleus.
+x Cyanobacteria | blue-green algae | spirulina : Blue-green "algae" are bacteria.
+x Virus | bacteriophage : Viruses are not cells at all.
+
+? bacterium | Name a bacterium, by genus or species
++E. coli = Escherichia coli | ecoli
++Salmonella
+Staphylococcus aureus | staph | staphylococcus
+Streptococcus | strep
+Helicobacter pylori | h pylori | helicobacter
+Mycobacterium tuberculosis | m tuberculosis
+Clostridium botulinum
+C. difficile = Clostridioides difficile | c diff | clostridium difficile
+Bacillus anthracis
+Yersinia pestis
+Vibrio cholerae | vibrio
+Lactobacillus
+Bacillus subtilis
+Pseudomonas aeruginosa | pseudomonas
+Listeria = Listeria monocytogenes
+Borrelia burgdorferi | borrelia
+Treponema pallidum | treponema
+Neisseria gonorrhoeae | gonococcus
+Chlamydia trachomatis
+Legionella = Legionella pneumophila
+Cyanobacteria | blue green algae
+Rhizobium | rhizobia
+Streptomyces
+Agrobacterium = Agrobacterium tumefaciens
+Thermus aquaticus
+Deinococcus radiodurans
+Wolbachia
+Bifidobacterium
+Klebsiella = Klebsiella pneumoniae
+Clostridium tetani
+Bordetella pertussis | bordetella
+Corynebacterium diphtheriae
+Mycobacterium leprae
+Pneumococcus = Streptococcus pneumoniae
+Streptococcus pyogenes
+Meningococcus = Neisseria meningitidis
+Campylobacter = Campylobacter jejuni
+Shigella
+Haemophilus influenzae
+Mycoplasma
+Rickettsia
+Vibrio fischeri = Aliivibrio fischeri | aliivibrio fischeri
+Prochlorococcus
+Thiomargarita namibiensis
+Myxococcus xanthus
+Caulobacter crescentus
+Bacteroides
+Enterococcus = Enterococcus faecalis
+Acinetobacter = Acinetobacter baumannii
+Serratia marcescens | serratia
+Nostoc
+Bacillus thuringiensis | bt
+Streptococcus mutans
+Cutibacterium acnes | propionibacterium acnes
+Bdellovibrio
+x Yeast | candida | penicillium : A fungus.
+x Influenza | hiv | coronavirus | ebola | virus : A virus.
+x Plasmodium | amoeba | giardia | paramecium : A protist. It has a nucleus, and bacteria do not.
+
+## Ecology
+
+? biome | Name a biome or a major type of ecosystem
++Tropical rainforest | rainforest | jungle
++Desert
++Tundra
+Taiga | boreal forest
+Temperate forest = Temperate broadleaf and mixed forest | deciduous forest | temperate deciduous forest
+Grassland
+Savanna | savannah
+Chaparral
+Coral reef
+Wetland
+Mangrove forest
+Steppe
+Prairie
+Temperate rainforest
+Estuary
+Kelp forest
+Alpine tundra | alpine
+Cloud forest
+Bog
+Marsh
+Swamp
+Salt marsh
+Hydrothermal vent
+Intertidal zone | tide pool
+Open ocean = Pelagic zone | pelagic
+Sea floor = Benthic zone | benthic
+Mediterranean scrub = Mediterranean forests, woodlands, and scrub | mediterranean
+Shrubland | scrubland
+Fen
+Seagrass meadow
+Polar desert
+Pampas
+Paramo = Páramo
+Mudflat
+Cerrado
+Fynbos
+
+? interaction | Name a kind of interaction between species
++Mutualism = Mutualism (biology)
+Commensalism
++Parasitism
++Predation
++Competition = Competition (biology)
+Symbiosis
+Herbivory = Herbivore
+Brood parasitism
+Kleptoparasitism
+Parasitoidism = Parasitoid | parasitoid
+Mimicry
+Pollination
+Seed dispersal
+Allelopathy
+Facilitation = Ecological facilitation
+Cleaning symbiosis
+Mycorrhiza
+Phoresis
+Endosymbiosis = Endosymbiont
+Inquilinism = Inquiline
+Myrmecophily
+
+? extinct-recent | Name an animal that went extinct after the year 1500
+Dodo
+Passenger pigeon
+Thylacine | tasmanian tiger
+Great auk
+Steller's sea cow
+Quagga
+Carolina parakeet
+Golden toad
+Baiji | yangtze river dolphin
+Pinta Island tortoise | lonesome george
+Aurochs
+Caribbean monk seal
+Labrador duck
+Heath hen
+Pyrenean ibex
+Western black rhinoceros | western black rhino
+Javan tiger
+Bali tiger
+Caspian tiger
+Japanese sea lion
+Falkland Islands wolf | warrah
+Bluebuck
+Atlas bear
+Sea mink
+Laughing owl
+Huia
+Rodrigues solitaire
+Reunion ibis = Réunion ibis
+Xerces blue
+Rocky Mountain locust
+Chinese paddlefish
+Bramble Cay melomys
+Toolache wallaby
+Kauai oo = Kauaʻi ʻōʻō
+Dusky seaside sparrow
+Tecopa pupfish
+Christmas Island pipistrelle
+Gastric-brooding frog
+Japanese wolf
+x Woolly mammoth | mammoth : The last mammoths died on Wrangel Island about 4,000 years ago.
+x Saber-toothed cat | smilodon | sabertooth | saber toothed tiger : Smilodon died out about 10,000 years ago.
+x Moa | elephant bird | haast's eagle : Hunted out before 1500.
+x Coelacanth : Thought extinct for 66 million years, then caught alive in 1938.
+x Tyrannosaurus | t rex | dinosaur | triceratops : Gone 66 million years before 1500.
+
+? feeding | Name a feeding strategy or trophic role
++Herbivore
++Carnivore
++Omnivore
+Detritivore
+Decomposer
+Autotroph | producer | primary producer
+Heterotroph | consumer
+Scavenger
+Insectivore
+Frugivore
+Piscivore
+Nectarivore
+Folivore
+Granivore = Seed predation | seed eater
+Filter feeder
+Apex predator
+Parasite = Parasitism
+Hematophagy | blood feeder | sanguivore
+Coprophagia | coprophagy
+Fungivore
+Planktivore
+Chemotroph | chemoautotroph
+Phototroph
+Saprotroph = Saprotrophic nutrition | saprophyte
+Mixotroph
+Xylophagy | wood eater
+Myrmecophagy | ant eater
+Molluscivore
+Durophagy
+Hypercarnivore
+Palynivore | pollen eater
+Ophiophagy | snake eater
+Lepidophagy | scale eater
+Oophagy | egg eater
+Geophagia | geophagy
+Cannibalism | cannibal
+
+## Evolution and deep time
+
+? geologic-time | Name a division of geologic time: an eon, era, period or epoch
+Cambrian
+Ordovician
+Silurian
+Devonian
+Carboniferous
+Permian
+Triassic
++Jurassic
+Cretaceous
+Paleogene
+Neogene
+Quaternary
+Ediacaran
+Cryogenian
+Tonian
+Pleistocene | ice age
+Holocene
+Eocene
+Miocene
+Pliocene
+Oligocene
+Paleocene
+Paleozoic
+Mesozoic
+Cenozoic
+Hadean
+Archean
+Proterozoic
+Phanerozoic
+Precambrian
+Mississippian = Mississippian (geology)
+Pennsylvanian = Pennsylvanian (geology)
+x Anthropocene : Widely used, but geologists voted in 2024 not to make it an official epoch.
+x Stone Age | Bronze Age | Iron Age : An archaeological age, set by human tools rather than by rock layers.
+
+? hominin | Name an extinct human relative
+Neanderthal | homo neanderthalensis
+Homo erectus
+Homo habilis
+Denisovan | homo longi | dragon man
+Australopithecus afarensis | lucy | australopithecus
+Homo floresiensis | hobbit
+Homo naledi
+Australopithecus africanus
+Homo heidelbergensis
+Paranthropus boisei | paranthropus
+Paranthropus robustus
+Ardipithecus ramidus | ardi | ardipithecus
+Sahelanthropus | sahelanthropus tchadensis
+Homo luzonensis
+Homo ergaster
+Homo rudolfensis
+Australopithecus sediba
+Homo antecessor
+Orrorin | orrorin tugenensis
+Kenyanthropus
+Australopithecus anamensis
+Paranthropus aethiopicus
+Australopithecus garhi
+x Homo sapiens | human : Still here.
+x Chimpanzee | bonobo | gorilla | orangutan : A living great ape, not an extinct one.
+x Cro-Magnon : Cro-Magnons were early modern humans, Homo sapiens.
+
+? evolution | Name a mechanism or concept of evolution
++Natural selection
++Genetic drift
++Mutation
+Gene flow | migration
+Sexual selection
+Artificial selection = Selective breeding | selective breeding
+Speciation
+Adaptation
+Convergent evolution
+Coevolution
+Founder effect
+Bottleneck effect = Population bottleneck | population bottleneck | bottleneck
+Adaptive radiation
+Kin selection
+Punctuated equilibrium
+Allopatric speciation
+Sympatric speciation
+Horizontal gene transfer | lateral gene transfer
+Divergent evolution
+Group selection
+Hybridization = Hybrid (biology)
+Polyploidy
+Endosymbiosis = Symbiogenesis | endosymbiotic theory
+Neutral theory = Neutral theory of molecular evolution
+Genetic hitchhiking
+Balancing selection
+Directional selection
+Stabilizing selection
+Disruptive selection
+Red Queen hypothesis | red queen
+Exaptation
+Hardy-Weinberg principle = Hardy–Weinberg principle | hardy weinberg
+Parallel evolution
+Recombination = Genetic recombination
+Fitness = Fitness (biology)
+Heterozygote advantage
+Character displacement
+Neoteny
+Vestigiality | vestigial structure
+Homology = Homology (biology)
+Arms race = Evolutionary arms race
+Common descent | common ancestry
+Extinction
+
+? prehistoric | Name an extinct prehistoric animal that was not a dinosaur
+Woolly mammoth | mammoth
+Smilodon | saber toothed cat | saber toothed tiger | sabertooth
+Megalodon
+Pteranodon
+Pterodactyl = Pterodactylus
+Quetzalcoatlus
+Dimetrodon
+Trilobite
+Mosasaurus | mosasaur
+Plesiosaur = Plesiosaurus
+Ichthyosaur = Ichthyosauria
+Mastodon
+Giant ground sloth = Megatherium
+Glyptodon
+Woolly rhinoceros | woolly rhino
+Dire wolf
+Irish elk | megaloceros
+Anomalocaris
+Dunkleosteus
+Tiktaalik
+Ammonite = Ammonoidea
+Titanoboa
+Paraceratherium
+Gigantopithecus
+Basilosaurus
+Arthropleura
+Meganeura
+Hallucigenia
+Opabinia
+Liopleurodon
+Sarcosuchus
+Deinosuchus
+Andrewsarchus
+Elasmosaurus
+Cave bear
+Megalania
+Doedicurus
+Helicoprion
+Sea scorpion = Eurypterid
+Lystrosaurus
+Gorgonopsid = Gorgonopsia
+Deinotherium
+Macrauchenia
+Short-faced bear = Arctodus
+Kronosaurus
+Archelon
+Leedsichthys
+Postosuchus
+Dimorphodon
+Rhamphorhynchus
+Ambulocetus
+Pakicetus
+Hyaenodon
+Gastornis
+Giant beaver = Castoroides
+Josephoartigasia
+Platybelodon
+Chalicotherium
+Uintatherium
+Thylacosmilus
+Cynognathus
+Edaphosaurus
+Diplocaulus
+Eryops
+Pikaia
+Wiwaxia
+Dickinsonia
+x Tyrannosaurus | t rex | triceratops | velociraptor | stegosaurus | brachiosaurus | spinosaurus | diplodocus | allosaurus | ankylosaurus | archaeopteryx : That one is a dinosaur, which this prompt rules out.
+x Coelacanth | horseshoe crab | nautilus : A living fossil, and still alive.

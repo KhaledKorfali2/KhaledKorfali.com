@@ -1,6 +1,6 @@
 # khaledkorfali.com
 
-Personal project site of Khaled Korfali: 35 interactive projects that run entirely in the browser. They are written in JavaScript with no build step, and use WebAssembly builds of SQLite, PostgreSQL (PGlite), Python with pandas (Pyodide) and the OpenCascade CAD kernel (replicad) where a course needs a real engine. Three.js, MediaPipe and Tesseract.js power the 3D views, face and hand tracking, and text recognition. Live at <https://khaledkorfali.com>.
+Personal project site of Khaled Korfali: 36 interactive projects that run entirely in the browser. They are written in JavaScript with no build step, and use WebAssembly builds of SQLite, PostgreSQL (PGlite), Python with pandas (Pyodide) and the OpenCascade CAD kernel (replicad) where a course needs a real engine. Three.js, MediaPipe and Tesseract.js power the 3D views, face and hand tracking, and text recognition. Live at <https://khaledkorfali.com>.
 
 ## Security
 
@@ -33,6 +33,7 @@ Personal project site of Khaled Korfali: 35 interactive projects that run entire
 
 - [Slingshot](https://khaledkorfali.com/projects/slingshot/index.html): Orbital golf. One push, then gravity: twelve levels of planets, moons, black holes and barriers. The flight rules live in `model.js`, levels are data in `levels.js`, and `Slingshot.check(n)` in the console measures how forgiving a level is.
 - [Lumen](https://khaledkorfali.com/projects/lumen/index.html): A grid puzzle about steering light with mirrors, splitters, prisms and filters. The rules live in `model.js`, whose solver counts every solution; `Lumen.check(n)` in the console runs it on a level.
+- [Endemic](https://khaledkorfali.com/projects/endemic/index.html): Biology trivia where the rare answer wins: seven open prompts a day, scored by how little known your answer is. Prompts and answers are plain text in `tools/prompts.txt`; `tools/build.py` checks each answer against Wikipedia and ranks it by article pageviews. `Endemic.check()` in the console tests every accepted spelling.
 
 ## Simulations
 

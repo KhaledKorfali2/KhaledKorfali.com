@@ -80,6 +80,13 @@ const projects = [
     category: "game"
   },
   {
+    name: "Endemic",
+    description: "Biology trivia where the rare answer wins. Seven open prompts a day: any right answer scores, but the one fewer people know scores more. 67 prompts and over 2,000 accepted answers.",
+    image: "screenshots/endemic.webp",
+    path: "./projects/endemic/index.html",
+    category: "game"
+  },
+  {
     name: "Ink",
     description: "A real fluid you stir with your finger. Drag through it and coloured dye curls into whirlpools, simulated live on your graphics card.",
     image: "screenshots/ink.webp",
