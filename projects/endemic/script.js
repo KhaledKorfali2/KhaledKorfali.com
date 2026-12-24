@@ -14,6 +14,8 @@
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved && typeof saved === "object") state = Object.assign(state, saved);
+    // Forget prompts that have since been removed from the game.
+    for (const book of [state.seen, state.found]) for (const id of Object.keys(book)) if (!E.byId.has(id)) delete book[id];
   } catch (e) { /* unreadable storage: start fresh */ }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode: play without saving */ }
@@ -57,6 +59,12 @@
     setTimeout(() => t.remove(), 2200);
   }
 
+  // The prompts a daily round was dealt, as saved when it began.
+  function dayPrompts(key) {
+    const ids = (state.days[key] || {}).ids;
+    return ids && ids.every((id) => E.byId.has(id)) ? ids.map((id) => E.byId.get(id)) : E.dailyPrompts(key);
+  }
+
   // ---- home --------------------------------------------------------------
   function renderHome() {
     const key = E.dateKey(), n = E.dayNumber(key), day = state.days[key];
@@ -71,7 +79,7 @@
       body = '<div class="daily-row"><p class="hint">Seven prompts, the same for everyone today. One attempt.</p><button type="button" class="btn primary" id="dailyBtn">Play today\'s round</button></div>';
     }
     $("dailyCard").innerHTML = '<p class="eyebrow">Daily #' + n + " · " + esc(dateText) + "</p><h2>Today's round</h2>" + body;
-    $("dailyBtn").onclick = () => (day && day.done ? showResults({ mode: "daily", key, prompts: E.dailyPrompts(key), picks: day.picks }, false) : startDaily());
+    $("dailyBtn").onclick = () => (day && day.done ? showResults({ mode: "daily", key, prompts: dayPrompts(key), picks: day.picks }, false) : startDaily());
 
     const counts = DATA.topics.map((_, i) => DATA.prompts.filter((p) => p.topic === i).length);
     $("topics").innerHTML = '<button type="button" class="all" data-topic="-1">All topics <small>' + DATA.prompts.length + "</small></button>" +
@@ -94,7 +102,8 @@
   function startDaily() {
     const key = E.dateKey();
     const day = state.days[key] || (state.days[key] = { picks: [], done: false });
-    round = { mode: "daily", key, prompts: E.dailyPrompts(key), picks: day.picks };
+    if (!day.ids) day.ids = E.dailyPrompts(key).map((p) => p.id);
+    round = { mode: "daily", key, prompts: dayPrompts(key), picks: day.picks };
     save();
     show("play"); ask();
   }

@@ -81,7 +81,7 @@ const projects = [
   },
   {
     name: "Endemic",
-    description: "Biology trivia where the rare answer wins. Seven open prompts a day: any right answer scores, but the one fewer people know scores more. 67 prompts and over 2,000 accepted answers.",
+    description: "Biology trivia where the rare answer wins. Seven open prompts a day: any right answer scores, but the one fewer people know scores more. 63 prompts and over 2,000 accepted answers.",
     image: "screenshots/endemic.webp",
     path: "./projects/endemic/index.html",
     category: "game"
