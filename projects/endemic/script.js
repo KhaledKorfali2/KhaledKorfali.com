@@ -5,7 +5,38 @@
   const COLORS = ["#9aa7a0", "#6fcf8a", "#5ab8e6", "#b494f5", "#f0a04b", "#ffd75e"]; // tier colours, as in styles.css
   const KEY = "endemic.v1";
   const TIMES = [[20, "20 s"], [30, "30 s"], [45, "45 s"], [0, "No timer"]];
-  const FILL = [4, 0, 8, 2, 6, 1, 7, 3, 5]; // order in which range dots fill in
+  // Each tier is drawn as the country its answers reach: town, fields, orchards, cedars, the night wilds, the bloom.
+  const TIER_ART = [
+    '<path d="M4 11l8-6 8 6v8H4z"/><path d="M10 19v-5h4v5"/>',
+    '<path d="M12 21V6M12 10 8.500 7M12 10l3.5-3M12 14l-3.5-3M12 14l3.5-3M12 18l-3.5-3M12 18l3.5-3"/>',
+    '<circle cx="12" cy="9" r="5.5"/><path d="M12 14.500V21M9 21h6"/>',
+    '<path d="M12 3v18M5 17h14M7 12.500h10M9 8h6"/>',
+    '<path d="M18.500 14.500A7.500 7.500 0 0 1 9 5a7.500 7.500 0 1 0 9.500 9.500z"/><path d="M17 3.500v3M15.500 5h3"/>',
+    '<circle cx="12" cy="12" r="2.200" fill="currentColor"/>' + [0, 60, 120, 180, 240, 300].map((a) => '<ellipse cx="12" cy="5.800" rx="2.200" ry="3.300" transform="rotate(' + a + ' 12 12)"/>').join("")
+  ];
+  const PACK_ART = {
+    "Biology": ["#8fd694", '<path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14z"/><path d="M5 19l8-8"/>'],
+    "Islamic knowledge": ["#5cc8b8", '<rect x="6.500" y="6.500" width="11" height="11"/><rect x="6.500" y="6.500" width="11" height="11" transform="rotate(45 12 12)"/>'],
+    "Agriculture": ["#e6b450", '<path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 15c0-3 2.500-5 7-5 0 3-3 5-7 5z"/>'],
+    "Lebanon": ["#ef6f6c", '<path d="M12 3v18M5 17h14M7 12.500h10M9 8h6"/>']
+  };
+  const svg = (art) => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round">' + art + "</svg>";
+  const badge = (t, cls) => '<span class="badge tier-' + t + (cls ? " " + cls : "") + '">' + svg(TIER_ART[t]) + "</span>";
+  const packArt = (pi) => PACK_ART[DATA.packs[pi]] || ["#94a39b", '<circle cx="12" cy="12" r="7"/>'];
+  const packIcon = (pi) => '<span class="pack-icon" style="--pc:' + packArt(pi)[0] + '">' + svg(packArt(pi)[1]) + "</span>";
+  // The round so far as a row of badges, for the eye; the emoji row is kept for sharing as text.
+  const badges = (picks, cls) => '<p class="badges' + (cls ? " " + cls : "") + '" aria-hidden="true">' + picks.map((p) => (p.n != null ? badge(p.t) : '<span class="badge miss"></span>')).join("") + "</p>";
+  function countTo(el, to, ms, prefix) {
+    const from = parseInt(String(el.textContent).replace(/\D/g, ""), 10) || 0, t0 = performance.now();
+    if (from === to || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) { el.textContent = (prefix || "") + to; return; }
+    const step = () => {
+      const q = Math.min(1, (performance.now() - t0) / ms);
+      el.textContent = (prefix || "") + Math.round(from + (to - from) * (1 - Math.pow(1 - q, 3)));
+      if (q < 1 && el.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  function replayClass(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -25,12 +56,6 @@
   const pts = (pick) => (pick && pick.n != null ? TIERS[pick.t].pts : 0);
   const total = (picks) => picks.reduce((s, p) => s + pts(p), 0);
   const squares = (picks) => picks.map((p) => (p.n != null ? TIERS[p.t].emoji : "⬛")).join("");
-  function dots(t, large) {
-    const on = new Set(FILL.slice(0, TIERS[t].dots));
-    let s = '<span class="dots' + (large ? " lg" : "") + '" aria-hidden="true">';
-    for (let i = 0; i < 9; i++) s += on.has(i) ? '<i class="on"></i>' : "<i></i>";
-    return s + "</span>";
-  }
   const wiki = (a) => "https://en.wikipedia.org/wiki/" + encodeURIComponent(a.w.replace(/ /g, "_"));
 
   // Where a round's answers have carried the traveller. Every round covers the same
@@ -38,7 +63,7 @@
   function journey(r) {
     const unit = Scene.END / (r.prompts.length * 100), marks = [];
     let x = 0;
-    for (const p of r.picks) if (p.n != null) { x += TIERS[p.t].pts * unit; marks.push({ x, c: COLORS[p.t] }); }
+    for (const p of r.picks) if (p.n != null) { x += TIERS[p.t].pts * unit; marks.push({ x, c: COLORS[p.t], gold: p.t === 5 }); }
     return { x, marks };
   }
   const selName = (sel) => (sel.topic != null ? DATA.topics[sel.topic].n : sel.pack != null ? DATA.packs[sel.pack] : "Mixed round");
@@ -58,6 +83,7 @@
   function show(name) {
     screen = name;
     for (const id of ["home", "play", "results", "guide"]) $(id).hidden = id !== name;
+    if (name !== "play") document.body.style.setProperty("--glow", Scene.sky(name === "results" && shown ? shown.x : 120));
     $("backLink").hidden = name !== "home";
     $("homeBtn").hidden = name === "home";
     window.scrollTo(0, 0);
@@ -82,20 +108,20 @@
     const dateText = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
     let body;
     if (day && day.done) {
-      body = '<div class="daily-row"><div><p class="big">' + total(day.picks) + " <small>/ " + E.ROUND * 100 + '</small></p><p class="squares" aria-hidden="true">' + squares(day.picks) +
-        '</p></div><button type="button" class="btn" id="dailyBtn">See results</button></div><p class="hint">A new round arrives at midnight. Practice is open any time.</p>';
+      body = '<div class="daily-row"><div><p class="big">' + total(day.picks) + " <small>/ " + E.ROUND * 100 + '</small></p>' + badges(day.picks) + '</div><button type="button" class="btn" id="dailyBtn">See results</button></div><p class="hint">A new round arrives at midnight. Practice is open any time.</p>';
     } else if (day && day.picks.length) {
       body = '<div class="daily-row"><p class="hint">You are ' + day.picks.length + " of " + E.ROUND + ' prompts in.</p><button type="button" class="btn primary" id="dailyBtn">Carry on</button></div>';
     } else {
-      body = '<div class="daily-row"><p class="hint">Seven prompts, the same for everyone today. One attempt.</p><button type="button" class="btn primary" id="dailyBtn">Play today\'s round</button></div>';
+      body = '<div class="daily-row"><p class="hint">Seven prompts, the same for everyone today. One attempt.</p><button type="button" class="btn primary pulse" id="dailyBtn">Play today\'s round</button></div>';
     }
     $("dailyCard").innerHTML = '<p class="eyebrow">Daily #' + n + " · " + esc(dateText) + "</p><h2>Today's round</h2>" + body;
     $("dailyBtn").onclick = () => (day && day.done ? showResults({ mode: "daily", key, prompts: dayPrompts(key), picks: day.picks }, false) : startDaily());
 
     let packs = '<button type="button" class="btn primary mixed" data-sel="{}">Mixed round <small>a little of every pack</small></button>';
     DATA.packs.forEach((name, pi) => {
-      packs += '<div class="pack"><div class="pack-head"><h3>' + esc(name) + " <small>" + DATA.prompts.filter((p) => p.pack === pi).length +
-        ' prompts</small></h3><button type="button" class="btn small" data-sel=\'{"pack":' + pi + '}\'>Play pack</button></div><div class="topics">' +
+      const mine = DATA.prompts.filter((p) => p.pack === pi), all = mine.reduce((n, p) => n + p.answers.length, 0), got = mine.reduce((n, p) => n + (state.found[p.id] || []).length, 0);
+      packs += '<div class="pack" style="--pc:' + packArt(pi)[0] + '"><div class="pack-head">' + packIcon(pi) + "<div><h3>" + esc(name) + '</h3><p class="hint">' + mine.length + " prompts · " + got + " of " + all.toLocaleString() +
+        ' answers found</p></div><button type="button" class="btn small" data-sel=\'{"pack":' + pi + '}\'>Play</button></div><div class="meter"><i style="width:' + (got / all) * 100 + '%"></i></div><div class="topics">' +
         DATA.topics.map((t, ti) => (t.pack !== pi ? "" : '<button type="button" data-sel=\'{"topic":' + ti + '}\'>' + esc(t.n) + " <small>" +
           DATA.prompts.filter((p) => p.topic === ti).length + "</small></button>")).join("") + "</div></div>";
     });
@@ -113,19 +139,34 @@
       "</b><span>of " + totalAnswers.toLocaleString() + " answers found</span></div>";
   }
 
+  let homeStrip = null;
   function homePano() {
     const key = E.dateKey(), day = state.days[key];
     const j = day && day.picks.length ? journey({ prompts: dayPrompts(key), picks: day.picks }) : { x: 0, marks: [] };
-    Scene.panorama($("homePano"), j.x, j.marks);
+    if (!homeStrip) homeStrip = Scene.strip($("homePano"));
+    homeStrip.set(j.x, j.marks);
   }
 
   // ---- a round -----------------------------------------------------------
-  let scene = null;
-  function travel(walk) {
+  let scene = null, zoneTimer = 0;
+  // Move the traveller to where the round stands. answer is the tier just scored, when there is one.
+  function travel(walk, tier) {
     if (!scene) scene = Scene.follow($("scene"));
-    const j = journey(round);
-    walk ? scene.go(j.x, j.marks) : scene.set(j.x, j.marks);
-    $("sceneCap").textContent = Scene.zone(j.x).name + " · " + Math.round(j.x) + " of " + Scene.END + " leagues from town";
+    const j = journey(round), from = Scene.zone(scene.at()), to = Scene.zone(j.x);
+    if (walk) scene.go(j.x, j.marks, tier == null ? {} : { tier, plant: true, label: "+" + TIERS[tier].pts, color: COLORS[tier] });
+    else scene.set(j.x, j.marks);
+    $("sceneCap").textContent = to.name + " · " + Math.round(j.x) + " of " + Scene.END + " leagues from town";
+    $("zoneName").textContent = to.name;
+    countTo($("dist"), Math.round(j.x), 900);
+    $("trackFill").style.width = (j.x / Scene.END) * 100 + "%";
+    document.body.style.setProperty("--glow", Scene.sky(j.x));
+    clearTimeout(zoneTimer);
+    const banner = $("zoneBanner");
+    banner.hidden = true;
+    if (walk && from !== to) {
+      banner.innerHTML = "<small>Now entering</small>" + esc(to.name);
+      zoneTimer = setTimeout(() => { banner.hidden = false; zoneTimer = setTimeout(() => (banner.hidden = true), 2600); }, 700);
+    }
   }
 
   let round = null, tick = null, deadline = 0, locked = false, tries = 0;
@@ -149,7 +190,7 @@
       const cls = p ? (p.n != null ? "t" + p.t : "miss") : i === round.picks.length ? "now" : "";
       return '<li class="' + cls + '">' + (p ? (p.n != null ? TIERS[p.t].name : "missed") : i === round.picks.length ? "current" : "to come") + "</li>";
     }).join("");
-    $("score").textContent = total(round.picks);
+    countTo($("score"), total(round.picks), 700);
   }
 
   function ask() {
@@ -158,9 +199,11 @@
     const p = round.prompts[i];
     locked = false; tries = 0;
     renderSteps();
-    $("promptMeta").textContent = "Prompt " + (i + 1) + " of " + round.prompts.length + " · " + DATA.packs[p.pack] + " · " + DATA.topics[p.topic].n;
+    $("promptMeta").innerHTML = '<span class="pack-pill" style="--pc:' + packArt(p.pack)[0] + '">' + svg(packArt(p.pack)[1]) + esc(DATA.packs[p.pack]) + "</span><span>" +
+      esc(DATA.topics[p.topic].n) + " · " + (i + 1) + " of " + round.prompts.length + "</span>";
     travel(false);
     $("promptText").textContent = p.q;
+    replayClass($("promptText"), "enter");
     $("reveal").hidden = true; $("reveal").innerHTML = "";
     $("answerForm").hidden = false; $("skipBtn").hidden = false; $("feedback").hidden = false;
     $("feedback").textContent = ""; $("feedback").className = "feedback";
@@ -197,6 +240,7 @@
     const f = $("answerForm");
     f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
     $("answer").value = ""; $("answer").focus({ preventScroll: true });
+    if (scene) scene.emote(m.kind === "trap" ? "!" : "?");
   }
 
   // m is a match result, or null when the prompt was passed or timed out.
@@ -217,7 +261,8 @@
     if (round.mode === "daily" && round.picks.length === round.prompts.length) state.days[round.key].done = true;
     save();
     renderSteps();
-    travel(true);
+    travel(true, m ? m.answer.t : null);
+    if (!m && scene) scene.emote("…");
     $("answerForm").hidden = true; $("skipBtn").hidden = true; $("feedback").hidden = true;
     $("timer").classList.add("off");
     const last = round.picks.length === round.prompts.length;
@@ -226,7 +271,7 @@
     if (m) {
       const a = m.answer, tier = TIERS[a.t], r = E.rarity(p, a);
       const strip = p.answers.map((x) => '<i class="tier-' + x.t + (x === a ? " me" : "") + '"></i>').join("");
-      html = '<article class="specimen tier-' + a.t + '"><div class="top"><span class="tier">' + dots(a.t, true) + tier.name + '</span><span class="pts">+' + tier.pts + "</span></div>" +
+      html = '<article class="specimen tier-' + a.t + (a.t === 5 ? " holo" : "") + '"><div class="top"><span class="tier">' + badge(a.t, "lg") + "<span>" + tier.name + "<small>" + esc(Scene.zone(journey(round).x).name) + '</small></span></span><span class="pts" id="gain">+0</span></div>' +
         "<h3>" + esc(a.n) + (fresh ? '<span class="tag">New find</span>' : "") + "</h3>" +
         (m.typo ? '<p class="typed">Read from “' + esc(typed) + "”</p>" : "") + (a.o ? '<p class="note">' + esc(a.o) + "</p>" : "") +
         '<p class="fact">' + esc(a.f) + ' <a href="' + wiki(a) + '" target="_blank" rel="noopener">Wikipedia</a></p>' +
@@ -242,6 +287,11 @@
     $("reveal").hidden = false;
     $("nextBtn").onclick = ask;
     $("nextBtn").focus({ preventScroll: true });
+    if (m) {
+      const t = m.answer.t, box = $("reveal").firstElementChild.getBoundingClientRect();
+      countTo($("gain"), TIERS[t].pts, 500 + t * 120, "+");
+      Scene.confetti(box.left + box.width / 2, Math.min(box.top + 30, window.innerHeight - 40), [COLORS[t], "#fff6d8", COLORS[t], "#c8e66a"], [0, 0, 14, 30, 55, 120][t], t === 5);
+    }
   }
 
   function finish() {
@@ -258,7 +308,7 @@
     for (let t = 5; t >= 0; t--) {
       const list = p.answers.filter((a) => a.t === t);
       if (!list.length) continue;
-      html += '<div class="tier-' + t + '"><h4>' + dots(t) + TIERS[t].name + " <small>" + TIERS[t].pts + " pts</small></h4><ul>" +
+      html += '<div class="tier-' + t + '"><h4>' + badge(t, "sm") + TIERS[t].name + " <small>" + TIERS[t].pts + " pts</small></h4><ul>" +
         list.map((a) => '<li><button type="button" aria-pressed="false" data-i="' + a.i + '" class="' + (found.has(a.n) ? "found" : "") + '"><span>' + esc(a.n) + (found.has(a.n) ? " ✓" : "") + "</span></button></li>").join("") + "</ul></div>";
     }
     html += '<p class="detail" hidden></p>';
@@ -288,7 +338,7 @@
     const found = (state.found[p.id] || []).length;
     let mine = "";
     if (pick) {
-      mine = pick.n != null ? '<span class="mine"><b>' + esc(pick.n) + '</b><span class="chip tier-' + pick.t + '">' + dots(pick.t) + TIERS[pick.t].name + "</span></span>"
+      mine = pick.n != null ? '<span class="mine"><b>' + esc(pick.n) + '</b><span class="chip tier-' + pick.t + '">' + badge(pick.t, "sm") + TIERS[pick.t].name + "</span></span>"
         : '<span class="mine">No answer</span>';
     } else {
       mine = '<span class="mine">' + found + " of " + p.answers.length + " found</span>";
@@ -321,18 +371,38 @@
     const title = daily ? "Daily #" + E.dayNumber(r.key) : "Practice · " + selName(r.sel), j = journey(r);
     const line = daily ? (streak() > 1 ? streak() + "-day streak. " : "") + "Come back tomorrow for a new round."
       : score >= state.bestPractice && score > 0 && justPlayed ? "Your best practice round so far." : "Best practice round: " + state.bestPractice + ".";
-    $("results").innerHTML = '<canvas class="pano" id="resPano" role="img" aria-label="Your journey: ' + esc(Scene.zone(j.x).name) + '"></canvas><div class="res-hero"><p class="eyebrow">' + esc(title) + '</p><p class="total">' + score + " <small>/ " + max + '</small></p><p class="verdict">' + esc(Scene.zone(j.x).line) +
-      '</p><p class="squares" aria-hidden="true">' + squares(r.picks) + '</p><p class="hint">' + esc(line) + '</p></div><div class="actions center">' +
+    $("results").innerHTML = '<div class="res-stage"><canvas class="pano" id="resPano" role="img" aria-label="Your journey: ' + esc(Scene.zone(j.x).name) + '"></canvas></div><div class="res-hero"><p class="eyebrow">' + esc(title) +
+      '</p><p class="total"><span id="resTotal">' + (justPlayed ? 0 : score) + "</span> <small>/ " + max + '</small></p><p class="verdict" id="verdict">' + esc(Scene.zone(j.x).line) +
+      "</p>" + badges(r.picks, justPlayed ? "wait" : "") + '<p class="hint">' + esc(line) + '</p></div><div class="actions center">' +
       (daily ? '<button type="button" class="btn primary" id="shareBtn">Share score</button>' : '<button type="button" class="btn primary" id="againBtn">Another round</button>') +
       '<button type="button" class="btn" id="menuBtn">Menu</button></div><p class="hint">Open a prompt to see everything that counted, and what it was worth.</p>' +
       r.prompts.map((p, i) => entryHtml(p, r.picks[i])).join("");
     wireEntries($("results"));
     if (daily) $("shareBtn").onclick = () => copy(shareText(r)); else $("againBtn").onclick = () => startPractice(r.sel);
     $("menuBtn").onclick = goHome;
-    show("results");
     shown = j;
-    Scene.panorama($("resPano"), j.x, j.marks);
+    show("results");
+    resStrip = Scene.strip($("resPano"));
+    if (!justPlayed) return resStrip.set(j.x, j.marks);
+    // Walk the whole road again, with the score and the badges keeping pace.
+    const slots = [...$("results").querySelectorAll(".badges .badge")], scored = r.picks.map((p, i) => (p.n != null ? i : -1)).filter((i) => i >= 0);
+    const verdict = $("verdict"), totalEl = $("resTotal");
+    verdict.classList.add("wait");
+    resStrip.replay(j.x, j.marks, {
+      onStep: (q) => { if (totalEl.isConnected) totalEl.textContent = Math.round(score * q); },
+      onMark: (i) => { if (slots[scored[i]]) slots[scored[i]].classList.add("in"); },
+      onDone: () => {
+        if (!verdict.isConnected) return;
+        totalEl.textContent = score;
+        slots.forEach((el) => el.classList.add("in"));
+        verdict.classList.remove("wait");
+        replayClass(totalEl.parentNode, "land");
+        const box = totalEl.getBoundingClientRect(), share = score / max;
+        if (share >= 0.45) Scene.confetti(box.left + box.width / 2, box.top + box.height / 2, [COLORS[5], COLORS[4], COLORS[3], "#fff6d8", "#c8e66a"], Math.round(40 + share * 140), share >= 0.8);
+      }
+    });
   }
+  let resStrip = null;
 
   // ---- field guide -------------------------------------------------------
   function showGuide() {
@@ -371,13 +441,9 @@
   $("guideBtn").onclick = showGuide;
   $("helpBtn").onclick = () => $("help").showModal();
   $("help").addEventListener("click", (e) => { if (e.target === $("help")) $("help").close(); });
-  $("tierList").innerHTML = TIERS.map((t, i) => '<li class="tier-' + i + '">' + dots(i) + "<b>" + t.name + '</b><span class="p">' + t.pts + '</span><span class="n">' + esc(t.note) + "</span></li>").join("");
+  $("tierList").innerHTML = TIERS.map((t, i) => '<li class="tier-' + i + '">' + badge(i, "sm") + "<b>" + t.name + '</b><span class="p">' + t.pts + '</span><span class="n">' + esc(t.note) + "</span></li>").join("");
 
   renderHome();
-  window.addEventListener("resize", () => {
-    if (screen === "home") homePano();
-    if (screen === "results" && shown && $("resPano")) Scene.panorama($("resPano"), shown.x, shown.marks);
-  });
   if (!Object.keys(state.seen).length && !Object.keys(state.days).length) $("help").showModal();
 
   // For testing from the console.

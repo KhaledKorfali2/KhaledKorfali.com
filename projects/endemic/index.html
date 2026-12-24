@@ -39,10 +39,12 @@
   <main id="app">
     <section id="home" class="screen" aria-labelledby="homeTitle">
       <div class="hero">
-        <h1 id="homeTitle">Endemic</h1>
-        <p class="tagline">Trivia where the rare answer carries you furthest.</p>
+        <canvas class="pano" id="homePano" role="img" aria-label="The journey: from the town gate at golden hour, through wheat fields, orchards and cedar highlands, out to the wilds under the stars."></canvas>
+        <div class="hero-text">
+          <h1 id="homeTitle">Endemic</h1>
+          <p class="tagline">Trivia where the rare answer carries you furthest.</p>
+        </div>
       </div>
-      <canvas class="pano" id="homePano" role="img" aria-label="The journey: from the town gate at golden hour, through wheat fields, orchards and cedar highlands, out to the wilds under the stars."></canvas>
 
       <div class="card daily" id="dailyCard"></div>
 
@@ -76,8 +78,13 @@
         <ol class="steps" id="steps" aria-label="Progress"></ol>
         <p class="score"><span id="score">0</span> <small>pts</small></p>
       </div>
-      <canvas id="scene" role="img" aria-label="A traveller with a lantern on the road out of town. Each answer walks them further."></canvas>
-      <p class="scene-cap" id="sceneCap"></p>
+      <div class="stage">
+        <canvas id="scene" role="img" aria-label="A traveller with a lantern on the road out of town. Each answer walks them further."></canvas>
+        <div class="stage-hud" aria-hidden="true"><span class="zone" id="zoneName"></span><span class="dist"><b id="dist">0</b> / 700 leagues</span></div>
+        <p class="zone-banner" id="zoneBanner" aria-hidden="true" hidden></p>
+        <div class="track" aria-hidden="true"><i id="trackFill"></i></div>
+      </div>
+      <p class="sr" id="sceneCap" role="status"></p>
       <p class="eyebrow" id="promptMeta"></p>
       <h2 class="prompt" id="promptText" tabindex="-1"></h2>
       <div class="timer" id="timer" aria-hidden="true"><i id="timerFill"></i><span id="timerNum"></span></div>
