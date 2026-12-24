@@ -197,7 +197,7 @@ def sentence(text, limit=170):
     text = re.sub(r"\s*\((?:[^()]|\([^()]*\))*\)", lambda m: "" if re.search(r"[/ˈːɪəʊ]|listen|pronounced|;|born|\d{4}", m.group()) else m.group(), text, count=2)
     text = re.sub(r"\(\s*[,;]\s*", "(", text)
     text = re.sub(r"\s+([,.;)])", r"\1", text)
-    m = re.search(r"(?<![A-Z])(?<!\b[A-Za-z]\.[a-z])(?<! [a-z]{2})(?<!\bsp)(?<!\bSt)(?<!\bDr)(?<!\bc)(?<!\bca)(?<!\bvs)(?<!\bcf)(?<!\bsyn)(?<!\blit)(?<!\bspp)(?<!\bvar)(?<!\bsubsp)(?<!\bJr)(?<!\betc)[.!?](?= [A-Z0-9\"“]|$)", text)
+    m = re.search(r"(?<![A-Z])(?<!\b[A-Za-z]\.[a-z])(?<! [a-z]{2})(?<!\bsp)(?<!\bSt)(?<!\bDr)(?<!\bc)(?<!\bb)(?<!\bd)(?<!\bca)(?<!\bvs)(?<!\bcf)(?<!\bsyn)(?<!\blit)(?<!\bspp)(?<!\bvar)(?<!\bsubsp)(?<!\bJr)(?<!\betc)[.!?](?= [A-Z0-9\"“]|$)", text)
     s = text[:m.end()] if m else text
     if len(s) > limit:
         s = s[:limit].rsplit(" ", 1)[0].rstrip(",;:") + "…"

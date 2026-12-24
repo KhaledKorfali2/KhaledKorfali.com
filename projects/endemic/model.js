@@ -98,7 +98,8 @@
   }
 
   // How many typos are forgiven: none in short words, where one letter changes the meaning.
-  function slack(n) { return n.length >= 10 ? 2 : n.length >= 6 ? 1 : 0; }
+  // Typing slips forgiven for a spelling of this length.
+  function slack(n) { return n.length >= 13 ? 3 : n.length >= 8 ? 2 : n.length >= 5 ? 1 : 0; }
 
   // Returns {kind: "answer", answer, typo} | {kind: "trap", why} | {kind: "none"} | {kind: "empty"}.
   function match(prompt, text) {
@@ -112,21 +113,25 @@
       if (prompt.loose.has(loose)) return { kind: "answer", answer: prompt.loose.get(loose), typo: false };
       if (prompt.looseTraps.has(loose)) return { kind: "trap", why: prompt.looseTraps.get(loose).why };
     }
-    return nearest(prompt.keys, n) || (loose && nearest(prompt.loose, loose)) || { kind: "none" };
+    return nearest(prompt.keys, prompt.trapKeys, n) || (loose && nearest(prompt.loose, prompt.looseTraps, loose)) || { kind: "none" };
   }
 
-  // A typo only counts when exactly one answer is closest, and the first letter is right.
-  function nearest(keys, n) {
+  // A typo only counts when exactly one answer or trap is closest, and the first letter is right.
+  // Traps are in the running so that a slip on a wrong answer is not read as a right one.
+  function nearest(keys, traps, n) {
     const max = slack(n);
     if (!max) return null;
     let best = max + 1, found = null, tie = false;
-    for (const [k, a] of keys) {
-      if (k[0] !== n[0] || k.length < 6) continue;
-      const d = distance(n, k, Math.min(max, slack(k)));
-      if (d < best) { best = d; found = a; tie = false; }
-      else if (d === best && d <= max && a !== found) tie = true;
+    for (const table of [keys, traps]) {
+      for (const [k, a] of table) {
+        if (k[0] !== n[0] || k.length < 5) continue;
+        const d = distance(n, k, Math.min(max, slack(k)));
+        if (d < best) { best = d; found = a; tie = false; }
+        else if (d === best && d <= max && a !== found) tie = true;
+      }
     }
-    return found && best <= max && !tie ? { kind: "answer", answer: found, typo: true } : null;
+    if (!found || best > max || tie) return null;
+    return found.why ? { kind: "trap", why: found.why } : { kind: "answer", answer: found, typo: true };
   }
 
   // Share of the prompt's other answers that are better known than this one, 0..100.
@@ -219,8 +224,10 @@
       ["organelle", "mitochondria", "Mitochondrion"], ["organelle", "Mitocondrion", "Mitochondrion"],
       ["organelle", "ribosomes", "Ribosome"], ["dinosaur", "T. rex", "Tyrannosaurus"],
       ["dinosaur", "pterodactyl", "trap"], ["dinosaur", "banana", "none"], ["dinosaur", "", "empty"],
-      ["bone", "femer", "none"], ["cranial-nerve", "vagus", "Vagus nerve"], ["scientist", "darwin", "Charles Darwin"],
+      ["bone", "femer", "Femur"], ["cranial-nerve", "vagus", "Vagus nerve"], ["scientist", "darwin", "Charles Darwin"],
       ["carbohydrate", "lactase", "trap"], ["amino-acid", "James", "none"],
+      ["amino-acid", "lysin", "Lysine"], ["amino-acid", "tryptophane", "Tryptophan"], ["carbohydrate", "lactasse", "trap"], ["organelle", "endoplasmic reticulim", "Endoplasmic reticulum"],
+      ["organelle", "mitocondrian", "Mitochondrion"], ["wild-cat", "leppard", "Leopard"], ["wild-cat", "lion", "Lion"], ["wild-cat", "zzzzz", "none"],
       ["surah", "surat al-baqarah", "Al-Baqara"], ["surah", "Yaseen", "Ya-Sin"], ["surah", "the cow", "Al-Baqara"], ["surah", "ayatul kursi", "trap"],
       ["companion", "Abdurrahman bin Auf", "Abd al-Rahman ibn Awf"], ["companion", "abu talib", "trap"], ["companion", "Omar", "Umar"],
       ["prophet", "Moses", "Musa"], ["prophet", "luqman", "trap"], ["leb-city", "Saida", "Sidon"], ["leb-city", "Zahleh", "Zahle"],

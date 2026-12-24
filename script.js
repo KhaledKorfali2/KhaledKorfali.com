@@ -81,7 +81,7 @@ const projects = [
   },
   {
     name: "Endemic",
-    description: "Trivia where the rare answer wins. Each answer walks a lantern-bearer out of town: the less known it is, the further into the dark they go. Four packs: biology, Islamic knowledge, agriculture and Lebanon. 99 prompts, over 3,000 answers.",
+    description: "Trivia where the rare answer wins. Each answer walks a lantern-bearer out of town: the less known it is, the further into the dark they go. Four packs: biology, Islamic knowledge, agriculture and Lebanon. 128 prompts, over 4,000 answers.",
     image: "screenshots/endemic.webp",
     path: "./projects/endemic/index.html",
     category: "game"

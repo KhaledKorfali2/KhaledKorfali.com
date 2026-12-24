@@ -1064,6 +1064,36 @@ Motor neuron
 Interneuron
 x Red blood cell | white blood cell | platelet | erythrocyte | leukocyte : That is a blood cell, which this prompt rules out.
 
+? gland | Name a gland of the human body
++Pituitary gland | pituitary
++Thyroid
+Parathyroid gland | parathyroid
+Adrenal gland | adrenal
+Pineal gland | pineal
++Pancreas
+Thymus
+Ovary | ovaries
+Testicle | testis | testes
+Hypothalamus
+Salivary gland
+Parotid gland | parotid
+Sweat gland
+Sebaceous gland
+Mammary gland
+Lacrimal gland | tear gland
+Prostate
+Liver
+Bartholin's gland | bartholin
+Bulbourethral gland | cowpers gland
+Submandibular gland
+Sublingual gland
+Meibomian gland
+Brunner's glands | brunners gland
+Gastric glands | gastric gland
+Ceruminous gland
+Seminal vesicle = Seminal vesicles
+x Lymph node | Tonsil | Spleen : Often called a gland, but it filters lymph or blood and secretes nothing.
+
 ## Animals
 
 ? animal-phylum | Name a phylum of animals
@@ -1780,6 +1810,108 @@ Purple emperor = Apatura iris
 Large blue
 x Dragonfly | damselfly | bee | wasp | cicada | ladybug | firefly : An insect, but not a butterfly or moth.
 
+? dog-breed | Name a breed of dog
+@expect dog breed hound terrier
++Labrador Retriever | labrador | lab
++German Shepherd | alsatian
+Golden Retriever
+Bulldog | english bulldog
++Poodle
+Beagle
+Rottweiler
+Dachshund | sausage dog
+Siberian Husky | husky
+Great Dane
+Dobermann | doberman | doberman pinscher
+Boxer = Boxer (dog breed)
+Shih Tzu
+Chihuahua = Chihuahua (dog breed)
+Pug
+Border Collie
+Pomeranian = Pomeranian dog
+Saluki
+Greyhound
+Basenji
+Akita = Akita (dog breed)
+Shiba Inu | shiba
+Dalmatian = Dalmatian (dog)
+St. Bernard = St. Bernard (dog breed) | saint bernard
+Newfoundland = Newfoundland dog
+Corgi = Pembroke Welsh Corgi | pembroke welsh corgi | welsh corgi
+Whippet
+Afghan Hound
+Borzoi
+Bloodhound
+Basset Hound
+Maltese = Maltese dog
+Yorkshire Terrier | yorkie
+Jack Russell Terrier | jack russell
+Bull Terrier
+Samoyed = Samoyed dog
+Alaskan Malamute | malamute
+Chow Chow
+Weimaraner
+Vizsla
+Irish Wolfhound
+Komondor
+Xoloitzcuintle | xolo | mexican hairless
+Canaan Dog
+Lagotto Romagnolo
+Kangal = Kangal Shepherd Dog | kangal shepherd
+Cocker Spaniel
+Shar Pei
+x Wolf | Fox | Coyote | Jackal | Dingo | Hyena : A wild animal, not a breed of domestic dog.
+
+? ungulate | Name a wild hoofed mammal
++Giraffe
+Hippopotamus | hippo
++Rhinoceros | rhino
++Zebra
+Moose
+Reindeer | caribou
+Red deer
+Elk | wapiti
+Bison
+Wildebeest | gnu
+Impala
+Gazelle
+Oryx
+Okapi
+Tapir
+Warthog = Common warthog
+Wild boar | boar
+African buffalo | cape buffalo
+Springbok
+Kudu
+Eland = Common eland
+Saiga antelope | saiga
+Pronghorn
+Muskox | musk ox
+Ibex = Alpine ibex
+Chamois
+Bighorn sheep
+Mountain goat
+Mouflon
+Addax
+Gerenuk
+Bongo = Bongo (antelope)
+Nilgai
+Blackbuck
+Takin
+Sable antelope
+Dik-dik | dikdik
+Duiker
+Roe deer
+Fallow deer
+Muntjac
+Père David's deer | pere davids deer
+Peccary
+Babirusa
+Vicuña | vicuna
+Guanaco
+x Horse | Cow | Sheep | Goat | Pig | Donkey | Camel | Llama : A domesticated animal; this prompt asks for wild ones.
+x Elephant : Elephants have toenails, not hooves, and belong to their own order.
+
 ## Plants and fungi
 
 ? flower-part | Name a part of a flower
@@ -2062,6 +2194,34 @@ Passionflower family = Passifloraceae | passionflower | passion flower
 Sundew family = Droseraceae
 x Pine | pinaceae | cypress | cupressaceae | conifer : Conifers are gymnosperms. They make cones, not flowers.
 x Fern | moss : It reproduces with spores and has no flowers.
+
+? conifer | Name a conifer
++Pine
+Spruce
+Fir
+Cedar = Cedrus
+Larch
+Yew = Taxus
+Juniper
+Cypress = Cupressus
+Hemlock = Tsuga
+Coast redwood = Sequoia sempervirens | redwood | sequoia
+Giant sequoia = Sequoiadendron giganteum
+Douglas fir
+Monkey puzzle = Araucaria araucana | monkey puzzle tree
+Wollemi pine = Wollemia | wollemia
+Dawn redwood = Metasequoia glyptostroboides | metasequoia
+Bald cypress = Taxodium distichum
+Kauri = Agathis australis
+Thuja | arborvitae
+Sugi = Cryptomeria | cryptomeria | japanese cedar
+Norfolk Island pine = Araucaria heterophylla
+Podocarp = Podocarpus | podocarpus
+Bristlecone pine
+Stone pine
+Cedar of Lebanon = Cedrus libani | lebanon cedar
+x Ginkgo | Cycad : A gymnosperm, but not a conifer.
+x Oak | Maple | Birch | Beech | Willow | Palm : A flowering plant, not a conifer.
 
 ## Microbes and disease
 
@@ -2692,7 +2852,100 @@ Gourd = Calabash | pumpkin ~ Qur'an 37:146
 Mustard seed = Mustard plant | mustard ~ Qur'an 21:47
 Lote tree = Ziziphus spina-christi | sidr | lotus tree ~ Qur'an 53:14
 Tamarisk = Tamarix ~ Qur'an 34:16
+Basil | rayhan ~ Qur'an 55:12, where rayhan is read as sweet-smelling plants or basil
+Zaqqum ~ Qur'an 37:62
+Banana | talh ~ Qur'an 56:29, where talh is read as banana or as acacia
 x Apple | orange | lemon | rice | coffee | tomato | potato : Not mentioned in the Qur'an.
+
+? quran-figure | Name a person or angel named in the Qur'an who is not a prophet
+@translit
++Maryam = Mary in Islam | mary | mariam ~ Qur'an 19:16
++Fir'awn = Pharaoh | pharaoh | firaun ~ Qur'an 2:49
+Haman = Haman (Islam) ~ Qur'an 28:6
+Qarun = Korah | korah ~ Qur'an 28:76
+Abu Lahab ~ Qur'an 111:1
+Zayd = Zayd ibn Haritha al-Kalbi | zayd ibn haritha ~ Qur'an 33:37, the only Companion named in the Qur'an
+Talut = Saul | saul ~ Qur'an 2:247
+Jalut = Goliath | goliath ~ Qur'an 2:251
+Azar = Terah | terah ~ Qur'an 6:74
+Luqman ~ Qur'an 31:12
+Dhul-Qarnayn = Dhu al-Qarnayn | dhu al qarnayn | zulqarnain ~ Qur'an 18:83
+Uzair | ezra ~ Qur'an 9:30
+Al-Samiri = Samiri (Islamic figure) | samiri ~ Qur'an 20:85
++Jibril = Gabriel | gabriel | jibreel ~ Qur'an 2:97
+Mikail = Michael in Islam | michael | mikal ~ Qur'an 2:98
+Harut and Marut | harut | marut ~ Qur'an 2:102
+Malik = Maalik | maalik ~ Qur'an 43:77, the keeper of Hell
++Iblis | satan | shaytan ~ Qur'an 2:34
+x Musa | Moses | Isa | Jesus | Ibrahim | Abraham | Muhammad | Nuh | Noah | Yusuf | Joseph | Adam | Dawud | David | Sulayman | Solomon : That is a prophet, which this prompt rules out.
+x Khidr | Al-Khidr : He is not named in the Qur'an. Surah al-Kahf 18:65 calls him "one of Our servants"; the name comes from the hadith (Sahih al-Bukhari).
+x Asiya | Hawwa | Eve | Habil | Qabil | Cain | Abel : The Qur'an tells the story without giving the name.
+
+? quran-people | Name a people, tribe or community mentioned in the Qur'an
+@translit
+'Ad = ʿĀd | aad ~ Qur'an 7:65
+Thamud ~ Qur'an 7:73
++Quraysh | quraish ~ Qur'an 106:1
++Children of Israel = Israelites | bani israil | banu israil | israelites ~ Qur'an 2:40
+Midian | madyan ~ Qur'an 7:85
+Sheba | saba ~ Qur'an 34:15
+The Romans = Byzantine Empire | rum | romans | byzantines ~ Qur'an 30:2
+Tubba' = Tubba' | people of tubba ~ Qur'an 44:37
+People of the Ditch | ashab al ukhdud ~ Qur'an 85:4
+Companions of the Rass | ashab al rass ~ Qur'an 25:38
+Companions of the Cave = Seven Sleepers | ashab al kahf | seven sleepers | people of the cave ~ Qur'an 18:9
+Gog and Magog | yajuj and majuj | yajuj wa majuj ~ Qur'an 18:94
+Sabians ~ Qur'an 2:62
+Magians = Zoroastrianism | majus | zoroastrians ~ Qur'an 22:17
++Christians | nasara ~ Qur'an 2:62
++Jews | yahud ~ Qur'an 2:62
+People of the Book | ahl al kitab ~ Qur'an 3:64
+The Ansar = Ansar (Islam) | ansar ~ Qur'an 9:100
+The Muhajirun = Muhajirun | muhajirun ~ Qur'an 9:100
+The Bedouin = Bedouin | bedouins ~ Qur'an 9:97
+The jinn = Jinn | jinn ~ Qur'an 72:1
+
+? quran-place | Name a place mentioned by name in the Qur'an
+@translit
++Mecca | makkah | bakkah ~ Qur'an 48:24, and as Bakkah in 3:96
++Medina | madinah | yathrib ~ Qur'an 33:60, and as Yathrib in 33:13
+Mount Sinai | tur sina | sinai ~ Qur'an 95:2
+Badr = Badr, Saudi Arabia ~ Qur'an 3:123
+Hunayn = Battle of Hunayn ~ Qur'an 9:25
+Arafat = Mount Arafat | arafah ~ Qur'an 2:198
+Safa and Marwa | safa | marwa ~ Qur'an 2:158
+Babylon | babil ~ Qur'an 2:102
++Egypt | misr ~ Qur'an 12:99
+Al-Masjid al-Aqsa = Al-Aqsa | al aqsa | aqsa ~ Qur'an 17:1
++The Kaaba = Kaaba | kaaba | kabah ~ Qur'an 5:97
+Iram = Iram of the Pillars | iram of the pillars ~ Qur'an 89:7
+Al-Hijr = Hegra (Mada'in Salih) | madain salih | hegra ~ Qur'an 15:80
+Mount Judi | judi ~ Qur'an 11:44
+Sheba | saba ~ Qur'an 27:22
+Midian | madyan ~ Qur'an 28:22
+Tuwa ~ Qur'an 20:12
+Al-Masjid al-Haram = Masjid al-Haram | masjid al haram | sacred mosque ~ Qur'an 2:144
+Al-Mash'ar al-Haram = Muzdalifah | muzdalifah | mashar al haram ~ Qur'an 2:198
+x Jerusalem | Al-Quds | Ta'if | Taif | Damascus | Rome | Persia | Yemen : The Qur'an does not mention it by that name.
+
+? qari | Name one of the ten canonical reciters of the Qur'an or their transmitters
+@translit
+@min 8
+Ibn Kathir = Ibn Kathir al-Makki | ibn kathir al makki
+Abu Amr = Abu Amr of Basra | abu amr al basri
+Ibn Amir = Ibn Amir ad-Dimashqi | ibn amir al shami
++Asim = Aasim ibn Abi al-Najud | asim ibn abi al najud
+Hamza = Hamzah az-Zaiyyat | hamza al zayyat
+Al-Kisa'i | kisai
+Abu Ja'far = Abu Ja'far al-Madani
+Khalaf = Khalaf al-Bazzar
++Hafs
++Warsh
+Qalun
+Al-Duri
+Shu'ba = Shu'bah
+Al-Bazzi
+Qunbul
 
 ## Hadith and scholarship
 
@@ -2725,6 +2978,15 @@ Al-Mu'jam al-Awsat | mujam al awsat | tabarani
 Shu'ab al-Iman | shuab al iman
 Kanz al-Ummal
 Majma al-Zawa'id | majma al zawaid
+Musnad al-Shafi'i
+Musnad Abu Ya'la = Musnad Abi Ya'la
+Musnad al-Bazzar
+Musnad al-Tayalisi
+Sunan Sa'id ibn Mansur
+Al-Targhib wa al-Tarhib = At-Targhib wat-Tarhib
+Al-Jami' al-Saghir = Al-Jami' as-Saghir
+Kitab al-Athar
+Sahifa of Hammam ibn Munabbih = Sahifah Hammam ibn Munabbih | sahifa hammam
 x Nahj al-Balagha | al-Kafi | kitab al-kafi | bihar al-anwar : That is a Shia collection. This prompt asks for Sunni ones.
 x Quran | Qur'an : The Qur'an is revelation, not a hadith collection.
 
@@ -2754,7 +3016,7 @@ Ibn Qudama | ibn qudamah
 Al-Bayhaqi | bayhaqi
 Ibn Rajab
 Ibn Abd al-Barr
-Al-Shatibi | shatibi
+Al-Shatibi = Abu Ishaq al-Shatibi | shatibi
 Ibn Hazm
 Abu Yusuf
 Muhammad al-Shaybani | shaybani
@@ -2795,6 +3057,73 @@ Al-Qarafi | qarafi
 Sahnun
 Al-Izz ibn Abd al-Salam = Izz al-Din ibn 'Abd al-Salam | izz ibn abd al salam
 Taqi al-Din al-Subki | subki
+Ibn Khaldun
+Abu al-Hasan al-Ash'ari | al ashari | ashari
+Abu Mansur al-Maturidi | al maturidi | maturidi
+Al-Baqillani
+Al-Baydawi
+Abd al-Qadir al-Jilani = Abdul Qadir Gilani | jilani | abdul qadir jilani
+Ibn Jurayj
+Shu'ba ibn al-Hajjaj | shuba
+Waki' ibn al-Jarrah | waki
+Ishaq ibn Rahwayh | ibn rahwayh
+Abu Zur'a al-Razi | abu zura
+Abu Hatim al-Razi = Abu Hatim Muhammad ibn Idris al-Razi | abu hatim
+Al-Muzani
+Al-Buwayti
+Abu Ishaq al-Shirazi | al shirazi
+Al-Rafi'i | rafii
+Zakariyya al-Ansari
+Ibn Hajar al-Haytami | al haytami
+Al-Sarakhsi
+Al-Kasani
+Al-Marghinani = Burhan al-Din al-Marghinani | marghinani
+Ibn al-Humam = Al-Kamal ibn al-Humam
+Al-Quduri
+Ibn Abi Zayd | ibn abi zayd al qayrawani
+Abu Bakr ibn al-Arabi | qadi abu bakr ibn al arabi
+Ibn Rushd = Averroes | averroes
+Ibn Aqil
+Al-Khallal = Abu Bakr al-Khallal
+Al-Khiraqi
+Ibn Muflih
+Ibn Battah
+Al-Barbahari
+Ibn Mandah
+Al-Mizzi
+Ibn Abd al-Hadi
+Al-Iraqi = Zain al-Din al-Iraqi | zayn al din al iraqi
+Al-Haythami = Nur al-Din al-Haythami | haythami
+Al-Ayni = Badr al-Din al-Ayni | ayni
+Al-Qastallani
+Al-Zarkashi
+Ibn al-Mulaqqin
+Ibn al-Athir = Ali ibn al-Athir
+Ibn Sa'd | ibn saad
+Ibn Ishaq
+Ibn Hisham
+Mujahid ibn Jabr | mujahid
+Ata ibn Abi Rabah | ata
+Tawus ibn Kaysan | tawus
+Qatada ibn Di'ama | qatada
+Urwa ibn al-Zubayr | urwa
+Al-Qasim ibn Muhammad = Al-Qasim ibn Muhammad ibn Abi Bakr
+Salim ibn Abd Allah
+Alqama ibn Qays | alqama
+Ibrahim al-Nakha'i | nakhai
+Al-Sha'bi | shabi
+Sa'id ibn Jubayr
+Umar ibn Abd al-Aziz = Umar II | umar ii
+Ibn Abi Layla
+Dawud al-Zahiri
+Abu Thawr
+Ibn al-Mundhir
+Al-Wahidi
+Al-Tha'labi | thalabi
+Abu Hayyan al-Gharnati | abu hayyan
+Ibn Juzayy
+Ibn al-Jazari
+Abu Amr al-Dani | al dani
 x Ibn Sina | Avicenna | al-Khwarizmi | Ibn al-Haytham | al-Farabi | al-Kindi | al-Biruni : Famed for philosophy, medicine or mathematics rather than for the religious sciences.
 x Abu Bakr | Umar | Uthman | Ali | Aisha | Ibn Abbas | Abu Hurayra : A Companion of the Prophet ﷺ. This prompt asks for scholars of the generations after them.
 
@@ -2901,6 +3230,88 @@ Tamim al-Dari
 Abd Allah ibn Amr = Abd Allah ibn Amr ibn al-As | abdullah ibn amr
 Al-Mughira ibn Shu'ba | mughira
 Dihya al-Kalbi = Dihyah al-Kalbi | dihya
+Abu Talha al-Ansari | abu talha
+Abu Qatada = Abu Qatada al-Ansari
+Abu Lubaba = Abu Lubaba ibn Abd al-Mundhir
+Abu Dujana
+Abu al-As ibn al-Rabi'
+Abu Bakra = Abu Bakra al-Thaqafi
+Abu Umama al-Bahili = Abu Umamah al-Bahili | abu umama
+Abu Jandal = Abu Jandal ibn Suhayl
+Abu Basir
+Abu Sufyan ibn al-Harith
+Abu Hudhayfa ibn Utba
+Salim Mawla Abi Hudhayfa | salim
+Abbad ibn Bishr
+Usayd ibn Hudayr
+As'ad ibn Zurara
+Al-Bara' ibn Malik
+Al-Bara' ibn Azib
+Anas ibn al-Nadr = Anas ibn Nadr
+Thabit ibn Qays
+Khubayb ibn Adi | khubayb
+Abd Allah ibn Jahsh
+Ibn Umm Maktum | abdullah ibn umm maktum
+Abd Allah ibn Salam
+Abd Allah ibn Hudhafa
+Abd Allah ibn Ja'far
+Abd al-Rahman ibn Abi Bakr
+Uthman ibn Talha
+Utba ibn Ghazwan
+Ukasha ibn Mihsan = Ukasha ibn al-Mihsan | ukasha
+Uqba ibn Amir
+Umayr ibn Wahb
+Amr ibn al-Jamuh
+Amir ibn Fuhayra
+Al-Arqam = Al-Arqam ibn Abi al-Arqam | arqam ibn abi al arqam
+Zayd ibn al-Khattab
+Zayd ibn Arqam
+Al-Tufayl ibn Amr = Tufayl ibn Amr
+Thumama ibn Uthal
+Suraqa ibn Malik | suraqa
+Suhayl ibn Amr
+Ikrima ibn Abi Jahl
+Safwan ibn Umayya
+Hakim ibn Hizam
+Khalid ibn Sa'id
+Shurahbil ibn Hasana
+Yazid ibn Abi Sufyan
+Al-Qa'qa' ibn Amr = Al-Qa'qa' ibn Amr al-Tamimi | qaqa
+Al-Muthanna ibn Haritha | muthanna
+Dirar ibn al-Azwar
+Adi ibn Hatim
+Wahshi ibn Harb | wahshi
+Nu'aym ibn Mas'ud
+Ka'b ibn Zuhayr
+Labid
+Al-Khansa | khansa
+Qays ibn Sa'd
+Al-Nu'man ibn Bashir
+Sahl ibn Sa'd
+Salama ibn al-Akwa'
+Imran ibn Husayn = Imran ibn Husain
+Al-Fadl ibn Abbas
+Aqil ibn Abi Talib
+Umm Kulthum bint Muhammad
+Ruqayya bint Muhammad | ruqayya
+Zaynab bint Muhammad
+Umm Habiba = Ramla bint Abi Sufyan | ramla bint abi sufyan
+Juwayriyya bint al-Harith | juwayriyya
+Maymuna bint al-Harith | maymuna
+Zaynab bint Khuzayma
+Umm Haram = Umm Haram bint Milhan
+Umm Waraqa
+Asma bint Umays
+Fatima bint Asad
+Halima al-Sa'diyya = Halima bint Abi Dhu'ayb | halima
+Hind bint Utba
+Khawla bint al-Azwar
+Rufayda al-Aslamiyya = Rufaida Al-Aslamia | rufayda
+Al-Shifa bint Abd Allah = Al-Shifa' bint Abdullah
+Lubaba bint al-Harith | umm al fadl
+Safiyya bint Abd al-Muttalib
+Umm Ruman
+Hamna bint Jahsh = Hammanah bint Jahsh
 x Abu Talib : Abu Talib protected his nephew ﷺ for decades, but he is not counted among the Companions because he did not embrace Islam (Sahih al-Bukhari, Sahih Muslim).
 x Abu Jahl | Abu Lahab | Umayya ibn Khalaf : An opponent of the Prophet ﷺ, not a Companion.
 x Uways al-Qarani | Hasan al-Basri | Abu Hanifa | Malik : Of the generations after the Companions. Uways lived in the Prophet's ﷺ time but never met him (Sahih Muslim).
@@ -2923,6 +3334,18 @@ Ta'if = Siege of Ta'if | taif | siege of taif
 Dhat al-Riqa = Expedition of Dhat al-Riqa
 Banu Mustaliq = Expedition of al-Muraysi' | muraysi | mustaliq
 Hamra al-Asad = Battle of Hamra al-Asad
+Nakhla = Nakhla raid | raid on nakhla
+Bi'r Ma'una = Expedition of Bir Maona | bir mauna
+Al-Raji = Expedition of Al Raji | raji
+Sawiq = Invasion of Sawiq
+Dhu Qarad = Expedition of Dhu Qarad
+Dumat al-Jandal = Expedition of Dumat al-Jandal
+Awtas = Battle of Autas | autas
+Usama's expedition = Expedition of Usama bin Zayd | expedition of usama
+Fadak = Conquest of Fadak
+Buwat = Patrol of Buwat
+Waddan = Patrol of Waddan | abwa
+Wadi al-Qura = Third Expedition of Wadi al Qura
 x Yarmouk | Yarmuk | Qadisiyya | Qadisiyyah | Siffin | Jamal | Karbala | Nahrawan | Hattin | Ain Jalut : That came after the Prophet's ﷺ lifetime.
 
 ? islamic-month | Name a month of the Islamic calendar
@@ -2997,6 +3420,215 @@ Maqam Ibrahim | station of abraham
 The Black Stone = Black Stone | hajar al aswad | black stone
 Jamarat = Jamaraat Bridge | jamaraat
 Dome of the Rock | qubbat al sakhra
+Jannat al-Mu'alla | mualla
+Masjid Nimra = Masjid al-Namirah | namira | nimra
+Mosque of the Jinn | masjid al jinn
+Mosque of al-Ghamama = Mosque of Al-Ghamama | ghamama
+The Seven Mosques | seven mosques
+Hijr Ismail = Hateem | hateem | hatim
+The Green Dome = Green Dome | green dome
+Masjid Aisha = Masjid at-Taneem | taneem | tanim
+Dhu al-Hulayfa = Miqat Dhu al-Hulayfah | abyar ali
+The Kiswah = Kiswah | kiswa
+
+## Belief and law
+
+? angel | Name an angel known from the Qur'an or the authentic Sunnah
+@translit
+@min 7
++Jibril = Gabriel | gabriel | jibreel ~ Qur'an 2:97
++Mikail = Michael in Islam | michael | mikal ~ Qur'an 2:98
+Israfil ~ Named in the Prophet's ﷺ night supplication (Sahih Muslim)
+The Angel of Death = Azrael | malak al mawt | azrael | izrail ~ Qur'an 32:11, where he is called the Angel of Death
+Malik = Maalik | maalik ~ Qur'an 43:77, the keeper of Hell
+Munkar and Nakir | munkar | nakir ~ The questioners in the grave (Jami al-Tirmidhi)
+The noble scribes = Kiraman Katibin | kiraman katibin | recording angels ~ Qur'an 82:11
+Harut and Marut | harut | marut ~ Qur'an 2:102
+Bearers of the Throne | hamalat al arsh ~ Qur'an 40:7
+The guardian angels = Mu'aqqibat | muaqqibat | hafaza ~ Qur'an 13:11
+x Iblis | Shaytan | Satan : Iblis was one of the jinn (Qur'an 18:50), not an angel.
+x Ridwan : The name is widely used for the keeper of Paradise, but it does not come from the Qur'an or an authentic hadith.
+
+? madhhab | Name a Sunni school of law or creed
+@translit
+@min 8
++Hanafi = Hanafi school | hanafi school
+Maliki = Maliki school | maliki school
++Shafi'i = Shafi'i school | shafii | shafi | shafii school
+Hanbali = Hanbali school | hanbali school
+Zahiri = Zahiri school | zahiri school | dhahiri
+Ash'ari = Ash'arism | ashari | asharism
+Maturidi = Maturidism | maturidism
+Athari = Atharism | atharism
+x Ja'fari | Jafari | Zaydi | Ismaili : That is a Shia school.
+x Ibadi : The Ibadi school is neither Sunni nor Shia.
+x Mu'tazila | Mutazila | Mutazili : The Mu'tazila were a separate theological school that Sunni scholars wrote against.
+
+? fiqh-term | Name a term of Islamic law (fiqh)
+@translit
+Ijma | consensus
+Qiyas | analogy
+Ijtihad
+Taqlid
+Fatwa
+Istihsan
+Maslaha
+Urf
++Fard | wajib | obligatory
+Mustahabb | mandub | recommended
+Mubah | permissible
+Makruh | disliked
++Haram | forbidden
++Halal
+Madhhab
+Mufti
+Qadi | judge
+Waqf | endowment
+Riba | usury | interest
+Hudud | hadd
+Qisas
+Diya = Diya (Islam) | diyah | blood money
+Ta'zir = Tazir | tazir
+Nikah = Marriage in Islam | marriage
+Talaq = Divorce in Islam | divorce
+Khul' = Khul' | khula
+Mahr | dowry
+Iddah | idda
++Wudu | ablution
+Ghusl
+Tayammum
+Najis | najasa
+Zakat al-Fitr | fitrana | sadaqat al fitr
+Ihram
+Sadaqah | sadaqa | charity
+Mudaraba = Profit and loss sharing | mudarabah
+Murabaha | murabahah
+Ijara = Ijarah | ijarah
++Sunnah | sunna
+Bid'ah | bida | innovation
+Itikaf = Iʿtikāf | itikaf
+Qibla | qiblah
+
+? islamic-science | Name a science or discipline of Islamic scholarship
+@translit
++Fiqh | jurisprudence
+Usul al-fiqh = Principles of Islamic jurisprudence | principles of jurisprudence
++Tafsir | exegesis
+Hadith studies | ulum al hadith | hadith sciences | mustalah al hadith
+Aqidah | aqida | creed
+Kalam | theology
++Tajwid | tajweed
+Qira'at | qiraat
+Sira = Prophetic biography | seerah | prophetic biography
+Ilm al-rijal = Biographical evaluation | biographical evaluation | rijal
+Arabic grammar | nahw
+Balagha = Balagha | rhetoric
+Fara'id = Islamic inheritance jurisprudence | inheritance | faraid | mirath
+Tasawwuf = Sufism | sufism
+Maqasid | maqasid al sharia
+Asbab al-nuzul | occasions of revelation
+Naskh = Naskh (tafsir) | abrogation
+Isnad criticism = Isnad | isnad
+
+## Early history
+
+? caliph | Name a caliph of the Rashidun, Umayyad or Abbasid caliphates
+@translit
++Abu Bakr
++Umar | umar ibn al khattab | omar
++Uthman | uthman ibn affan
++Ali | ali ibn abi talib
+Al-Hasan = Hasan ibn Ali | hasan ibn ali
+Mu'awiya = Mu'awiya I | muawiya i | muawiyah
+Yazid I | yazid ibn muawiya
+Mu'awiya II
+Marwan I | marwan ibn al hakam
+Abd al-Malik = Abd al-Malik ibn Marwan | abd al malik ibn marwan
+Al-Walid I | walid ibn abd al malik
+Sulayman = Sulayman ibn Abd al-Malik | sulayman ibn abd al malik
+Umar ibn Abd al-Aziz = Umar II | umar ii
+Yazid II
+Hisham = Hisham ibn Abd al-Malik | hisham ibn abd al malik
+Al-Walid II
+Yazid III
+Marwan II
+Al-Saffah | as saffah
+Al-Mansur
+Al-Mahdi
+Al-Hadi
++Harun al-Rashid | harun
+Al-Amin
+Al-Ma'mun | mamun
+Al-Mu'tasim | mutasim
+Al-Wathiq
+Al-Mutawakkil
+Al-Muntasir
+Al-Musta'in | mustain
+Al-Mu'tazz | mutazz
+Al-Muhtadi
+Al-Mu'tamid | mutamid
+Al-Mu'tadid | mutadid
+Al-Muktafi
+Al-Muqtadir
+Al-Qahir
+Al-Radi
+Al-Nasir
+Al-Musta'sim | mustasim
+x Saladin | Salah al-Din | Baybars | Nur al-Din : A sultan who ruled in the caliph's name, never a caliph himself.
+x Suleiman the Magnificent | Mehmed II | Abdul Hamid II : An Ottoman sultan, later than the three caliphates this prompt asks about.
+
+? mothers | Name one of the wives of the Prophet ﷺ, the Mothers of the Believers
+@translit
+@min 11
+Khadija = Khadija bint Khuwaylid | khadijah ~ His first wife, and the first to believe in him
+Sawda bint Zam'a = Sawdah bint Zam'ah | sawda
+Aisha | ayesha | aisha bint abi bakr ~ Daughter of Abu Bakr; she narrated more than two thousand hadith
+Hafsa = Hafsa bint Umar ~ Daughter of Umar; the first written Qur'an was kept with her
+Zaynab bint Khuzayma ~ Known as Mother of the Poor
+Umm Salama | umm salamah
+Zaynab bint Jahsh ~ Her marriage is mentioned in Qur'an 33:37
+Juwayriyya bint al-Harith | juwayriyya
+Umm Habiba = Ramla bint Abi Sufyan | ramla bint abi sufyan
+Safiyya bint Huyayy | safiyya
+Maymuna bint al-Harith | maymuna
+x Fatima | Zaynab bint Muhammad | Ruqayya | Umm Kulthum : His daughter, not his wife.
+
+? ten-promised | Name one of the ten Companions promised Paradise in a single hadith
+@translit
+@min 10
+Abu Bakr | abu bakr al siddiq ~ One of the ten promised Paradise (Sunan Abi Dawud, Jami al-Tirmidhi)
+Umar | umar ibn al khattab | omar ~ One of the ten promised Paradise (Sunan Abi Dawud, Jami al-Tirmidhi)
+Uthman | uthman ibn affan | osman ~ One of the ten promised Paradise (Sunan Abi Dawud, Jami al-Tirmidhi)
+Ali | ali ibn abi talib ~ One of the ten promised Paradise (Sunan Abi Dawud, Jami al-Tirmidhi)
+Talha = Talha ibn Ubayd Allah | talha ibn ubaydullah ~ One of the ten promised Paradise (Sunan Abi Dawud, Jami al-Tirmidhi)
+Al-Zubayr = Zubayr ibn al-Awwam | zubair | zubayr ibn al awwam ~ One of the ten promised Paradise (Sunan Abi Dawud, Jami al-Tirmidhi)
+Abd al-Rahman ibn Awf ~ One of the ten promised Paradise (Sunan Abi Dawud, Jami al-Tirmidhi)
+Sa'd ibn Abi Waqqas | saad ibn abi waqqas ~ One of the ten promised Paradise (Sunan Abi Dawud, Jami al-Tirmidhi)
+Sa'id ibn Zayd | said ibn zaid ~ One of the ten promised Paradise (Sunan Abi Dawud, Jami al-Tirmidhi)
+Abu Ubayda = Abu Ubayda ibn al-Jarrah | abu ubaidah | abu ubayda ibn al jarrah ~ One of the ten promised Paradise (Sunan Abi Dawud, Jami al-Tirmidhi)
+x Bilal | Khadija | Fatima | Hamza | Al-Hasan | Al-Husayn | Salman | Ammar : Promised Paradise in other narrations, but not one of the ten named together in the hadith of Sa'id ibn Zayd (Sunan Abi Dawud, Jami al-Tirmidhi).
+
+? sira-event | Name an event in the life of the Prophet ﷺ other than a battle
+@translit
+@min 10
++The Hijra = Hijrah | hijra | hijrah | migration to medina
++Isra and Mi'raj | night journey | miraj | isra
+Year of the Elephant | am al fil
+First revelation = Muhammad's first revelation | cave of hira
+Migration to Abyssinia | hijra to abyssinia
+Year of Sorrow | am al huzn
+The boycott = Meccan boycott of the Hashemites | boycott of banu hashim
+Pledge of Aqaba = Second pledge at al-Aqabah | pledge of al aqaba | bayat al aqaba
+Constitution of Medina | charter of medina
+Farewell Pilgrimage | hajjat al wada
+Farewell Sermon | khutbat al wada
+Treaty of Hudaybiyya = Treaty of al-Hudaybiya | hudaybiyyah
+Pledge of the Tree | bayat al ridwan
+Hilf al-Fudul
+Visit to Ta'if = Muhammad's visit to Ta'if | taif
+Splitting of the Moon | splitting the moon
+Brotherhood of the Emigrants and Helpers = Brotherhood among the Sahabah | muakhat
+x Badr | Uhud | Khandaq | Khaybar | Hunayn | Tabuk : That is a battle or expedition, which this prompt rules out.
 
 === Agriculture
 
@@ -3248,6 +3880,137 @@ Nickel
 x Carbon | oxygen | hydrogen : Plants need it, but they take it from air and water rather than as a soil mineral.
 x Lead | mercury | cadmium | arsenic : A contaminant, not a nutrient.
 
+? cereal | Name a cereal or grain crop
++Wheat
++Rice
++Maize | corn
+Barley
+Oats = Oat | oat
+Rye
+Sorghum
+Millet
+Pearl millet
+Finger millet
+Foxtail millet
+Proso millet
+Triticale
+Spelt
+Emmer
+Einkorn = Einkorn wheat
+Durum = Durum wheat | durum wheat
+Teff
+Fonio
+Quinoa
+Amaranth = Amaranth grain
+Buckwheat
+Wild rice
+Job's tears | jobs tears
+Khorasan wheat | kamut
+x Lentil | Chickpea | Soybean | Bean | Pea : That is a legume, not a grain.
+
+? orchard-fruit | Name a fruit that grows on a tree, citrus aside
++Apple
+Pear
+Peach
+Plum
+Cherry
+Apricot
+Quince
+Fig = Common fig
+Pomegranate
+Olive
++Mango
+Avocado
+Persimmon
+Loquat
+Medlar = Mespilus germanica
+Mulberry = Morus (plant)
+Date = Date palm | dates
+Lychee
+Guava
+Papaya
+Jackfruit
+Durian
+Carob
+Pawpaw = Asimina triloba
+Jujube
+Sour cherry = Prunus cerasus
+Damson
+Greengage
+Rambutan
+Longan
+Mangosteen
+Breadfruit
+Starfruit = Carambola | carambola
+Sapodilla
+Cherimoya
+Tamarillo
+x Orange | Lemon | Lime | Grapefruit | Mandarin | Tangerine : That is a citrus fruit, which this prompt sets aside.
+x Strawberry | Grape | Watermelon | Pineapple | Blueberry | Raspberry : It does not grow on a tree.
+
+? leaf-vegetable | Name a leaf, stem or flower vegetable
++Cabbage
++Lettuce
++Spinach
+Kale
+Chard | swiss chard
+Celery
+Asparagus
+Broccoli
+Cauliflower
+Brussels sprout | brussels sprouts
+Bok choy | pak choi
+Napa cabbage
+Collard greens = Collard (plant) | collards
+Rocket = Eruca vesicaria | arugula
+Watercress
+Endive
+Radicchio
+Leek
+Fennel
+Kohlrabi
+Artichoke
+Rhubarb
+Mustard greens = Brassica juncea
+Purslane = Portulaca oleracea
+Sorrel
+Lamb's lettuce = Valerianella locusta | mache | corn salad
+Cardoon
+Mizuna
+Tatsoi
+Chicory
+Mallow = Mulukhiyah | molokhia | mulukhiyah
+x Potato | Carrot | Beetroot | Turnip | Radish : That is a root or tuber crop.
+x Tomato | Cucumber | Pepper | Eggplant | Aubergine : Botanically a fruit, grown for the fruit and not the leaves or stem.
+
+? fruit-vegetable | Name a vegetable that is botanically a fruit
++Tomato
+Eggplant | aubergine
+Bell pepper | capsicum | sweet pepper
+Chili pepper | chilli | chili
++Cucumber
+Zucchini | courgette
+Pumpkin
+Butternut squash
+Okra
+Bitter melon = Momordica charantia | bitter gourd
+Bottle gourd = Calabash | calabash
+Luffa | loofah
+Chayote
+Tomatillo
+Spaghetti squash
+Acorn squash
+Pattypan squash
+Winter melon = Wax gourd | wax gourd | ash gourd
+Kabocha
+Snake gourd = Trichosanthes cucumerina
+Habanero
+Jalapeño | jalapeno
+Cayenne pepper | cayenne
+Green bean | string bean | french bean
+Sweet corn | sweetcorn
+x Carrot | Potato | Onion | Lettuce | Cabbage | Spinach : That is a root, bulb or leaf, with no seeds inside.
+
 ## Livestock and farming
 
 ? cattle-breed | Name a breed of cattle
@@ -3412,6 +4175,108 @@ Coppicing
 Threshing
 Silage
 Tillage | ploughing | plowing
+
+? chicken-breed | Name a breed of chicken
+@expect chicken breed fowl
+Leghorn = Leghorn chicken
+Rhode Island Red
+Plymouth Rock = Plymouth Rock chicken | barred rock
+Orpington = Orpington chicken | buff orpington
+Sussex = Sussex chicken
+Wyandotte = Wyandotte chicken
+Brahma = Brahma chicken
+Cochin = Cochin chicken
+Silkie = Silkie (chicken)
+Australorp
+Marans
+Araucana
+Ameraucana
+Cornish = Indian Game (poultry) | indian game
+Polish = Polish chicken
+Faverolles = Faverolles chicken
+Barnevelder
+Welsummer
+Dorking = Dorking chicken
+Jersey Giant
+New Hampshire = New Hampshire chicken | new hampshire red
+Ayam Cemani
+Sebright = Sebright chicken
+Hamburg = Hamburg chicken
+Minorca = Minorca chicken
+Andalusian = Andalusian chicken
+Malay = Malay chicken
+Naked Neck | turken
+Bresse = Bresse Gauloise | bresse gauloise
+Houdan = Houdan chicken
+Fayoumi = Egyptian Fayoumi | egyptian fayoumi
+x Turkey | Duck | Goose | Quail | Pheasant : That is another kind of bird, not a breed of chicken.
+
+? horse-breed | Name a breed of horse or pony
+@expect horse pony breed
++Arabian = Arabian horse | arab
++Thoroughbred
+Clydesdale = Clydesdale horse
+Shire = Shire horse
+Percheron
+Belgian = Belgian Draught | belgian draught | brabant
+Friesian = Friesian horse
+Andalusian = Andalusian horse
+Lipizzan | lipizzaner
+Mustang
+Appaloosa
+American Quarter Horse | quarter horse
+Morgan = Morgan horse
+Shetland pony | shetland
+Welsh Pony and Cob | welsh pony | welsh cob
+Icelandic = Icelandic horse
+Akhal-Teke
+Hanoverian = Hanoverian horse
+Haflinger
+Fjord = Fjord horse | norwegian fjord
+Suffolk Punch
+Tennessee Walking Horse | tennessee walker
+American Paint Horse | paint horse | paint
+Standardbred
+Barb = Barb horse
+Marwari = Marwari horse
+Connemara pony | connemara
+Trakehner
+Holsteiner
+Lusitano
+Paso Fino
+Criollo = Criollo horse
+Camargue = Camargue horse
+Exmoor pony | exmoor
+Mongolian horse
+Falabella
+x Zebra | Donkey | Mule | Przewalski's horse : Not a breed of domestic horse.
+
+? farm-building | Name a farm building or structure
+Barn
+Silo
+Granary
+Stable
++Greenhouse
+Chicken coop | henhouse | hen house
+Dovecote
+Windmill
+Hayloft
+Root cellar
+Pigsty | sty | pig pen
+Apiary
+Smokehouse
+Oast house | oast
+Corn crib
+Polytunnel
+Cold frame
+Threshing floor
+Watermill
+Paddock
+Feedlot
+Scarecrow
+Cattle grid | cattle guard
+Dry stone wall = Dry stone | dry stone
+Byre = Shippon | cowshed | shippon
 
 === Lebanon
 
@@ -3742,3 +4607,142 @@ Michel Aoun
 Joseph Aoun
 x Rafic Hariri | Rafik Hariri | Saad Hariri | Riad Al Solh | Najib Mikati | Salim Al-Huss : A prime minister, not a president.
 x Nabih Berri : The speaker of parliament, not a president.
+
+? leb-pm | Name a prime minister of Lebanon since independence in 1943
+@lastname
+Riad Al Solh | riad el solh | riad as solh
+Abdul Hamid Karami
+Sami as-Solh | sami el solh
+Saeb Salam
+Abdallah El-Yafi | abdallah yafi
++Rashid Karami | rachid karami
+Hussein Al Oweini | hussein oweini
+Khaled Chehab
+Takieddin el-Solh | takieddine solh
+Rachid Solh | rashid solh
+Selim Hoss | salim al hoss | salim hoss
+Shafik Wazzan | chafic wazzan
+Omar Karami
++Rafic Hariri | rafik hariri
+Najib Mikati
+Fouad Siniora
++Saad Hariri
+Tammam Salam
+Hassan Diab
+Nawaf Salam
+Amin al-Hafez = Amin al-Hafez (Lebanon)
+Nureddin Rifai = Nureddine Rifai | noureddine rifai
+x Nabih Berri | Hussein el-Husseini | Kamel Asaad : A speaker of parliament, never prime minister.
+x Camille Chamoun | Fouad Chehab | Bechara El Khoury | Emile Lahoud | Michel Suleiman : A president, not a prime minister.
+
+? leb-screen | Name a Lebanese film director, actor or fashion designer
+@lastname
++Elie Saab
+Zuhair Murad
+Reem Acra
+Georges Hobeika
+Rabih Kayrouz
+Georges Chakra
+Tony Ward = Tony Ward (designer)
++Nadine Labaki
+Ziad Doueiri
+Maroun Bagdadi
+Philippe Aractingi
+Danielle Arbid
+Georges Nasser
+Jocelyne Saab
+Cyrine Abdelnour
+Nadine Nassib Njeim | nadine njeim
+Darine Hamze
+Adel Karam
+Georges Khabbaz
+Chouchou = Hassan Alaa Eddin | hassan alaa eddin
+Carmen Lebbos
+Randa Chahal Sabag | randa chahal
+Borhane Alaouié
+Nadim Karam
+
+? leb-university | Name a university in Lebanon
+@min 10
++American University of Beirut | aub
+Lebanese American University | lau
++Lebanese University | universite libanaise
+Saint Joseph University = Saint Joseph University of Beirut | usj | universite saint joseph
+Beirut Arab University | bau
+University of Balamand | balamand
+Notre Dame University–Louaize | ndu | notre dame university
+Holy Spirit University of Kaslik | usek | kaslik
+Haigazian University | haigazian
+Lebanese International University | liu
+Antonine University
+La Sagesse University = Université La Sagesse | sagesse
+American University of Science and Technology | aust
+Middle East University = Middle East University (Lebanon)
+Modern University for Business and Science | mubs
+Arts, Sciences and Technology University in Lebanon | aul
+
+? leb-sect | Name one of the eighteen religious communities officially recognised in Lebanon
+@min 14
++Maronite = Maronite Church | maronites | maronite church
+Greek Orthodox = Greek Orthodox Church of Antioch | antiochian orthodox
+Melkite Greek Catholic = Melkite Greek Catholic Church | melkite | greek catholic
+Armenian Apostolic = Armenian Apostolic Church | armenian orthodox
+Armenian Catholic = Armenian Catholic Church
+Syriac Orthodox = Syriac Orthodox Church | syrian orthodox
+Syriac Catholic = Syriac Catholic Church | syrian catholic
+Chaldean = Chaldean Catholic Church | chaldean catholic
+Assyrian = Assyrian Church of the East | assyrian church of the east | nestorian
+Latin Catholic = Latin Church | roman catholic | latin
+Protestant = Protestantism | evangelical | protestants
+Coptic = Coptic Orthodox Church | coptic orthodox | copts
++Sunni = Sunni Islam | sunni islam | sunnis
++Shia = Shia Islam | shia islam | shiite | twelver
+Alawite = Alawites | alawites | alawi
+Ismaili = Isma'ilism | ismailism | ismailis
++Druze
+Jewish = History of the Jews in Lebanon | jews | judaism
+
+? leb-ruler | Name an empire, dynasty or state that has ruled what is now Lebanon
++Phoenicia | phoenicians
+Ancient Egypt = New Kingdom of Egypt | egypt | egyptian | new kingdom of egypt
+Assyria = Neo-Assyrian Empire | assyrian | neo assyrian empire | assyrians
+Babylon = Neo-Babylonian Empire | babylonian | neo babylonian empire | babylonians
+Persia = Achaemenid Empire | persian | achaemenid | achaemenid empire | persians
+Macedon = Macedonian Empire | alexander the great | macedonian
+Seleucid Empire | seleucid | seleucids
+Ptolemaic Kingdom | ptolemies | ptolemaic
++Roman Empire | rome | romans | roman
+Byzantine Empire | byzantine | byzantines
+Rashidun Caliphate | rashidun
+Umayyad Caliphate | umayyad | umayyads
+Abbasid Caliphate | abbasid | abbasids
+Tulunids | tulunid
+Fatimid Caliphate | fatimid | fatimids
+Seljuk Empire | seljuk | seljuks
+Crusader states | crusaders | county of tripoli | kingdom of jerusalem
+Ayyubid dynasty | ayyubid | ayyubids
+Mamluk Sultanate | mamluk | mamluks
++Ottoman Empire | ottoman | ottomans
++France = Mandate for Syria and the Lebanon | french mandate | french
+Kingdom of Armenia = Kingdom of Armenia (antiquity) | armenia | tigranes
+Mount Lebanon Emirate | emirate of mount lebanon | maan | shihab
+Mount Lebanon Mutasarrifate | mutasarrifate
+
+? leb-club | Name a Lebanese football club
+@min 10
++Nejmeh = Nejmeh SC | nejmeh sc
++Ansar = Al Ansar FC | al ansar
+Ahed = Al Ahed FC | al ahed
+Safa = Safa SC
+Racing Beirut = Racing Club Beirut | racing
+Homenetmen = Homenetmen Beirut (football) | homenetmen beirut
+Tripoli = AC Tripoli | tripoli sc
+Salam Zgharta = Salam Zgharta FC
+Shabab Sahel = Shabab Al Sahel FC | shabab al sahel
+Tadamon Sour = Tadamon Sour SC
+Sagesse = Sagesse SC (football) | hekmeh
+Bourj = Bourj FC
+Akhaa Ahli Aley = Akhaa Ahli Aley FC | akhaa
+Chabab Ghazieh = Chabab Ghazieh SC
+Mabarra = Al Mabarra Club | al mabarra
+Shabab Arabi = Al Shabab Al Arabi Club Beirut
