@@ -33,7 +33,7 @@ Personal project site of Khaled Korfali: 36 interactive projects that run entire
 
 - [Slingshot](https://khaledkorfali.com/projects/slingshot/index.html): Orbital golf. One push, then gravity: twelve levels of planets, moons, black holes and barriers. The flight rules live in `model.js`, levels are data in `levels.js`, and `Slingshot.check(n)` in the console measures how forgiving a level is.
 - [Lumen](https://khaledkorfali.com/projects/lumen/index.html): A grid puzzle about steering light with mirrors, splitters, prisms and filters. The rules live in `model.js`, whose solver counts every solution; `Lumen.check(n)` in the console runs it on a level.
-- [Endemic](https://khaledkorfali.com/projects/endemic/index.html): Biology trivia where the rare answer wins: seven open prompts a day, scored by how little known your answer is. Prompts and answers are plain text in `tools/prompts.txt`; `tools/build.py` checks each answer against Wikipedia and ranks it by article pageviews. `Endemic.check()` in the console tests every accepted spelling.
+- [Endemic](https://khaledkorfali.com/projects/endemic/index.html): Trivia where the rare answer wins: seven open prompts a day, mixed from four packs (biology, Islamic knowledge, agriculture, Lebanon), scored by how little known your answer is. Each answer walks a traveller further from town in a canvas scene drawn by `scene.js`. Prompts and answers are plain text in `tools/prompts.txt`; `tools/build.py` checks each answer against Wikipedia and ranks it by article pageviews. `Endemic.check()` in the console tests every accepted spelling.
 
 ## Simulations
 

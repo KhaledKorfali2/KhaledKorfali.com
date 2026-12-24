@@ -211,3 +211,23 @@ dialog form { margin-top: 16px; display: flex; justify-content: flex-end; }
   .stats b { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* The journey */
+.pano { display: block; width: 100%; height: 132px; border-radius: 16px; border: 1px solid var(--line); background: #0d1730; }
+#scene { display: block; width: 100%; height: 170px; border-radius: 16px; border: 1px solid var(--line); background: #0d1730; margin-top: 10px; }
+.scene-cap { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: -6px; }
+.specimen .note { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--accent); }
+
+/* Packs */
+.btn.small { min-height: 38px; padding: 0 14px; font-size: 14px; }
+.btn.mixed { width: 100%; margin-top: 14px; }
+.btn.mixed small { font-weight: 500; opacity: 0.75; }
+.pack { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.pack-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pack-head h3 { font: 400 19px/1.2 var(--serif); }
+.pack-head h3 small { font: 500 13px var(--sans); color: var(--muted); margin-left: 4px; white-space: nowrap; }
+.pack .topics { margin-top: 10px; }
+.guide-pack { font: 400 28px/1.1 var(--serif); margin: 22px 4px 0; padding-top: 16px; border-top: 1px solid var(--line); }
+h3.guide-topic { font-size: 19px; }
+.answers .detail i { color: var(--accent); font-style: normal; font-weight: 600; }
+@media (max-width: 420px) { #scene { height: 150px; } .pano { height: 112px; } }

@@ -5,12 +5,12 @@
   const DATA = window.ENDEMIC_DATA;
 
   const TIERS = [
-    { key: "cosmopolitan", name: "Cosmopolitan", pts: 10, dots: 9, emoji: "🟫", note: "Found everywhere. The answer most people reach for first." },
-    { key: "widespread", name: "Widespread", pts: 25, dots: 7, emoji: "🟩", note: "Common, but not the first thing to mind." },
-    { key: "regional", name: "Regional", pts: 45, dots: 5, emoji: "🟦", note: "You have to know the subject a little." },
-    { key: "rare", name: "Rare", pts: 65, dots: 3, emoji: "🟪", note: "Few people would think of it." },
-    { key: "endemic", name: "Endemic", pts: 85, dots: 2, emoji: "🟧", note: "Lives in one small corner of the subject." },
-    { key: "holotype", name: "Holotype", pts: 100, dots: 1, emoji: "⭐", note: "The single least-known answer on the list. One per prompt." }
+    { key: "cosmopolitan", name: "Cosmopolitan", pts: 10, dots: 9, emoji: "🟫", note: "Found everywhere. The answer the whole town would give: a few steps from the gate." },
+    { key: "widespread", name: "Widespread", pts: 25, dots: 7, emoji: "🟩", note: "Common, but not the first thing to mind. A stroll down the road." },
+    { key: "regional", name: "Regional", pts: 45, dots: 5, emoji: "🟦", note: "You have to know the subject a little. A good walk out." },
+    { key: "rare", name: "Rare", pts: 65, dots: 3, emoji: "🟪", note: "Few people would think of it. Off the road and uphill." },
+    { key: "endemic", name: "Endemic", pts: 85, dots: 2, emoji: "🟧", note: "Lives in one small corner of the subject. A long trek into wild country." },
+    { key: "holotype", name: "Holotype", pts: 100, dots: 1, emoji: "⭐", note: "The single least-known answer on the list, one per prompt. The furthest any answer can carry you." }
   ];
   const ROUND = 7;
   const EPOCH = Date.UTC(2026, 11, 23); // Daily #1
@@ -18,6 +18,34 @@
   function norm(s) {
     return String(s).replace(/ʻ/g, "").replace(/ß/g, "ss").normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
       .toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+  }
+
+  // A loose key for transliterated Arabic, so "Abdur-Rahman bin Auf" finds "Abd al-Rahman ibn Awf".
+  // tools/build.py has the same function and writes the keys; keep the two in step.
+  const DROP = new Set(["al", "el", "ul", "the", "of", "surah", "sura", "surat", "imam", "sheikh", "shaykh"]);
+  const SUN = new Set(["ar", "as", "an", "at", "az", "ad", "ash", "adh", "ath"]);
+  const SWAPS = [["ch", "sh"], ["ph", "f"], ["ou", "u"], ["oo", "u"], ["ee", "i"], ["ei", "ai"], ["ey", "ai"], ["ay", "ai"],
+    ["e", "a"], ["o", "u"], ["y", "i"], ["q", "k"], ["c", "k"], ["dh", "d"]];
+  function fold(text) {
+    const s = String(text).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[’'`ʿʾʻʽ‘]/g, "");
+    const toks = s.split(/[^a-z0-9]+/).filter(Boolean), out = [];
+    toks.forEach((t, i) => {
+      if (DROP.has(t)) return;
+      if (SUN.has(t) && i + 1 < toks.length && toks[i + 1].startsWith(t.slice(1))) return;
+      if (["ibn", "bin", "ben", "b"].includes(t)) t = "bn";
+      else if (["bint", "binti", "bent"].includes(t)) t = "bnt";
+      else if (["abu", "abou", "abi", "aba", "abo"].includes(t)) t = "abu";
+      else if (["abdullah", "abdallah", "abdillah", "abdollah", "abdulla"].includes(t)) t = "abdallah";
+      else {
+        const m = /^abd[aeu]([lrsndtz])(.*)$/.exec(t);
+        if (m) t = "abd" + (m[1] === "l" || m[2][0] === m[1] ? m[2] : m[1] + m[2]);
+        else if (t.length > 3 && (t.endsWith("ah") || t.endsWith("eh"))) t = t.slice(0, -1);
+      }
+      out.push(t);
+    });
+    let k = out.join("");
+    for (const [a, b] of SWAPS) k = k.split(a).join(b);
+    return k.replace(/(.)\1+/g, "$1");
   }
 
   // Every prompt gets two lookup tables: accepted spellings and known wrong answers.
@@ -31,6 +59,12 @@
       for (const k of a.a) p.keys.set(k, a);
     });
     for (const t of p.traps) for (const k of t.a) p.trapKeys.set(k, t);
+    if (p.f) {
+      p.loose = new Map(); p.looseTraps = new Map();
+      for (const a of p.answers) for (const k of a.k) p.loose.set(k, a);
+      for (const t of p.traps) for (const k of t.k) p.looseTraps.set(k, t);
+    }
+    p.pack = DATA.topics[p.topic].pack;
     byId.set(p.id, p);
   }
 
@@ -73,18 +107,26 @@
     const forms = variants(n);
     for (const f of forms) if (prompt.keys.has(f)) return { kind: "answer", answer: prompt.keys.get(f), typo: false };
     for (const f of forms) if (prompt.trapKeys.has(f)) return { kind: "trap", why: prompt.trapKeys.get(f).why };
+    const loose = prompt.f ? fold(text) : "";
+    if (loose) {
+      if (prompt.loose.has(loose)) return { kind: "answer", answer: prompt.loose.get(loose), typo: false };
+      if (prompt.looseTraps.has(loose)) return { kind: "trap", why: prompt.looseTraps.get(loose).why };
+    }
+    return nearest(prompt.keys, n) || (loose && nearest(prompt.loose, loose)) || { kind: "none" };
+  }
+
+  // A typo only counts when exactly one answer is closest, and the first letter is right.
+  function nearest(keys, n) {
     const max = slack(n);
-    if (!max) return { kind: "none" };
-    // A typo only counts when exactly one answer is closest, and the first letter is right.
+    if (!max) return null;
     let best = max + 1, found = null, tie = false;
-    for (const [k, a] of prompt.keys) {
+    for (const [k, a] of keys) {
       if (k[0] !== n[0] || k.length < 6) continue;
       const d = distance(n, k, Math.min(max, slack(k)));
       if (d < best) { best = d; found = a; tie = false; }
       else if (d === best && d <= max && a !== found) tie = true;
     }
-    if (found && best <= max && !tie) return { kind: "answer", answer: found, typo: true };
-    return { kind: "none" };
+    return found && best <= max && !tie ? { kind: "answer", answer: found, typo: true } : null;
   }
 
   // Share of the prompt's other answers that are better known than this one, 0..100.
@@ -120,32 +162,40 @@
     return Math.round((Date.UTC(y, m - 1, d) - EPOCH) / 86400000) + 1;
   }
 
-  // The same seven prompts for everyone on a given date. The whole pool is dealt
-  // out before any prompt comes round again, so nothing repeats for nine days.
+  // How many of a round's seven prompts each pack supplies: one each, and the rest to the larger packs.
+  const byPack = DATA.packs.map((_, i) => DATA.prompts.filter((p) => p.pack === i));
+  const QUOTA = byPack.map(() => 1);
+  for (let left = ROUND - QUOTA.length; left > 0; left--) {
+    let pick = 0;
+    byPack.forEach((list, i) => { if (list.length / (QUOTA[i] + 1) > byPack[pick].length / (QUOTA[pick] + 1)) pick = i; });
+    QUOTA[pick]++;
+  }
+  const CYCLE = Math.min(...byPack.map((list, i) => Math.floor(list.length / QUOTA[i])));
+
+  // The same seven prompts for everyone on a given date, drawn from every pack. Each pack is
+  // dealt out in turn, so no prompt comes round again until a whole cycle of days has passed.
   function dailyPrompts(key) {
     const n = dayNumber(key) - 1;
-    const perCycle = Math.floor(DATA.prompts.length / ROUND);
-    const cycle = Math.floor(n / perCycle), slot = ((n % perCycle) + perCycle) % perCycle;
-    const order = shuffle(DATA.prompts, rng(0x9e3779b1 ^ (cycle * 2654435761)));
-    return order.slice(slot * ROUND, slot * ROUND + ROUND);
+    const cycle = Math.floor(n / CYCLE), slot = ((n % CYCLE) + CYCLE) % CYCLE;
+    const rand = rng(0x9e3779b1 ^ (cycle * 2654435761));
+    const picks = [];
+    byPack.forEach((list, i) => picks.push(...shuffle(list, rand).slice(slot * QUOTA[i], (slot + 1) * QUOTA[i])));
+    return shuffle(picks, rng(0x85ebca6b ^ (n * 2246822519)));
   }
 
-  // A practice round: up to seven prompts from one topic (or all), least-played first.
-  function practicePrompts(topic, seen) {
-    const pool = DATA.prompts.filter((p) => topic < 0 || p.topic === topic);
-    const mixed = shuffle(pool, Math.random);
-    mixed.sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0));
-    return shuffle(mixed.slice(0, ROUND), Math.random);
-  }
-
-  function verdict(score, max) {
-    const r = max ? score / max : 0;
-    if (r >= 0.85) return "Type specimen";
-    if (r >= 0.7) return "Field expert";
-    if (r >= 0.55) return "Seasoned naturalist";
-    if (r >= 0.4) return "Keen collector";
-    if (r >= 0.25) return "Weekend rambler";
-    return "Fresh out of the field station";
+  // A practice round of up to seven prompts, least-played first. sel is {pack} or {topic},
+  // or neither for a mix of every pack in the daily round's proportions.
+  function practicePrompts(sel, seen) {
+    const fresh = (pool, count) => {
+      const mixed = shuffle(pool, Math.random);
+      mixed.sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0));
+      return mixed.slice(0, count);
+    };
+    let picks;
+    if (sel.topic != null) picks = fresh(DATA.prompts.filter((p) => p.topic === sel.topic), ROUND);
+    else if (sel.pack != null) picks = fresh(byPack[sel.pack], ROUND);
+    else picks = [].concat(...byPack.map((list, i) => fresh(list, QUOTA[i])));
+    return shuffle(picks, Math.random);
   }
 
   // Self-test: every accepted spelling must lead back to its own answer, no trap may
@@ -170,25 +220,31 @@
       ["organelle", "ribosomes", "Ribosome"], ["dinosaur", "T. rex", "Tyrannosaurus"],
       ["dinosaur", "pterodactyl", "trap"], ["dinosaur", "banana", "none"], ["dinosaur", "", "empty"],
       ["bone", "femer", "none"], ["cranial-nerve", "vagus", "Vagus nerve"], ["scientist", "darwin", "Charles Darwin"],
-      ["carbohydrate", "lactase", "trap"], ["amino-acid", "James", "none"]
+      ["carbohydrate", "lactase", "trap"], ["amino-acid", "James", "none"],
+      ["surah", "surat al-baqarah", "Al-Baqara"], ["surah", "Yaseen", "Ya-Sin"], ["surah", "the cow", "Al-Baqara"], ["surah", "ayatul kursi", "trap"],
+      ["companion", "Abdurrahman bin Auf", "Abd al-Rahman ibn Awf"], ["companion", "abu talib", "trap"], ["companion", "Omar", "Umar"],
+      ["prophet", "Moses", "Musa"], ["prophet", "luqman", "trap"], ["leb-city", "Saida", "Sidon"], ["leb-city", "Zahleh", "Zahle"],
+      ["leb-food", "tabouli", "Tabbouleh"], ["cattle-breed", "holstein", "Holstein"], ["citrus", "mango", "trap"]
     ];
     for (const [id, text, want] of cases) {
       const m = match(byId.get(id), text);
       const got = m.kind === "answer" ? m.answer.n : m.kind;
       if (got !== want) bad.push("case " + id + " '" + text + "': wanted " + want + ", got " + got);
     }
+    for (const [text, want] of DATA.foldTests) if (fold(text) !== want) bad.push("fold('" + text + "') = " + fold(text) + ", build.py has " + want);
     const days = new Set();
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < CYCLE; i++) {
       const key = dateKey(new Date(EPOCH + i * 86400000 + 43200000));
       const ps = dailyPrompts(key);
       if (ps.length !== ROUND) bad.push("daily " + key + " has " + ps.length + " prompts");
+      if (new Set(ps.map((p) => p.pack)).size !== DATA.packs.length) bad.push("daily " + key + " misses a pack");
       ps.forEach((p) => days.add(p.id));
     }
-    if (days.size !== 9 * ROUND) bad.push("daily prompts repeat inside a cycle");
-    const report = { prompts: DATA.prompts.length, answers: DATA.prompts.reduce((s, p) => s + p.answers.length, 0), spellings, problems: bad };
+    if (days.size !== CYCLE * ROUND) bad.push("daily prompts repeat inside a cycle");
+    const report = { quota: QUOTA, cycleDays: CYCLE, prompts: DATA.prompts.length, answers: DATA.prompts.reduce((s, p) => s + p.answers.length, 0), spellings, problems: bad };
     console.log(bad.length ? "Endemic.check: " + bad.length + " problems" : "Endemic.check: all good", report);
     return report;
   }
 
-  window.Endemic = { DATA, TIERS, ROUND, byId, norm, match, rarity, dateKey, dayNumber, dailyPrompts, practicePrompts, verdict, check };
+  window.Endemic = { DATA, TIERS, ROUND, byId, norm, match, rarity, dateKey, dayNumber, dailyPrompts, practicePrompts, fold, check };
 })();

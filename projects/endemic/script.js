@@ -1,7 +1,8 @@
 // Endemic interface: screens, the round loop, saved progress. Rules live in model.js.
 (function () {
   "use strict";
-  const E = window.Endemic, DATA = E.DATA, TIERS = E.TIERS;
+  const E = window.Endemic, DATA = E.DATA, TIERS = E.TIERS, Scene = window.EndemicScene;
+  const COLORS = ["#9aa7a0", "#6fcf8a", "#5ab8e6", "#b494f5", "#f0a04b", "#ffd75e"]; // tier colours, as in styles.css
   const KEY = "endemic.v1";
   const TIMES = [[20, "20 s"], [30, "30 s"], [45, "45 s"], [0, "No timer"]];
   const FILL = [4, 0, 8, 2, 6, 1, 7, 3, 5]; // order in which range dots fill in
@@ -31,6 +32,16 @@
     return s + "</span>";
   }
   const wiki = (a) => "https://en.wikipedia.org/wiki/" + encodeURIComponent(a.w.replace(/ /g, "_"));
+
+  // Where a round's answers have carried the traveller. Every round covers the same
+  // road, so a short practice round takes longer strides.
+  function journey(r) {
+    const unit = Scene.END / (r.prompts.length * 100), marks = [];
+    let x = 0;
+    for (const p of r.picks) if (p.n != null) { x += TIERS[p.t].pts * unit; marks.push({ x, c: COLORS[p.t] }); }
+    return { x, marks };
+  }
+  const selName = (sel) => (sel.topic != null ? DATA.topics[sel.topic].n : sel.pack != null ? DATA.packs[sel.pack] : "Mixed round");
 
   function streak() {
     let n = 0;
@@ -81,10 +92,16 @@
     $("dailyCard").innerHTML = '<p class="eyebrow">Daily #' + n + " · " + esc(dateText) + "</p><h2>Today's round</h2>" + body;
     $("dailyBtn").onclick = () => (day && day.done ? showResults({ mode: "daily", key, prompts: dayPrompts(key), picks: day.picks }, false) : startDaily());
 
-    const counts = DATA.topics.map((_, i) => DATA.prompts.filter((p) => p.topic === i).length);
-    $("topics").innerHTML = '<button type="button" class="all" data-topic="-1">All topics <small>' + DATA.prompts.length + "</small></button>" +
-      DATA.topics.map((t, i) => '<button type="button" data-topic="' + i + '">' + esc(t) + " <small>" + counts[i] + "</small></button>").join("");
-    $("topics").querySelectorAll("button").forEach((b) => (b.onclick = () => startPractice(+b.dataset.topic)));
+    let packs = '<button type="button" class="btn primary mixed" data-sel="{}">Mixed round <small>a little of every pack</small></button>';
+    DATA.packs.forEach((name, pi) => {
+      packs += '<div class="pack"><div class="pack-head"><h3>' + esc(name) + " <small>" + DATA.prompts.filter((p) => p.pack === pi).length +
+        ' prompts</small></h3><button type="button" class="btn small" data-sel=\'{"pack":' + pi + '}\'>Play pack</button></div><div class="topics">' +
+        DATA.topics.map((t, ti) => (t.pack !== pi ? "" : '<button type="button" data-sel=\'{"topic":' + ti + '}\'>' + esc(t.n) + " <small>" +
+          DATA.prompts.filter((p) => p.topic === ti).length + "</small></button>")).join("") + "</div></div>";
+    });
+    $("packs").innerHTML = packs;
+    $("packs").querySelectorAll("[data-sel]").forEach((b) => (b.onclick = () => startPractice(JSON.parse(b.dataset.sel))));
+    homePano();
 
     $("timerSeg").innerHTML = TIMES.map(([v, label]) => '<button type="button" role="radio" aria-checked="' + (state.timer === v) + '" data-v="' + v + '">' + label + "</button>").join("");
     $("timerSeg").querySelectorAll("button").forEach((b) => (b.onclick = () => { state.timer = +b.dataset.v; save(); renderHome(); }));
@@ -96,7 +113,21 @@
       "</b><span>of " + totalAnswers.toLocaleString() + " answers found</span></div>";
   }
 
+  function homePano() {
+    const key = E.dateKey(), day = state.days[key];
+    const j = day && day.picks.length ? journey({ prompts: dayPrompts(key), picks: day.picks }) : { x: 0, marks: [] };
+    Scene.panorama($("homePano"), j.x, j.marks);
+  }
+
   // ---- a round -----------------------------------------------------------
+  let scene = null;
+  function travel(walk) {
+    if (!scene) scene = Scene.follow($("scene"));
+    const j = journey(round);
+    walk ? scene.go(j.x, j.marks) : scene.set(j.x, j.marks);
+    $("sceneCap").textContent = Scene.zone(j.x).name + " · " + Math.round(j.x) + " of " + Scene.END + " leagues from town";
+  }
+
   let round = null, tick = null, deadline = 0, locked = false, tries = 0;
 
   function startDaily() {
@@ -107,8 +138,8 @@
     save();
     show("play"); ask();
   }
-  function startPractice(topic) {
-    round = { mode: "practice", topic, prompts: E.practicePrompts(topic, state.seen), picks: [] };
+  function startPractice(sel) {
+    round = { mode: "practice", sel, prompts: E.practicePrompts(sel, state.seen), picks: [] };
     show("play"); ask();
   }
 
@@ -127,7 +158,8 @@
     const p = round.prompts[i];
     locked = false; tries = 0;
     renderSteps();
-    $("promptMeta").textContent = "Prompt " + (i + 1) + " of " + round.prompts.length + " · " + DATA.topics[p.topic];
+    $("promptMeta").textContent = "Prompt " + (i + 1) + " of " + round.prompts.length + " · " + DATA.packs[p.pack] + " · " + DATA.topics[p.topic].n;
+    travel(false);
     $("promptText").textContent = p.q;
     $("reveal").hidden = true; $("reveal").innerHTML = "";
     $("answerForm").hidden = false; $("skipBtn").hidden = false; $("feedback").hidden = false;
@@ -185,6 +217,7 @@
     if (round.mode === "daily" && round.picks.length === round.prompts.length) state.days[round.key].done = true;
     save();
     renderSteps();
+    travel(true);
     $("answerForm").hidden = true; $("skipBtn").hidden = true; $("feedback").hidden = true;
     $("timer").classList.add("off");
     const last = round.picks.length === round.prompts.length;
@@ -195,7 +228,7 @@
       const strip = p.answers.map((x) => '<i class="tier-' + x.t + (x === a ? " me" : "") + '"></i>').join("");
       html = '<article class="specimen tier-' + a.t + '"><div class="top"><span class="tier">' + dots(a.t, true) + tier.name + '</span><span class="pts">+' + tier.pts + "</span></div>" +
         "<h3>" + esc(a.n) + (fresh ? '<span class="tag">New find</span>' : "") + "</h3>" +
-        (m.typo ? '<p class="typed">Read from “' + esc(typed) + "”</p>" : "") +
+        (m.typo ? '<p class="typed">Read from “' + esc(typed) + "”</p>" : "") + (a.o ? '<p class="note">' + esc(a.o) + "</p>" : "") +
         '<p class="fact">' + esc(a.f) + ' <a href="' + wiki(a) + '" target="_blank" rel="noopener">Wikipedia</a></p>' +
         '<p class="rank">' + (a.i === 0 ? "The best-known answer of " + p.answers.length + "." : a.t === 5 ? "The least-known answer of " + p.answers.length + "." : "Less well known than " + r + "% of the " + p.answers.length + " answers.") + "</p>" +
         '<div class="strip" aria-hidden="true">' + strip + '</div><div class="strip-ends" aria-hidden="true"><span>best known</span><span>least known</span></div></article>';
@@ -246,7 +279,7 @@
           detail.hidden = was;
           if (was) return;
           b.setAttribute("aria-pressed", "true");
-          detail.innerHTML = "<b>" + esc(a.n) + ".</b> " + esc(a.f) + ' <a href="' + wiki(a) + '" target="_blank" rel="noopener">Wikipedia</a>';
+          detail.innerHTML = "<b>" + esc(a.n) + ".</b> " + (a.o ? "<i>" + esc(a.o) + ".</i> " : "") + esc(a.f) + ' <a href="' + wiki(a) + '" target="_blank" rel="noopener">Wikipedia</a>';
         }));
       });
     });
@@ -282,20 +315,23 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
   }
 
+  let shown = null; // the journey on the results screen, kept for redrawing on resize
   function showResults(r, justPlayed) {
     const score = total(r.picks), max = r.prompts.length * 100, daily = r.mode === "daily";
-    const title = daily ? "Daily #" + E.dayNumber(r.key) : "Practice · " + (r.topic < 0 ? "All topics" : DATA.topics[r.topic]);
+    const title = daily ? "Daily #" + E.dayNumber(r.key) : "Practice · " + selName(r.sel), j = journey(r);
     const line = daily ? (streak() > 1 ? streak() + "-day streak. " : "") + "Come back tomorrow for a new round."
       : score >= state.bestPractice && score > 0 && justPlayed ? "Your best practice round so far." : "Best practice round: " + state.bestPractice + ".";
-    $("results").innerHTML = '<div class="res-hero"><p class="eyebrow">' + esc(title) + '</p><p class="total">' + score + " <small>/ " + max + '</small></p><p class="verdict">' + E.verdict(score, max) +
+    $("results").innerHTML = '<canvas class="pano" id="resPano" role="img" aria-label="Your journey: ' + esc(Scene.zone(j.x).name) + '"></canvas><div class="res-hero"><p class="eyebrow">' + esc(title) + '</p><p class="total">' + score + " <small>/ " + max + '</small></p><p class="verdict">' + esc(Scene.zone(j.x).line) +
       '</p><p class="squares" aria-hidden="true">' + squares(r.picks) + '</p><p class="hint">' + esc(line) + '</p></div><div class="actions center">' +
       (daily ? '<button type="button" class="btn primary" id="shareBtn">Share score</button>' : '<button type="button" class="btn primary" id="againBtn">Another round</button>') +
       '<button type="button" class="btn" id="menuBtn">Menu</button></div><p class="hint">Open a prompt to see everything that counted, and what it was worth.</p>' +
       r.prompts.map((p, i) => entryHtml(p, r.picks[i])).join("");
     wireEntries($("results"));
-    if (daily) $("shareBtn").onclick = () => copy(shareText(r)); else $("againBtn").onclick = () => startPractice(r.topic);
+    if (daily) $("shareBtn").onclick = () => copy(shareText(r)); else $("againBtn").onclick = () => startPractice(r.sel);
     $("menuBtn").onclick = goHome;
     show("results");
+    shown = j;
+    Scene.panorama($("resPano"), j.x, j.marks);
   }
 
   // ---- field guide -------------------------------------------------------
@@ -303,10 +339,14 @@
     const seen = DATA.prompts.filter((p) => state.seen[p.id]);
     let html = '<div class="guide-head"><h1>Field guide</h1><p class="hint">' + foundCount() + " of " + totalAnswers.toLocaleString() + " answers found, across " + seen.length + " of " + DATA.prompts.length +
       ' prompts played. A prompt opens here once you have met it in a round.</p><div class="meter"><i style="width:' + (foundCount() / totalAnswers) * 100 + '%"></i></div></div>';
-    DATA.topics.forEach((t, ti) => {
-      const ps = DATA.prompts.filter((p) => p.topic === ti);
-      html += '<h2 class="guide-topic">' + esc(t) + "<small>" + ps.filter((p) => state.seen[p.id]).length + " of " + ps.length + " played</small></h2>" +
-        ps.map((p) => (state.seen[p.id] ? entryHtml(p, null) : '<div class="entry locked"><span class="q">Not met yet</span><span>' + p.answers.length + " answers</span></div>")).join("");
+    DATA.packs.forEach((pack, pi) => {
+      html += '<h2 class="guide-pack">' + esc(pack) + "</h2>";
+      DATA.topics.forEach((t, ti) => {
+        if (t.pack !== pi) return;
+        const ps = DATA.prompts.filter((p) => p.topic === ti);
+        html += '<h3 class="guide-topic">' + esc(t.n) + "<small>" + ps.filter((p) => state.seen[p.id]).length + " of " + ps.length + " played</small></h3>" +
+          ps.map((p) => (state.seen[p.id] ? entryHtml(p, null) : '<div class="entry locked"><span class="q">Not met yet</span><span>' + p.answers.length + " answers</span></div>")).join("");
+      });
     });
     $("guide").innerHTML = html;
     wireEntries($("guide"));
@@ -321,7 +361,7 @@
     }
     clearInterval(tick);
     round = null;
-    renderHome(); show("home");
+    show("home"); renderHome();
   }
 
   // ---- wiring ------------------------------------------------------------
@@ -334,6 +374,10 @@
   $("tierList").innerHTML = TIERS.map((t, i) => '<li class="tier-' + i + '">' + dots(i) + "<b>" + t.name + '</b><span class="p">' + t.pts + '</span><span class="n">' + esc(t.note) + "</span></li>").join("");
 
   renderHome();
+  window.addEventListener("resize", () => {
+    if (screen === "home") homePano();
+    if (screen === "results" && shown && $("resPano")) Scene.panorama($("resPano"), shown.x, shown.marks);
+  });
   if (!Object.keys(state.seen).length && !Object.keys(state.days).length) $("help").showModal();
 
   // For testing from the console.

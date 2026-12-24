@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Endemic — Biology Trivia Where the Rare Answer Wins</title>
-  <meta name="description" content="A daily biology trivia game. Seven open prompts, thirty seconds each: any right answer scores, but the answer fewer people know scores more.">
+  <title>Endemic — Trivia Where the Rare Answer Wins</title>
+  <meta name="description" content="A daily trivia game across biology, Islamic knowledge, agriculture and Lebanon. Any right answer scores, but the answer fewer people know carries you further.">
   <meta name="theme-color" content="#0b0f0d">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Khaled Korfali">
   <meta property="og:title" content="Endemic — Khaled Korfali">
-  <meta property="og:description" content="A daily biology trivia game. Seven open prompts, thirty seconds each: any right answer scores, but the answer fewer people know scores more.">
+  <meta property="og:description" content="A daily trivia game across biology, Islamic knowledge, agriculture and Lebanon. Any right answer scores, but the answer fewer people know carries you further.">
   <meta property="og:url" content="https://khaledkorfali.com/projects/endemic/">
   <meta property="og:image" content="https://khaledkorfali.com/screenshots/endemic.webp">
   <meta name="twitter:card" content="summary_large_image">
@@ -40,15 +40,16 @@
     <section id="home" class="screen" aria-labelledby="homeTitle">
       <div class="hero">
         <h1 id="homeTitle">Endemic</h1>
-        <p class="tagline">Biology trivia where the rare answer wins.</p>
+        <p class="tagline">Trivia where the rare answer carries you furthest.</p>
       </div>
+      <canvas class="pano" id="homePano" role="img" aria-label="The journey: from the town gate at golden hour, through wheat fields, orchards and cedar highlands, out to the wilds under the stars."></canvas>
 
       <div class="card daily" id="dailyCard"></div>
 
       <div class="card">
-        <h2>Practice</h2>
-        <p class="hint">Seven prompts from one topic, as often as you like. Prompts you have played least come first.</p>
-        <div class="topics" id="topics"></div>
+        <h2>Packs</h2>
+        <p class="hint">Play one pack or one topic as often as you like. Prompts you have played least come first.</p>
+        <div id="packs"></div>
       </div>
 
       <div class="card row">
@@ -75,6 +76,8 @@
         <ol class="steps" id="steps" aria-label="Progress"></ol>
         <p class="score"><span id="score">0</span> <small>pts</small></p>
       </div>
+      <canvas id="scene" role="img" aria-label="A traveller with a lantern on the road out of town. Each answer walks them further."></canvas>
+      <p class="scene-cap" id="sceneCap"></p>
       <p class="eyebrow" id="promptMeta"></p>
       <h2 class="prompt" id="promptText" tabindex="-1"></h2>
       <div class="timer" id="timer" aria-hidden="true"><i id="timerFill"></i><span id="timerNum"></span></div>
@@ -97,17 +100,20 @@
   <dialog id="help" aria-labelledby="helpTitle">
     <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
     <p>Each prompt has many right answers. Type <strong>one</strong>. Any right answer scores, but the less well known it is, the more it is worth.</p>
+    <p><strong>The journey.</strong> You start at the town gate at golden hour. Every answer walks you one league per point: the answers everyone knows barely leave the gate, and the rare ones take you through the fields and the cedar highlands, out past the last road, where it is dark enough to see the stars. Seven Holotypes reach the edge of the map.</p>
     <ul class="tiers" id="tierList"></ul>
     <p>A round is seven prompts, 700 points at most. A guess that is not on the list costs you nothing but time, so keep trying until the clock runs out. Small typos are forgiven.</p>
     <p>Some wrong answers are <strong>traps</strong>: a pterodactyl is not a dinosaur, and the game will tell you why.</p>
+    <p><strong>Islamic knowledge.</strong> The answer lists follow mainstream Sunni scholarship, and Qur'anic answers carry their verse number. The one-line summaries come from Wikipedia, so treat them as an encyclopedia's wording, not a scholar's.</p>
     <p><strong>How rarity is measured.</strong> Nobody else's answers are collected. Instead, each answer is ranked by how much its Wikipedia article is read and by how many language editions of Wikipedia have one, as a stand-in for how many people would think of it. A few everyday answers are placed by hand.</p>
-    <p>The <strong>daily</strong> round is the same seven prompts for everyone and can be played once. <strong>Practice</strong> is unlimited. Every prompt you play is added to your <strong>field guide</strong>, with all of its answers.</p>
+    <p>The <strong>daily</strong> round is the same seven prompts for everyone, mixed from every pack, and can be played once. <strong>Packs</strong> can be played on their own as often as you like. Every prompt you play is added to your <strong>field guide</strong>, with all of its answers.</p>
     <p class="credit">Answer summaries are the opening lines of English Wikipedia articles, used under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Each answer links to its article. Readership and language counts come from the Wikipedia API.</p>
     <form method="dialog"><button class="btn primary">Got it</button></form>
   </dialog>
 
   <script src="data.js"></script>
   <script src="model.js"></script>
+  <script src="scene.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

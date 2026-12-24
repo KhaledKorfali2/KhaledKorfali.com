@@ -30,17 +30,53 @@ def norm(s):
     return re.sub(r"[^a-z0-9]", "", s)
 
 
+DROP = {"al", "el", "ul", "the", "of", "surah", "sura", "surat", "imam", "sheikh", "shaykh"}
+SUN = {"ar", "as", "an", "at", "az", "ad", "ash", "adh", "ath"}
+SWAPS = [("ch", "sh"), ("ph", "f"), ("ou", "u"), ("oo", "u"), ("ee", "i"), ("ei", "ai"), ("ey", "ai"), ("ay", "ai"),
+         ("e", "a"), ("o", "u"), ("y", "i"), ("q", "k"), ("c", "k"), ("dh", "d")]
+
+
+def fold(s):
+    """A loose key for transliterated Arabic. script.js has the same function; keep them in step."""
+    s = unicodedata.normalize("NFKD", s)
+    s = "".join(c for c in s if not unicodedata.combining(c)).lower()
+    s = re.sub(r"[’'`ʿʾʻʽ‘]", "", s)
+    toks = [t for t in re.split(r"[^a-z0-9]+", s) if t]
+    out = []
+    for i, t in enumerate(toks):
+        if t in DROP: continue
+        if t in SUN and i + 1 < len(toks) and toks[i + 1].startswith(t[1:]): continue
+        if t in ("ibn", "bin", "ben", "b"): t = "bn"
+        elif t in ("bint", "binti", "bent"): t = "bnt"
+        elif t in ("abu", "abou", "abi", "aba", "abo"): t = "abu"
+        elif t in ("abdullah", "abdallah", "abdillah", "abdollah", "abdulla"): t = "abdallah"
+        else:
+            m = re.match(r"^abd[aeu]([lrsndtz])(.*)$", t)
+            if m:
+                rest = m.group(2)
+                t = "abd" + (rest if (m.group(1) == "l" or rest[:1] == m.group(1)) else m.group(1) + rest)
+            elif len(t) > 3 and (t.endswith("ah") or t.endswith("eh")):
+                t = t[:-1]
+        out.append(t)
+    k = "".join(out)
+    for a, b in SWAPS: k = k.replace(a, b)
+    return re.sub(r"(.)\1+", r"\1", k)
+
+
 def parse():
-    topics, prompts, cur, topic = [], [], None, None
+    packs, topics, prompts, cur, topic = [], [], [], None, None
     for n, raw in enumerate(SRC.read_text(encoding="utf-8").splitlines(), 1):
         line = raw.strip()
         if not line or (line.startswith("#") and not line.startswith("##")):
             continue
+        if line.startswith("==="):
+            packs.append(line[3:].strip()); continue
         if line.startswith("##"):
-            topic = line[2:].strip(); topics.append(topic); continue
+            topic = len(topics); topics.append(dict(n=line[2:].strip(), pack=len(packs) - 1)); continue
         if line.startswith("?"):
             pid, text = [p.strip() for p in line[1:].split("|", 1)]
-            cur = dict(id=pid, topic=topic, text=text, answers=[], traps=[], strip=[], lastname=False, line=n)
+            cur = dict(id=pid, topic=topic, text=text, answers=[], traps=[], strip=[], lastname=False, translit=False,
+                       number=None, expect=[], min=MIN_ANSWERS, line=n)
             prompts.append(cur); continue
         if cur is None:
             sys.exit(f"line {n}: answer before any prompt")
@@ -48,15 +84,24 @@ def parse():
             cur["strip"] = line.split()[1:]; continue
         if line.startswith("@lastname"):
             cur["lastname"] = True; continue
+        if line.startswith("@translit"):
+            cur["translit"] = True; continue
+        if line.startswith("@number"):
+            cur["number"] = line.split(None, 1)[1]; continue
+        if line.startswith("@expect"):
+            cur["expect"] = line.split()[1:]; continue
+        if line.startswith("@min"):
+            cur["min"] = int(line.split()[1]); continue
         if line.startswith("x "):
             names, why = line[2:].rsplit(" : ", 1)
             cur["traps"].append(dict(names=[p.strip() for p in names.split("|")], why=why.strip())); continue
         pick, common = line.startswith("*"), line.startswith("+")
-        parts = [p.strip() for p in line.lstrip("*+").split("|")]
+        line, _, note = line.lstrip("*+").partition(" ~ ")
+        parts = [p.strip() for p in line.split("|")]
         head = parts[0]
         name, title = [p.strip() for p in head.split(" = ", 1)] if " = " in head else (head, head)
-        cur["answers"].append(dict(name=name, title=title, aliases=parts[1:], pick=pick, common=common, line=n))
-    return topics, prompts
+        cur["answers"].append(dict(name=name, title=title, aliases=parts[1:], pick=pick, common=common, note=note.strip(), line=n))
+    return packs, topics, prompts
 
 
 def get(url):
@@ -161,7 +206,7 @@ def sentence(text, limit=170):
 
 def main():
     offline, refresh = "--offline" in sys.argv, "--refresh" in sys.argv
-    topics, prompts = parse()
+    packs, topics, prompts = parse()
     cache = {} if refresh or not CACHE.exists() else json.loads(CACHE.read_text(encoding="utf-8"))
     titles = sorted({a["title"] for p in prompts for a in p["answers"]})
     need = [t for t in titles if t not in cache]
@@ -187,10 +232,10 @@ def main():
             if key in keys and keys[key] != who:
                 problems.append(f"{p['id']}: '{key}' is claimed by both '{keys[key]}' and '{who}' (line {line})")
             keys[key] = who
-        if len(p["answers"]) < MIN_ANSWERS:
+        if len(p["answers"]) < p["min"]:
             problems.append(f"{p['id']}: only {len(p['answers'])} answers")
-        rows = []
-        for a in p["answers"]:
+        rows, auto = [], {}
+        for num, a in enumerate(p["answers"], 1):
             c = cache[a["title"]]
             if c.get("missing"):
                 problems.append(f"{p['id']}: no Wikipedia article '{a['title']}' (line {a['line']})"); continue
@@ -199,25 +244,57 @@ def main():
             if c["to"] in seen_to:
                 problems.append(f"{p['id']}: '{a['name']}' and '{seen_to[c['to']]}' are the same article '{c['to']}' (line {a['line']})")
             seen_to[c["to"]] = a["name"]
-            if c["views"] < 60:
+            if c["views"] < 25:
                 problems.append(f"{p['id']}: '{c['to']}' has only {c['views']} views; check the title (line {a['line']})")
-            al = {norm(a["name"]), norm(re.sub(r"\s*\(.*\)$", "", c["to"])), norm(re.sub(r"\s*\(.*\)$", "", a["title"]))}
-            al |= {norm(x) for x in a["aliases"]}
-            for base in list(al):
-                for w in p["strip"]:
-                    if base.endswith(w) and len(base) - len(w) >= 4:
-                        al.add(base[:-len(w)])
-            if p["lastname"]:
-                al.add(norm(a["name"].split()[-1]))
+            if p["expect"] and not any(w in c["extract"].lower() for w in p["expect"]):
+                problems.append(f"{p['id']}: '{c['to']}' does not look right: {c['extract'][:90]!r} (line {a['line']})")
+            bare = lambda t: re.sub(r"\s*\(.*\)$", "", t)
+            raw = [a["name"], bare(c["to"]), bare(a["title"])] + a["aliases"]
+            al = {norm(x) for x in raw}
             al.discard("")
             for k in al: claim(k, a["name"], a["line"])
-            rows.append(dict(n=a["name"], w=c["to"], v=c["views"], l=c["langs"], f=sentence(c["extract"]), a=sorted(al - {norm(a["name"])}), pick=a["pick"], common=a["common"]))
+            # Shortened forms are a convenience: one that two answers share is simply not offered.
+            short = set()
+            for base in al:
+                for w in p["strip"]:
+                    if base.endswith(w) and len(base) - len(w) >= 4: short.add(base[:-len(w)])
+            if p["lastname"]: short.add(norm(a["name"].split()[-1]))
+            for k in short - al: auto.setdefault(k, []).append(len(rows))
+            note = a["note"] or (f"{p['number']} {num}" if p["number"] else "")
+            row = dict(n=a["name"], w=c["to"], v=c["views"], l=c["langs"], f=sentence(c["extract"]), a=al - {norm(a["name"])},
+                       pick=a["pick"], common=a["common"], raw=raw)
+            if note: row["o"] = note
+            rows.append(row)
+        for k, owners in auto.items():
+            if len(owners) == 1 and k not in keys:
+                rows[owners[0]]["a"].add(k); keys[k] = rows[owners[0]]["n"]
         traps = []
         for t in p["traps"]:
             ks = sorted({norm(x) for x in t["names"]})
             for k in ks: claim(k, "trap: " + t["names"][0], p["line"])
-            traps.append(dict(a=ks, why=t["why"]))
-        # Lastname and strip aliases may collide; a collision makes the alias useless, so it was reported above.
+            trap = dict(a=ks, why=t["why"])
+            if p["translit"]: trap["raw"] = t["names"]
+            traps.append(trap)
+        if p["translit"]:
+            # Loose keys: one that would lead to two different answers, or to an answer and a trap, is dropped.
+            owner = {}
+            for i, r in enumerate(rows):
+                for x in r["raw"]:
+                    k = fold(x)
+                    if len(k) >= 3: owner.setdefault(k, set()).add(i)
+            for j, t in enumerate(traps):
+                for x in t["raw"]:
+                    k = fold(x)
+                    if len(k) >= 3: owner.setdefault(k, set()).add(-1 - j)
+            for r in rows: r["k"] = []
+            for t in traps: t["k"] = []
+            for k, who in sorted(owner.items()):
+                if len(who) > 1: continue
+                i = next(iter(who))
+                (rows[i] if i >= 0 else traps[-1 - i])["k"].append(k)
+            for t in traps: del t["raw"]
+        for r in rows:
+            r["a"] = sorted(r["a"]); del r["raw"]
         # Familiarity blends two signals, each standardised within the prompt: how much the
         # article is read, and how many language editions bother to have it.
         def z(vals):
@@ -239,12 +316,17 @@ def main():
         if holo: holo["t"] = len(TIERS)
         for r in rows:
             del r["pick"], r["common"], r["fam"]
-        out.append(dict(id=p["id"], topic=topics.index(p["topic"]), q=p["text"], answers=rows, traps=traps))
+        entry = dict(id=p["id"], topic=p["topic"], q=p["text"], answers=rows, traps=traps)
+        if p["translit"]: entry["f"] = 1
+        out.append(entry)
 
     if problems:
         print(f"{len(problems)} problems:"); print("\n".join("  " + x for x in problems))
         if "--force" not in sys.argv: sys.exit(1)
-    data = dict(built=time.strftime("%Y-%m-%d"), viewDays=VIEW_DAYS, topics=topics, prompts=out)
+    tests = ["Al-Baqarah", "Surat ar-Rahman", "Abdur Rahman ibn Awf", "Abd al-Rahman bin Auf", "Abdullah ibn Mas'ood", "Achrafieh",
+             "Zahlé", "Mu'awiyah", "Sa‘d ibn Abī Waqqāṣ", "Abou Hurayrah", "Jumada al-Akhirah", "Ibn Qayyim al-Jawziyyah", "Chouf", "Abdulaziz"]
+    data = dict(built=time.strftime("%Y-%m-%d"), viewDays=VIEW_DAYS, packs=packs, topics=topics, prompts=out,
+                foldTests=[[t, fold(t)] for t in tests])
     OUT.write_text("// Generated by tools/build.py from tools/prompts.txt. Do not edit by hand.\n"
                    "// Summaries are from English Wikipedia (CC BY-SA 4.0); v is 60 days of article pageviews, l is the number of language editions.\n"
                    "window.ENDEMIC_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
